@@ -1,0 +1,4 @@
+import express from "express";import pg from "pg";import {createServer} from "node:http";import {Server} from "socket.io";import {heroes} from "./rules.js";
+const app=express();const server=createServer(app);const io=new Server(server);const db=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL}):null;
+app.get("/api/health",async(_req,res)=>{try{if(!db)return res.status(503).json({status:"database_not_configured"});await db.query("SELECT 1");return res.json({status:"ok"});}catch{return res.status(503).json({status:"database_unavailable"});}});
+app.get("/api/heroes",(_req,res)=>res.json(heroes));app.use(express.static("dist"));io.on("connection",socket=>{socket.emit("foundation",{version:"3.0.1",battleEnabled:false});});server.listen(Number(process.env.PORT||3000),"0.0.0.0");
