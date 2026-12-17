@@ -148,3 +148,30 @@ button:hover:enabled {
   font-size: 16px;
   padding: 14px 20px;
 }
+.ability {
+  border: 1px solid #39706b;
+  border-radius: 10px;
+  background: #17383b;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ability b {
+  display: block;
+  font-size: 17px;
+  color: #ffe3a8;
+  margin-bottom: 5px;
+}
+.ability small {
+  color: #abded7;
+}
+.ability button[aria-pressed="false"] {
+  background: #354652;
+  color: white;
+}
+.ability button[aria-pressed="true"] {
+  background: #83d4c2;
+}
+.ability button:disabled {
+  cursor: default;
+}

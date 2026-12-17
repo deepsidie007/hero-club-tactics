@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
-import { roster, distance, fresh, play, view } from "./hex";
+import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
 const colors: Record<string, string> = {
   平原: "#415b52",
   森林: "#196648",
@@ -16,7 +16,7 @@ export function Book() {
   return (
     <details className="book">
       <summary>战术图鉴　8 位英雄 · 72 件装备</summary>
-      <p>V3.3.1 · 技能与装备为预览数据，练习局使用初始属性。</p>
+      <p>V3.3.1 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
       <section>
         {roster.slice(0, 8).map(
           (h) =>
@@ -65,7 +65,22 @@ export function Book() {
     </details>
   );
 }
+function statuses(u: any) {
+  return [
+    u.guard && "防御",
+    u.taunt && "嘲讽",
+    u.rage > 0 && "血怒 " + u.rage,
+    u.hot > 0 && "潮汐 " + u.hot,
+    u.slow > 0 && "魂蚀 " + u.slow,
+    u.mark > 0 && "印记 " + u.mark,
+    u.under > 0 && "地下",
+    u.exposed && "暴露",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 export function Practice({ world, exit, api }: any) {
+  const [mask, toggle] = useState(0);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
   const [noSave, warn] = useState(false);
@@ -136,6 +151,7 @@ export function Practice({ world, exit, api }: any) {
     );
     return () => clearTimeout(timer);
   }, [local]);
+  useEffect(() => toggle(0), [s?.version]);
   const top = (
     <>
       <button onClick={exit}>← 返回大厅</button>
@@ -174,7 +190,29 @@ export function Practice({ world, exit, api }: any) {
     );
   const actor = s.units.find((u: any) => u.id === s.actor),
     mine = s.turn === s.side && !s.winner;
-  const unit = (k: number) => s.units.find((u: any) => u.pos === k);
+  const unit = (k: number) => s.units.find((u: any) => u.pos === k && !u.under);
+  const hole = (k: number) => s.holes?.find((h: any) => h.pos === k);
+  const id = actor?.id;
+  const targets =
+    mine && id === 0
+      ? s.units.filter(
+          (u: any) =>
+            u.side !== s.side &&
+            u.id !== 8 &&
+            !u.protection &&
+            !map.tiles[u.pos].spawn &&
+            distance(actor.pos, u.pos) <= 3,
+        )
+      : [];
+  const offensive = id === 1 || id === 6;
+  const disabled =
+    !actor ||
+    actor.cd > 0 ||
+    actor.ap < costs[id] ||
+    !!actor.under ||
+    (offensive &&
+      (actor.hit || actor.protection || !!map.tiles[actor.pos].spawn));
+
   const selected = unit(focus),
     cell = map.tiles[focus];
   const button = (a: string, t: string, off = false, k?: number) => (
@@ -219,7 +257,13 @@ export function Practice({ world, exit, api }: any) {
                   </title>
                   <polygon
                     points="29,0 14.5,25 -14.5,25 -29,0 -14.5,-25 14.5,-25"
-                    fill={z.zone ? "#927430" : colors[z.terrain]}
+                    fill={
+                      s.scan?.includes(k)
+                        ? "#237483"
+                        : z.zone
+                          ? "#927430"
+                          : colors[z.terrain]
+                    }
                     stroke={
                       focus === k
                         ? "white"
@@ -261,18 +305,22 @@ export function Practice({ world, exit, api }: any) {
                       fill={color}
                       opacity=".8"
                     >
-                      {z.spawn
-                        ? "营"
-                        : z.zone
-                          ? "✦"
-                          : (
-                              {
-                                森林: "林",
-                                山地: "山",
-                                桥梁: "桥",
-                                深水: "≈",
-                              } as any
-                            )[z.terrain]}
+                      {hole(k)
+                        ? hole(k).done
+                          ? "洞"
+                          : "建"
+                        : z.spawn
+                          ? "营"
+                          : z.zone
+                            ? "✦"
+                            : (
+                                {
+                                  森林: "林",
+                                  山地: "山",
+                                  桥梁: "桥",
+                                  深水: "≈",
+                                } as any
+                              )[z.terrain]}
                     </text>
                   )}
                 </g>
@@ -302,7 +350,56 @@ export function Practice({ world, exit, api }: any) {
               AP {actor.ap}　剩余移动 {actor.moves}　
               {actor.hit ? "已攻击" : "未攻击"}
               {actor.protection ? " · 保护中" : ""}
+              <br />
+              <small>{statuses(actor)}</small>
             </p>
+          )}
+          {mine && actor && id < 8 && (
+            <div className="ability">
+              <b>
+                Lv.2　{"core" in roster[id] ? (roster[id] as any).core : ""}
+              </b>
+              <div>{help[id]}</div>
+              <small>
+                {costs[id]} AP ·{" "}
+                {actor.cd
+                  ? "冷却剩余 " + actor.cd + " 回合"
+                  : "冷却 " + cds[id] + " 回合"}
+              </small>
+              <br />
+              {id === 0 &&
+                (targets.length === 0 ? (
+                  <div>暂无范围内目标</div>
+                ) : (
+                  targets.map((v: any) => (
+                    <button
+                      key={v.id}
+                      aria-pressed={!!(mask & (1 << v.id))}
+                      onClick={() => toggle(mask ^ (1 << v.id))}
+                    >
+                      {mask & (1 << v.id) ? "✓ " : ""}
+                      {roster[v.id].name}
+                    </button>
+                  ))
+                ))}
+              {!actor.under &&
+                button(
+                  "skill",
+                  id === 3 ? "引力" : id === 5 ? "开启血怒" : "施放技能",
+                  disabled || (id === 0 ? !mask : id !== 5 && focus < 0),
+                  id === 0 ? mask : focus,
+                )}
+              {id === 3 && button("push", "斥力", disabled)}
+              {id === 4 &&
+                (actor.under ? (
+                  button("exitHole", "出洞 · 1", focus < 0, focus)
+                ) : (
+                  <>
+                    {button("enterHole", "入地 · 1", !hole(focus)?.done, focus)}
+                    {button("removeHole", "拆洞 · 1", !hole(focus), focus)}
+                  </>
+                ))}
+            </div>
           )}
           {s.winner ? (
             <button onClick={() => act("again")}>再开一局</button>
@@ -323,13 +420,18 @@ export function Practice({ world, exit, api }: any) {
                   roster[selected.id].name +
                     " · HP " +
                     selected.hp +
-                    (selected.protection ? " · 保护中" : "")}
+                    (selected.protection ? " · 保护中" : "") +
+                    " " +
+                    statuses(selected)}
+                {hole(focus) && " 洞口 HP " + hole(focus).hp}
               </p>
               {button(
                 "move",
                 "移动",
                 !cell?.ap ||
                   !!selected ||
+                  !!actor?.under ||
+                  !!hole(focus) ||
                   !actor ||
                   distance(actor.pos, focus) !== 1 ||
                   actor.moves < 1,
@@ -338,14 +440,19 @@ export function Practice({ world, exit, api }: any) {
               {button(
                 "attack",
                 "普攻 · 2",
-                !selected ||
-                  selected.side === s.side ||
+                (!selected && !hole(focus)) ||
+                  !!actor?.under ||
+                  selected?.side === s.side ||
                   actor?.hit ||
                   actor?.protection ||
                   !!map.tiles[actor?.pos]?.spawn,
                 focus,
               )}
-              {button("guard", "防御 · 2", actor?.guard || actor?.id === 8)}
+              {button(
+                "guard",
+                "防御 · 2",
+                actor?.guard || actor?.id === 8 || !!actor?.under,
+              )}
               {button("end", "结束行动")}
               <hr />
               <p>替补席</p>
@@ -366,7 +473,7 @@ export function Practice({ world, exit, api }: any) {
             分。出生格禁止攻击，走出后再出手。远程直射受山地和敌军阻挡。
           </p>
           <small>
-            固定阵容 · 基础战斗测试
+            固定阵容 · 二级核心技能练习
             <br />
             不消耗金币，不计正式战绩。
             {solo

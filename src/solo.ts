@@ -1,4 +1,4 @@
-import { distance, fresh, play, view } from "./hex.js";
+import { distance, fresh, play, view, roster } from "./hex.js";
 import { map } from "./catalog.js";
 type Battle = ReturnType<typeof fresh>;
 const tiles = map.tiles;
@@ -25,6 +25,50 @@ export function botStep(s: Battle) {
   const a = s.units[s.order[0]],
     side = a.side,
     seen = view(s, side).units;
+  if (a.under) return play(s, side, "end", 0);
+  const foesInSight = seen
+    .filter(
+      (x) =>
+        x.side !== side && !x.protection && !tiles[x.pos].spawn && x.id !== 8,
+    )
+    .sort((x, y) => x.hp - y.hp);
+  if (!a.cd && a.id !== 8) {
+    const choices: [string, number][] = [];
+    if (a.id === 0)
+      choices.push([
+        "skill",
+        foesInSight
+          .filter((x) => distance(a.pos, x.pos) <= 3)
+          .reduce((mask, x) => mask | (1 << x.id), 0),
+      ]);
+    if (a.id === 1 || a.id === 6)
+      for (const x of foesInSight) choices.push(["skill", x.pos]);
+    if (a.id === 2 && !foesInSight.length) {
+      const target = tiles
+        .map((_, i) => i)
+        .filter((i) => distance(a.pos, i) <= 3)
+        .sort((x, y) => distance(x, 63) - distance(y, 63))[0];
+      choices.push(["skill", target]);
+    }
+    if (a.id === 3 && tiles[a.pos].zone) choices.push(["push", a.pos]);
+    if (a.id === 5 && foesInSight.some((x) => distance(x.pos, a.pos) === 1))
+      choices.push(["skill", a.pos]);
+    if (a.id === 7)
+      for (const x of seen
+        .filter(
+          (x) =>
+            x.side === side && x.id < 8 && x.hp < roster[x.id].hp && !x.hot,
+        )
+        .sort((x, y) => x.hp - y.hp))
+        choices.push(["skill", x.pos]);
+    for (const [action, k] of choices) {
+      try {
+        return play(s, side, action, k);
+      } catch {
+        /* try next available action */
+      }
+    }
+  }
   if (!a.hit && !a.protection && a.ap >= 2 && !tiles[a.pos].spawn) {
     const foes = seen
       .filter((x) => x.side !== side)
@@ -41,7 +85,10 @@ export function botStep(s: Battle) {
     }
   }
   if (a.moves > 0 && !tiles[a.pos].zone) {
-    const blocked = new Set(seen.map((u) => u.pos));
+    const blocked = new Set([
+      ...seen.map((u) => u.pos),
+      ...view(s, side).holes.map((h) => h.pos),
+    ]);
     const queue = [{ cell: a.pos, cost: 0, first: -1 }];
     const done = new Set<number>();
     while (queue.length) {
