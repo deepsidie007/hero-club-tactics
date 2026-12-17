@@ -1,12 +1,12 @@
 {
   "name": "hero-club-tactics",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json && vite build",
     "start": "node dist-server/server.js",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "express": "^4.21.2",

@@ -1,0 +1,91 @@
+import type { Request, Response } from "express";
+import type pg from "pg";
+import { fresh, view, play } from "./hex.js";
+
+export const practiceSchema = `CREATE TABLE IF NOT EXISTS practice_hex_302 (
+ world_id uuid PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
+ state jsonb NOT NULL
+)`;
+export function practice(
+  db: pg.Pool,
+  user: (req: Request) => Promise<{ id: string } | null>,
+) {
+  return async (q: Request, r: Response) => {
+    const who = await user(q);
+    if (!who) return r.status(401).json({ error: "请登录" });
+    const id = q.params.id;
+    if (
+      typeof id !== "string" ||
+      !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)
+    )
+      return r.sendStatus(404);
+    const c = await db.connect();
+    try {
+      await c.query("BEGIN");
+      const member = (
+        await c.query(
+          "SELECT slot FROM clubs WHERE world_id=$1 AND user_id=$2",
+          [id, who.id],
+        )
+      ).rows[0];
+      if (!member) {
+        await c.query("ROLLBACK");
+        return r.status(403).json({ error: "无权进入" });
+      }
+      const side = member.slot;
+      const write = q.method === "POST";
+      if (write && q.body?.action === "start") {
+        const count = (
+          await c.query(
+            "SELECT count(*)::int AS n FROM clubs WHERE world_id=$1",
+            [id],
+          )
+        ).rows[0].n;
+        if (count !== 2) {
+          await c.query("ROLLBACK");
+          return r.status(409).json({ error: "等待第二位经理加入" });
+        }
+        await c.query(
+          "INSERT INTO practice_hex_302(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING",
+          [id, fresh()],
+        );
+      }
+      let state = (
+        await c.query(
+          "SELECT state FROM practice_hex_302 WHERE world_id=$1" +
+            (write ? " FOR UPDATE" : ""),
+          [id],
+        )
+      ).rows[0]?.state;
+      if (write && q.body?.action !== "start") {
+        if (!state || state.version !== q.body?.version) {
+          await c.query("ROLLBACK");
+          return r.status(409).json({ error: "局面已更新，请重试" });
+        }
+        if (q.body.action === "again" && state.winner)
+          state = { ...fresh(), version: state.version + 1 };
+        else {
+          try {
+            state = play(state, side, q.body.action, q.body.target);
+          } catch {
+            await c.query("ROLLBACK");
+            return r
+              .status(422)
+              .json({ error: "行动无效，请检查回合、距离、地形和行动点" });
+          }
+        }
+        await c.query(
+          "UPDATE practice_hex_302 SET state=$2 WHERE world_id=$1",
+          [id, state],
+        );
+      }
+      await c.query("COMMIT");
+      return r.json(state ? view(state, side) : null);
+    } catch (e) {
+      await c.query("ROLLBACK");
+      throw e;
+    } finally {
+      c.release();
+    }
+  };
+}
