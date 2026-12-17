@@ -18,7 +18,10 @@ async function api(path: string, data?: object) {
   return j;
 }
 function App() {
-  const [game, open] = useState<any>(null);
+  const solo = { solo: true, club: "单人练习" };
+  const [game, open] = useState<any>(
+    new URLSearchParams(location.search).get("solo") === "1" ? solo : null,
+  );
   const [me, setMe] = useState(""),
     [username, U] = useState(""),
     [password, P] = useState(""),
@@ -58,11 +61,36 @@ function App() {
       P("");
       await refresh();
     });
-  if (game) return <Practice world={game} api={api} exit={() => open(null)} />;
+  if (game)
+    return (
+      <Practice
+        world={game}
+        api={api}
+        exit={() => {
+          if (game.solo) history.replaceState(null, "", location.pathname);
+          open(null);
+        }}
+      />
+    );
   return (
     <main>
       <small>HERO CLUB TACTICS · V3.0.2</small>
       <h1>双俱乐部英雄战棋</h1>
+      <article className="solo">
+        <div>
+          <small>双河平原　/　3 对 3</small>
+          <h2>单人测试练习</h2>
+          <span>与电脑对战 · 免登录 · 进度保存在本浏览器</span>
+        </div>
+        <button
+          onClick={() => {
+            history.replaceState(null, "", "?solo=1");
+            open(solo);
+          }}
+        >
+          进入单人练习 →
+        </button>
+      </article>
       {error && <p role="alert">{error}</p>}
       {!ready ? (
         <p>读取存档中…</p>

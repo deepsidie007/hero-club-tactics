@@ -125,3 +125,26 @@ button:hover:enabled {
     margin: 7px 0;
   }
 }
+.solo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #183f40, #253547);
+  margin-bottom: 22px;
+  border-color: #587c72;
+}
+.solo h2 {
+  margin: 6px 0;
+}
+.solo span {
+  font-size: 14px;
+  color: #cfdbd7;
+}
+.solo button {
+  font-weight: 700;
+  font-size: 16px;
+  padding: 14px 20px;
+}

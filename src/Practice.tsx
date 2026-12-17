@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { equipment, map } from "./catalog";
-import { roster, distance } from "./hex";
+import { botStep, resume, saveKey } from "./solo";
+import { roster, distance, fresh, play, view } from "./hex";
 const colors: Record<string, string> = {
   平原: "#415b52",
   森林: "#196648",
@@ -65,16 +66,34 @@ export function Book() {
   );
 }
 export function Practice({ world, exit, api }: any) {
-  const [s, set] = useState<any>(null),
+  const solo = world.solo === true;
+  const [local, save] = useState(() => (solo ? resume() : null));
+  const [noSave, warn] = useState(false);
+  const [remote, set] = useState<any>(null),
     [err, error] = useState(""),
     [busy, lock] = useState(false),
     [focus, pick] = useState(-1);
+  const s = local ? view(local.battle, local.side) : remote;
   const path = "worlds/" + world.id + "/practice";
   function update(next: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
   }
   async function act(action: string, target?: number) {
+    if (local) {
+      error("");
+      try {
+        const battle =
+          action === "again"
+            ? fresh()
+            : play(local.battle, local.side, action, target ?? -1);
+        save({ ...local, battle });
+        pick(-1);
+      } catch {
+        error("无法行动，请检查剩余点数、距离、占格与射线。");
+      }
+      return;
+    }
     if (busy) return;
     lock(true);
     error("");
@@ -88,6 +107,7 @@ export function Practice({ world, exit, api }: any) {
     }
   }
   useEffect(() => {
+    if (solo) return;
     act("start");
     const timer = setInterval(() => {
       if (!document.hidden)
@@ -97,9 +117,51 @@ export function Practice({ world, exit, api }: any) {
     }, 2500);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if (!local) return;
+    try {
+      localStorage.setItem(saveKey, JSON.stringify(local));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+    if (
+      local.battle.winner ||
+      view(local.battle, local.side).turn === local.side
+    )
+      return;
+    const timer = setTimeout(
+      () => save({ ...local, battle: botStep(local.battle) }),
+      360,
+    );
+    return () => clearTimeout(timer);
+  }, [local]);
   const top = (
     <>
-      <button onClick={exit}>← 世界大厅</button>
+      <button onClick={exit}>← 返回大厅</button>
+      {local && (
+        <>
+          <button
+            onClick={() => {
+              if (confirm("清除当前单人练习进度，重新开局？")) act("again");
+            }}
+          >
+            重新开局
+          </button>
+          <button
+            onClick={() => {
+              if (confirm("换边将开始新的单人练习，是否继续？")) {
+                save({ side: 3 - local.side, battle: fresh() });
+                pick(-1);
+                error("");
+              }
+            }}
+          >
+            换到{local.side === 1 ? "红" : "蓝"}方
+          </button>
+          {noSave && <p role="alert">浏览器未允许保存，关闭页面会丢失本局。</p>}
+        </>
+      )}
       {err && <p role="alert">{err}</p>}
     </>
   );
@@ -124,7 +186,10 @@ export function Practice({ world, exit, api }: any) {
     <main className="drill">
       {top}
       <p>
-        <small>双河平原 / 练习战　·　第 {s.round} 轮　·　先得 12 分</small>
+        <small>
+          双河平原 / {solo ? "单人对电脑" : "练习战"}　·　第 {s.round}{" "}
+          轮　·　先得 12 分
+        </small>
       </p>
       <div className="arena">
         <div>
@@ -226,7 +291,9 @@ export function Practice({ world, exit, api }: any) {
                 : "对方获胜"
               : mine
                 ? "轮到你行动"
-                : "等待对方行动"}
+                : solo
+                  ? "电脑行动中…"
+                  : "等待对方行动"}
           </h2>
           {actor && (
             <p>
@@ -301,7 +368,10 @@ export function Practice({ world, exit, api }: any) {
           <small>
             固定阵容 · 基础战斗测试
             <br />
-            不消耗金币，不计正式战绩。退出页面后可从世界继续。
+            不消耗金币，不计正式战绩。
+            {solo
+              ? "本机自动保存，重新进入可继续。"
+              : "退出页面后可从世界继续。"}
           </small>
         </article>
       </div>
