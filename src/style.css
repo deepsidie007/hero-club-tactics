@@ -1,0 +1,1 @@
+body{margin:0;background:#171d26;color:#e5dcc7;font:16px system-ui}main{max-width:1000px;margin:70px auto;padding:24px}h1,small{color:#c6a66a}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}article{background:#252e3a;border:1px solid #c6a66a55;padding:20px}
