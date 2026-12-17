@@ -1,0 +1,1 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {damage} from "../src/rules.js";test("original damage formula",()=>{assert.equal(damage(8,75,75,12),10);assert.equal(damage(8,37.5,75,12),5);assert.equal(damage(0,75,75,12),0);assert.equal(damage(8,75,75,12,0,0,0,1.3),13);assert.equal(damage(1,1,100,100),1);});
