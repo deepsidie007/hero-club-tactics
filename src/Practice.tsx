@@ -3,7 +3,8 @@ import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint} from "./battleMapMath";
+import {moveHint, attackHint, skillHint} from "./battleMapMath";
+import {BattleLog,heroImage} from "./BattleEffects";
 export function Book() {
   const [slot, set] = useState("武器");
   return (
@@ -15,6 +16,7 @@ export function Book() {
           (h) =>
             "core" in h && (
               <article key={h.id}>
+                <img className="book-hero pixel-art" src={"/art/heroes/"+h.id+".png"} alt={h.name}/>
                 <strong>
                   {h.name}　·　{h.core}
                 </strong>
@@ -223,7 +225,7 @@ export function Practice({ world, exit, api }: any) {
   const detailed = s.units.find((u:any)=>u.id===detail) || s.bench.find((u:any)=>u.id===detail);
   const heroCard=(v:any,bench=false)=>(
     <div className={"hero-status "+(v.id===s.actor?"acting":"")} key={v.id}>
-      <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)pick(v.pos);setDetail(v.id)}}>{roster[v.id].name}</button>
+      <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)pick(v.pos);setDetail(v.id)}}><img className="status-portrait pixel-art" src={heroImage(v.id)} alt=""/><span>{roster[v.id].name}</span></button>
       <div className="status-hp"><i style={{width:(100*v.hp/roster[v.id].hp)+"%",background:team[v.side]}}/></div>
       <small>{v.hp?v.hp+"/"+roster[v.id].hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
       {bench&&mine&&actor&&v.hp>0&&map.tiles[actor.pos]?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
@@ -238,6 +240,15 @@ export function Practice({ world, exit, api }: any) {
         <div><strong>双河平原</strong><small>{solo?"单人对电脑":"双人练习战"} · 第 {s.round} 轮</small></div>
         <div style={{color:team[2]}}><b>{s.score[1]}</b><small>/12</small> 红方</div>
       </header>
+      <div className="initiative"><small>本轮可见行动顺序</small>
+        {(s.initiative||[]).map((i:number)=>{
+          const v=s.units.find((u:any)=>u.id===i);
+          return v&&<button key={i} className={i===s.actor?"initiative-active":""} style={{borderColor:team[v.side]}} onClick={()=>{pick(v.pos);setDetail(i)}} title={roster[i].name+" · SPD "+roster[i].spd}>
+            <img className="pixel-art" src={heroImage(i)} alt=""/><span>{roster[i].name.split("·")[0]}<small>{roster[i].spd} SPD</small></span>
+          </button>
+        })}
+        {(s.initiative||[]).length===0&&<small>当前无可见行动者</small>}
+      </div>
       <div className="arena new-arena">
         <aside className="battle-side"><h3>己方阵容</h3>
           {s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}
@@ -248,6 +259,7 @@ export function Practice({ world, exit, api }: any) {
           {s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}
           {!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}
           <p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p>
+          <BattleLog events={s.events}/>
         </aside>
         <article className="battle-dock">
           <div className="dock-status">
@@ -266,15 +278,16 @@ export function Practice({ world, exit, api }: any) {
                   : "等待对方行动"}
           </h2>
           {actor && (
-            <p>
+            <div className="dock-actor"><img className="pixel-art" src={heroImage(actor.id)} alt={roster[actor.id].name}/><p>
               {roster[actor.id].name}　HP {actor.hp}
               <br />
               AP {actor.ap}　剩余移动 {actor.moves}　
               {actor.hit ? "已攻击" : "未攻击"}
               {actor.protection ? " · 保护中" : ""}
               <br />
+              <span className="ap-pips" aria-label={"剩余 AP "+actor.ap}>{Array.from({length:actor.id===8?4:8},(_,i)=><i key={i} className={i<actor.ap?"available":""}/>)}</span>
               <small>{statuses(actor)}</small>
-            </p>
+            </p></div>
           )}
           </div>
           <div className="dock-skills">
@@ -299,6 +312,7 @@ export function Practice({ world, exit, api }: any) {
                     <button
                       key={v.id}
                       aria-pressed={!!(mask & (1 << v.id))}
+                      disabled={!(mask&(1<<v.id))&&targets.filter((x:any)=>mask&(1<<x.id)).length>=3}
                       onClick={() => toggle(mask ^ (1 << v.id))}
                     >
                       {mask & (1 << v.id) ? "✓ " : ""}
@@ -310,10 +324,10 @@ export function Practice({ world, exit, api }: any) {
                 button(
                   "skill",
                   id === 3 ? "引力" : id === 5 ? "开启血怒" : "施放技能",
-                  disabled || (id === 0 ? !mask : id !== 5 && focus < 0),
+                  disabled || (id === 0 ? !mask : !skillHint(s,id===5?actor.pos:focus)),
                   id === 0 ? mask : focus,
                 )}
-              {id === 3 && button("push", "斥力", disabled)}
+              {id === 3 && button("push", "斥力", disabled||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!map.tiles[v.pos]?.spawn&&distance(actor.pos,v.pos)===1))}
               {id === 4 &&
                 (actor.under ? (
                   button("exitHole", "出洞 · 1", focus < 0, focus)
@@ -395,7 +409,7 @@ export function Practice({ world, exit, api }: any) {
       {detailed&&<div className="hero-overlay" role="presentation" onClick={()=>setDetail(null)}>
         <article role="dialog" aria-modal="true" aria-label="英雄详情" onClick={e=>e.stopPropagation()}>
           <button autoFocus onClick={()=>setDetail(null)}>关闭 ×</button>
-          <h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name}</h2>
+          <div className="detail-portrait"><img className="pixel-art" src={heroImage(detailed.id)} alt=""/><h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name}</h2></div>
           <div className="hero-detail-grid">
             <p>生命 <b>{detailed.hp}/{roster[detailed.id].hp}</b></p><p>物理攻击 <b>{roster[detailed.id].atk}</b></p>
             <p>法术攻击 <b>{roster[detailed.id].matk}</b></p><p>物理防御 <b>{roster[detailed.id].def}</b></p>

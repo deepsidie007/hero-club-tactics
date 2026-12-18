@@ -241,3 +241,47 @@ main.battle-field{max-width:1510px;padding:12px 20px;margin:0 auto;}
 .dock-note small{font-size:11px}
 @media(max-width:920px){.new-arena .battle-dock{grid-template-columns:1fr 1fr}.dock-status{grid-column:1/-1}.dock-status p{margin:0}.dock-buttons{grid-template-columns:1fr}.dock-skills,.dock-actions{min-width:0}}
 @media(max-width:520px){.new-arena .battle-dock{grid-template-columns:1fr}.dock-status{grid-column:1}.dock-buttons{grid-template-columns:1fr 1fr}.new-arena .tactics-svg{height:46vh}}
+/* V3.0.4 combat presentation */
+.book-hero{width:90px;height:90px;object-fit:contain;float:right;}
+.hero-status .hero-name{display:flex;align-items:center;gap:5px}
+.status-portrait{height:40px;width:40px;flex-shrink:0;filter:drop-shadow(1px 2px 0 #0b1019)}
+.initiative{display:flex;align-items:center;gap:6px;padding:6px 9px;margin:0 0 12px;background:#1f2b38;border:1px solid #405063;border-radius:8px;overflow:auto}
+.initiative>small{white-space:nowrap;margin-right:5px}
+.initiative button{display:flex;align-items:center;gap:4px;white-space:nowrap;background:#16222f;border:1px solid;color:#e7e8db;font-size:12px;padding:3px 8px 3px 3px;margin:0}
+.initiative button img{width:34px;height:34px}
+.initiative button small{display:block;color:#b7c6d3;font:10px ui-monospace,monospace;text-align:left}
+.initiative button.initiative-active{outline:2px solid #f7d27d;background:#38465a}
+.battle-journal h3{margin-top:16px;border-top:1px solid #46515e;padding-top:10px}
+.journal-entry{display:flex;gap:5px;font-size:11px;line-height:1.45;padding:6px 0;border-bottom:1px solid #344252;color:#dbe4eb}
+.journal-entry small{flex-shrink:0;color:#a2afbc;font:10px ui-monospace,monospace;padding-top:2px}
+.journal-strike{color:#ffb099}.journal-heal{color:#a1efcb}.journal-skill{color:#d8b5ff}.journal-score{color:#f8d47e}
+.map-event-line{background:#152333;color:#f2dcb3;font-size:13px;min-height:20px;padding:6px 9px;border-top:1px solid #35475d}
+.map-event-line small{color:#9fabb7;font-size:11px}
+.skill-label{color:#dbb8ff}
+.dock-actor{display:flex;align-items:center;gap:8px}
+.dock-actor>img{width:72px;height:72px;background:#131f2c;border:1px solid #485f78;border-radius:7px;object-fit:contain}
+.ap-pips{display:flex;gap:3px;margin:5px 0}
+.ap-pips i{display:block;width:10px;height:10px;border:1px solid #45556b;background:#14212f;border-radius:1px}
+.ap-pips .available{background:#87d4eb;border-color:#b8f7ff}
+.detail-portrait{display:flex;align-items:center;gap:10px;min-width:0}
+.detail-portrait img{width:96px;height:96px;background:#101e2e;border:1px solid #556c85;border-radius:7px}
+.hero-lunge{animation:lunge .36s ease-out}
+@keyframes lunge{40%{transform:translate(var(--hit-x),var(--hit-y))}100%{transform:translate(0,0)}}
+.battle-fx{pointer-events:none}
+.fx-ring,.fx-shield,.fx-rock,.fx-slash,.fx-wave,.fx-spin{transform-origin:0 0;animation:skill-pulse .44s steps(5) both}
+.fx-spin{animation:skill-spin .44s ease-out both}
+.fx-impact{animation:impact .48s steps(6) both}
+.fx-spark{animation:spark .4s ease-out both;transform-box:fill-box;transform-origin:center}
+.fx-death{animation:death .48s steps(6) both}
+.fx-trail{animation:trail .30s linear both}
+.fx-word{font-size:17px;font-weight:bold;paint-order:stroke;stroke:#0e1725;stroke-width:3;stroke-linejoin:round;animation:word-rise .48s steps(7) both}
+.fx-small{font-size:12px}
+@keyframes skill-pulse{0%{transform:scale(.4);opacity:0}35%{transform:scale(1.18);opacity:1}90%{opacity:.75}100%{transform:scale(1.4);opacity:0}}
+@keyframes skill-spin{0%{transform:scale(.5) rotate(-45deg);opacity:0}35%{opacity:1}100%{transform:scale(1.45) rotate(105deg);opacity:0}}
+@keyframes impact{0%,22%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes spark{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+@keyframes death{0%,20%{opacity:1;filter:brightness(2)}100%{opacity:0;transform:translateY(6px);filter:grayscale(1)}}
+@keyframes trail{from{opacity:.1;stroke-dashoffset:20}50%{opacity:.9}to{opacity:0;stroke-dashoffset:0}}
+@keyframes word-rise{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}85%{opacity:1}100%{transform:translateY(-20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.battle-fx *,.hero-lunge{animation:none!important}}
+@media(max-width:920px){.initiative>small{font-size:10px}.initiative button img{width:27px;height:27px}.initiative button{font-size:10px}.status-portrait{width:31px;height:31px}.dock-actor>img{width:56px;height:56px}}

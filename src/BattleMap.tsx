@@ -1,12 +1,13 @@
 import React, {useState,useRef,useEffect,useId} from "react";
 import {map} from "./catalog";
 import {roster} from "./hex";
-import {centers,bounds,fitCamera,zoomAt,clampCamera,moveHint,attackHint,damageHint,hpChanges,visibleUnit,type BattleView} from "./battleMapMath";
+import {centers,bounds,fitCamera,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
+import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
+import {eventKey} from "./battleEvents";
 export const team=["","#76cfee","#ff9084"];
 const art="/art/openciv/";
 const tileArt:Record<string,string>={"平原":"PLAINS","森林":"GRASS","山地":"MOUNTAIN","桥梁":"OCEAN","深水":"OCEAN"};
 const tileColor:Record<string,string>={"平原":"#53683f","森林":"#264e35","山地":"#5d6966","桥梁":"#84684e","深水":"#245083"};
-const sprite=["SWORDSMAN","SPEARMAN","ARCHER","CROSSBOWMAN","PIKEMAN","WARRIOR","PIKEMAN","SPEARMAN"];
 const hex=" -32,-18 0,-32 32,-18 32,18 0,32 -32,18";
 type Mode="art"|"tactical";
 function TileRoute({from,to}:{from:number;to:number}){
@@ -20,23 +21,15 @@ function TileRoute({from,to}:{from:number;to:number}){
   </g>;
 }
 function HeroSprite({id}:{id:number}){
-  if(id===8)return <g fill="#d7c5aa" stroke="#222" strokeWidth="1.5"><path d="M-17 -1h8v-7h7l7 6h10v10H8v9H3v-7H-6v7h-5V7h-6z"/><path fill="#bb9f84" d="M-17 -1l-6 -8 8 2 4 6z"/><rect x="8" y="0" width="3" height="3" fill="#f5cb52"/></g>;
-  return <image href={art+"UNIT_"+sprite[id]+".png"} x="-28" y="-37" width="56" height="56" className="pixel-art"/>;
+  return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
 }
 export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number;pick:(k:number)=>void;busy:boolean}){
-  const [camera,setCamera]=useState(fitCamera),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1),[deltas,setDeltas]=useState<{id:number;amount:number}[]>([]);
-  const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,""),before=useRef(s);
+  const [camera,setCamera]=useState(fitCamera),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1),[showSkill,setShowSkill]=useState(false);
+  const {event,queued}=useBattlePlayback(s),sound=useBattleSound(event);
+  const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,"");
   const drag=useRef<{x:number;y:number;cx:number;cy:number;tile:number;moved:boolean;scale:number}|null>(null);
   const actor=s.units.find(u=>u.id===s.actor);
-  useEffect(()=>{
-    const old=before.current;
-    // The parent can recreate a view each render. Only new server revisions should animate.
-    if(old.version===s.version&&old.side===s.side)return;
-    before.current=s;
-    const result=hpChanges(old,s);
-    setDeltas(result);
-  },[s.version,s.side]);
-  useEffect(()=>{if(!deltas.length)return;const id=setTimeout(()=>setDeltas([]),680);return()=>clearTimeout(id)},[deltas]);
+  useEffect(()=>setShowSkill(false),[s.actor,s.side,s.round]);
   function zoom(f:number,ax=.5,ay=.5){setCamera(c=>clampCamera(zoomAt(c,f,ax,ay)))}
   function focusActor(){if(!actor||!centers[actor.pos])return;const p=centers[actor.pos];setCamera(c=>clampCamera({...c,x:p.x-bounds.w/(2*c.zoom),y:p.y-bounds.h/(2*c.zoom)}))}
   const target=(el:EventTarget|null)=>{const val=(el as Element)?.closest?.("[data-cell]")?.getAttribute("data-cell");return val===undefined||val===null?-1:Number(val)};
@@ -50,7 +43,9 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
   const preview=focus>=0?damageHint(s,focus):null;
   return <div className="battle-map">
     <div className="map-controls">
-      <div className="map-modes"><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button></div>
+      <div className="map-modes"><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button>
+      <button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
+      <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button></div>
       <div><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera(fitCamera)}>复位</button></div>
     </div>
     <svg ref={svg} aria-label="双河平原六边形战场" className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${bounds.w/camera.zoom} ${bounds.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
@@ -61,7 +56,7 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
       onLostPointerCapture={()=>{drag.current=null}}>
       <defs><clipPath id={prefix+"hex"}><polygon points={hex}/></clipPath><pattern id={prefix+"bridge"} width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b28f59"/><rect width="7" height="1" fill="#5b4434"/></pattern></defs>
       {map.tiles.map((t,k)=>{
-        const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
+        const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),skill=showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
         const fill=tileColor[t.terrain]||"#48584b";
         return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k)}}}>
           <title>{t.terrain} ({t.q},{t.r}) {t.ap?t.ap+" AP":"不可通行"}{u?" · "+roster[u.id].name:""}</title>
@@ -76,6 +71,7 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
           {move&&<polygon points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
+          {skill&&<polygon points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {selected||active?<polygon points={hex} fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="3"/>:null}
           {!u&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
           {move&&!u&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{t.ap} AP</text>}
@@ -83,18 +79,24 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
       })}
       {legalMove&&<TileRoute from={actor!.pos} to={routeTo}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
-        const p=centers[u.pos],d=deltas.find(x=>x.id===u.id),hero=roster[u.id];
+        const p=centers[u.pos],hero=roster[u.id],hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
+          lunge=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos&&event.to!==undefined&&centers[event.to],
+          dest=lunge?centers[event!.to!]:null;
         return <g key={u.id} data-cell={u.pos} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
           <ellipse cy="11" rx="20" ry="8" fill="#111c26" stroke={team[u.side]} strokeWidth="3"/>
-          <g className={d?.amount&&d.amount<0?"map-hit":""}><HeroSprite id={u.id}/></g>
+          <g className={hit?"map-hit":lunge?"hero-lunge":""} key={hit||lunge?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><HeroSprite id={u.id}/></g>
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
           <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
           <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>
-          {d&&<text key={s.version} x="16" y="-28" className="map-float" fontWeight="bold" fontSize="19" fill={d.amount<0?"#ffafa1":"#9bffc4"}>{d.amount>0?"+":""}{d.amount}</text>}
+          {u.guard&&<rect x="-25" y="-28" width="7" height="7" fill="#ffdc89" stroke="#141b24"/>}
+          {u.rage>0&&<rect x="18" y="-28" width="7" height="7" fill="#ff756c" stroke="#141b24"/>}
+          {u.hot>0&&<rect x="18" y="-18" width="7" height="7" fill="#8dffcb" stroke="#141b24"/>}
         </g>;
       })}
+      {event&&<BattleEffect key={eventKey(event)} e={event}/>}
     </svg>
-    <div className="map-caption"><span><b className="green-label">青边</b> 可试走　<b className="red-label">红边</b> 可见攻击目标　<b className="gold-label">金格</b> 祭坛</span><span>滚轮缩放 · 按住拖动</span></div>
+    <div className="map-caption"><span><b className="green-label">青边</b> 可试走　<b className="red-label">红边</b> 可见攻击目标　<b className="gold-label">金格</b> 祭坛{showSkill&&<>　<b className="skill-label">紫边</b> 技能目标</>}</span><span>滚轮缩放 · 按住拖动</span></div>
+    <div className="map-event-line" aria-live="polite">{event?describeEvent(event):"等待行动"}{queued>0&&<small> · 后续 {queued} 项</small>}</div>
     {preview&&<div className="map-preview">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>基于可见信息，不含反击；以引擎结算为准</small></div>}
     {busy&&<small className="sync-status">同步行动中…</small>}
   </div>

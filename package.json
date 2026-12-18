@@ -1,6 +1,6 @@
 {
   "name": "hero-club-tactics",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -27,3 +27,4 @@
     "@types/react-dom": "^18.3.5"
   }
 }
+

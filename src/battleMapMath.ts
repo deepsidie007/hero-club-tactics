@@ -61,3 +61,20 @@ export function hpChanges(before:BattleView,after:BattleView){
     return old&&old.hp!==u.hp?[{id:u.id,amount:u.hp-old.hp}]:[];
   });
 }
+
+export function skillHint(s:BattleView,k:number){
+  const u=s.units.find(u=>u.id===s.actor),cell=map.tiles[k];
+  if(!u||!cell||s.turn!==s.side||s.winner||u.under||u.id===8||u.cd||
+      u.ap<[2,2,2,2,3,2,3,2][u.id])return false;
+  const t=visibleUnit(s,k),dist=distance(u.pos,k),r=u.id;
+  const open=!!cell.ap&&!cell.spawn&&!t&&!s.holes.some(h=>h.pos===k);
+  const enemy=!!t&&t.side!==u.side&&t.id!==8&&!t.protection&&!cell.spawn;
+  if(r===0)return enemy&&dist<=3;
+  if(r===1||r===6)return enemy&&!u.hit&&!u.protection&&!map.tiles[u.pos].spawn&&(!u.taunt||t!.id===0)&&dist<=(r===1?3:1)&&
+      !ray(u.pos,k).some(z=>map.tiles[z].terrain==="山地"||visibleUnit(s,z)?.side===t!.side);
+  if(r===2)return dist<=(map.tiles[u.pos].terrain==="森林"?4:3);
+  if(r===3)return !!t&&t.id!==u.id&&t.id!==8&&!t.protection&&!cell.spawn&&dist<=3;
+  if(r===4)return open&&dist===1&&s.holes.length<2;
+  if(r===5)return k===u.pos&&!u.rage;
+  return !!t&&t.side===u.side&&t.id!==8&&dist<=3&&!ray(u.pos,k).some(z=>map.tiles[z].terrain==="山地");
+}

@@ -1,0 +1,126 @@
+import React,{useState,useEffect,useRef} from "react";
+import {roster} from "./hex";
+import {centers,type BattleView} from "./battleMapMath";
+import {eventKey,type BattleEvent} from "./battleEvents";
+const colors=["#ffce73","#c2a0ff","#c9f58e","#bd9aff","#ffcc85","#ff7c68","#9de486","#8bedff","#e4e3d0"];
+const skillNames=["嘲讽","魂火弹","林间探路","引力","掘地造洞","血怒","生命汲取","潮汐之泉"];
+const name=(id?:number)=>id===undefined?"不可见单位":roster[id]?.name||"单位";
+export const heroImage=(id:number)=>"/art/heroes/"+roster[id].id+".png";
+export function describeEvent(e:BattleEvent){
+  switch(e.kind){
+    case "strike":{
+      const action=e.strike==="counter"?"反击":e.strike==="opportunity"?"借机攻击":e.strike==="skill"?"技能命中":"普攻";
+      const target=e.target!==undefined?name(e.target):e.to!==undefined?"洞口":"";
+      return (e.actor!==undefined?name(e.actor)+" · "+action:action)+(target?" → "+target:"")+
+        (e.amount!==undefined?" −"+e.amount+" HP":"")+(e.lethal?(e.target===undefined?" · 洞口摧毁":" · 阵亡"):"");
+    }
+    case "skill":return name(e.actor)+" · "+(e.push?"斥力":skillNames[e.actor??-1]||"技能");
+    case "heal":return name(e.target)+" · 恢复 "+e.amount+" HP";
+    case "guard":return name(e.actor)+" · 防御";
+    case "revive":return name(e.actor)+" · 复活待命";
+    case "score":return (e.side===1?"蓝方":"红方")+"控制祭坛 · "+e.amount+"/12 分";
+    case "appear":return name(e.actor)+" · 进入可见区";
+    case "vanish":return name(e.actor)+" · 离开可见区";
+    case "move":return name(e.actor)+" · 移动";
+  }
+}
+const duration=(e:BattleEvent)=>e.kind==="strike"?480:e.kind==="skill"?440:e.kind==="score"?500:300;
+// History on initial entry is available in the log. Only new revisions are
+// queued, so reconnecting never replays an old match or duplicates effects.
+export function useBattlePlayback(s:BattleView){
+  const [queue,setQueue]=useState<BattleEvent[]>([]);
+  const cursor=useRef({side:s.side,revision:s.version});
+  useEffect(()=>{
+    const old=cursor.current;cursor.current={side:s.side,revision:s.version};
+    if(old.side!==s.side||old.revision>s.version){setQueue([]);return}
+    if(old.revision===s.version)return;
+    const incoming=(s.events||[]).filter(e=>e.revision>old.revision&&e.revision<=s.version);
+    if(incoming.length)setQueue(q=>[...q,...incoming].slice(-24));
+    else if(!(s.events||[]).length)setQueue([]);
+  },[s.side,s.version]);
+  const event=queue[0],key=event?eventKey(event):"";
+  useEffect(()=>{
+    if(!event)return;
+    const timer=setTimeout(()=>setQueue(q=>q[0]&&eventKey(q[0])===key?q.slice(1):q),duration(event));
+    return()=>clearTimeout(timer)
+  },[key]);
+  return {event,queued:Math.max(0,queue.length-1)}
+}
+function tile(k?:number){return k===undefined?undefined:centers[k]}
+function sparks(c:string,n=8,r=28){
+  return Array.from({length:n},(_,i)=>{
+    const a=i*Math.PI*2/n,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    return <rect key={i} x={x-3} y={y-3} width="6" height="6" fill={c} opacity=".9" className="fx-spark" style={{animationDelay:(i%3)*35+"ms"}}/>
+  })
+}
+function ring(c:string,r=26){
+  return <g className="fx-ring"><circle r={r} fill={c} fillOpacity=".15" stroke={c} strokeWidth="3" strokeDasharray="6 4"/><circle r={r-7} fill="none" stroke={c} strokeOpacity=".7" strokeWidth="2"/></g>
+}
+function SkillShape({id,push,c}:{id:number;push?:boolean;c:string}){
+  if(id===0)return <g className="fx-shield" fill="none" stroke={c} strokeWidth="3"><path d="M-21 -22H21V2L0 24 -21 2Z" fill={c} fillOpacity=".2"/><path d="M0 -16V14M-12 -1H12"/></g>
+  if(id===1)return <g className="fx-ring" fill={c} stroke="#e8dcff" strokeWidth="1.5"><path d="M-13 -20H13V-16H20V1H13V15H7V7H-7V15H-13V1H-20V-16H-13Z"/><rect x="-12" y="-7" width="8" height="7" fill="#21183f"/><rect x="4" y="-7" width="8" height="7" fill="#21183f"/></g>
+  if(id===2)return <g>{ring(c,34)}<path className="fx-ring" d="M-25 0L0 -22 25 0 0 22Z" fill="none" stroke={c} strokeWidth="3"/><path d="M-16 0H16M0 -16V16" stroke="#f5ffcf" strokeWidth="3"/></g>
+  if(id===3)return <g>{ring(c,push?38:28)}<g className="fx-spin" fill="none" stroke={c} strokeWidth="3"><ellipse rx="36" ry="16"/><ellipse rx="16" ry="36"/><path d={push?"M-14 0H14M0 -14V14":"M-10 0H10M0 -10V10"} stroke="#fff0ce" strokeWidth="5"/></g></g>
+  if(id===4)return <g>{ring(c,30)}<path className="fx-rock" fill="#57453a" stroke={c} strokeWidth="2.5" d="M-24 9L-17 -9 -7 -12 4 -23 14 -8 25 5 18 15H-16Z"/><path d="M-14 8L-6 0 0 4 11 -7" fill="none" stroke={c} strokeWidth="3"/></g>
+  if(id===5)return <g>{ring(c,28)}<path className="fx-slash" d="M-25 21L-9 -24 -5 -19 -16 11 6 -26 10 -21 -4 14 19 -20 23 -12 7 26Z" fill={c} stroke="#ffdcaa" strokeWidth="1.5"/></g>
+  if(id===6)return <g className="fx-ring"><path d="M0 28Q-39 8 -20 -17Q-4 -7 0 9Q4 -7 20 -17Q39 8 0 28Z" fill={c} opacity=".75"/><path d="M0 24V-17M-20 -3L0 13 20 -3" stroke="#e9ffad" strokeWidth="3" fill="none"/></g>
+  return <g>{ring(c,30)}<path className="fx-wave" d="M-32 7Q-22 -22 -7 -5T16 -5Q25 -16 32 -5V8Q22 22 7 8T-16 8Q-25 19 -32 8Z" fill={c} fillOpacity=".6" stroke="#ccffff" strokeWidth="2"/><path d="M-6 -18H6V-8H16V4H6V14H-6V4H-16V-8H-6Z" fill="#e9fff5"/></g>
+}
+export function BattleEffect({e}:{e:BattleEvent}){
+  const from=tile(e.from),to=tile(e.to),point=to||from;
+  const color=colors[e.actor??e.target??8]||"#ffe4a5";
+  const motion=!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if(e.kind==="revive")return null;
+  if(e.kind==="score"){
+    const p=centers[63];
+    return <g pointerEvents="none" transform={`translate(${p.x} ${p.y})`} className="battle-fx">{ring(e.side===1?"#76cfee":"#ff9084",59)}<text className="fx-word" textAnchor="middle" y="-30" fill="#fff3ad">祭坛 +1</text></g>;
+  }
+  if(!point)return null;
+  if(e.kind==="move"&&from&&to)return <g className="battle-fx" pointerEvents="none">
+    <path className="fx-trail" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
+    <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}</g>
+  </g>;
+  if(e.kind==="strike")return <g className="battle-fx" pointerEvents="none">
+    {from&&to&&motion&&<g transform={`translate(${from.x} ${from.y-10})`}>
+      <g><path d="M-7 -4H4L10 0 4 4H-7Z" fill={color} stroke="#fff4bd" strokeWidth="2"/>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur=".22s" fill="freeze"/></g>
+    </g>}
+    <g transform={`translate(${point.x} ${point.y})`}>
+      {e.lethal&&e.target!==undefined&&<image className="fx-death pixel-art" href={heroImage(e.target)} x="-31" y="-38" width="62" height="62"/>}
+      <g className="fx-impact"><path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
+      {e.amount!==undefined&&<text className="fx-word" x="0" y="-34" textAnchor="middle" fill="#ff9e83">−{e.amount}{e.lethal&&e.target!==undefined?" 阵亡":""}</text>}
+      {e.strike==="counter"||e.strike==="opportunity"?<text className="fx-word fx-small" y="-11" textAnchor="middle" fill="#ffdc83">{e.strike==="counter"?"反击":"借机"}</text>:null}
+    </g>
+  </g>;
+  return <g pointerEvents="none" className="battle-fx" transform={`translate(${point.x} ${point.y})`}>
+    {e.kind==="skill"&&e.actor!==undefined?<><SkillShape id={e.actor} push={e.push} c={color}/><text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{e.push?"斥力":skillNames[e.actor]}</text></>:
+     e.kind==="heal"?<>{ring("#89ffd2",26)}<text className="fx-word" textAnchor="middle" y="-31" fill="#a6ffba">+{e.amount}</text></>:
+     e.kind==="guard"?<SkillShape id={0} c="#e7d58d"/>:ring(color,22)}
+  </g>
+}
+export function BattleLog({events=[]}:{events?:BattleEvent[]}){
+  const impactful=events.filter(e=>e.kind!=="move"&&e.kind!=="appear"&&e.kind!=="vanish").slice(-7).reverse();
+  return <div className="battle-journal"><h3>战况记录</h3>
+    {!impactful.length&&<small>等待第一次交锋</small>}
+    {impactful.map(e=><div key={eventKey(e)} className={"journal-entry journal-"+e.kind}><small>R{e.round}</small><span>{describeEvent(e)}</span></div>)}
+  </div>
+}
+export function useBattleSound(event:BattleEvent|undefined){
+  const [enabled,setEnabled]=useState(false),ctx=useRef<AudioContext|null>(null);
+  function toggle(){
+    if(enabled){setEnabled(false);return}
+    try{ctx.current??=new AudioContext();void ctx.current.resume();setEnabled(true)}catch{/* no audio support */}
+  }
+  useEffect(()=>{
+    const a=ctx.current;if(!enabled||!event||!a||a.state!=="running")return;
+    if(!["strike","skill","heal","score","guard"].includes(event.kind))return;
+    const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;
+    o.type=event.kind==="strike"?"triangle":"sine";
+    const f=event.kind==="strike"?145:event.kind==="heal"?580:event.kind==="score"?720:380;
+    o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(event.kind==="strike"?65:f*1.35,now+.14);
+    g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.18);
+    o.connect(g).connect(a.destination);o.start();o.stop(now+.2);
+  },[enabled,event]);
+  useEffect(()=>()=>{void ctx.current?.close().catch(()=>{})},[]);
+  return {enabled,toggle}
+}

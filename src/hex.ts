@@ -1,5 +1,6 @@
 import { map, rules } from "./catalog.js";
 import { damage, heroes } from "./rules.js";
+import {appendEvent, type Journal, type EventData, type StrikeKind} from "./battleEvents.js";
 
 const cells = map.tiles;
 export function distance(a: number, b: number) {
@@ -87,6 +88,7 @@ export function fresh() {
     version: 0,
     holes: [] as { pos: number; hp: number; done: boolean }[],
     scan: { pos: -1, until: 0 },
+    history: [[],[]] as Journal,
   };
   startRound(s);
   return s;
@@ -95,6 +97,7 @@ type State = ReturnType<typeof fresh>;
 type Unit = State["units"][number];
 export function upgrade(s: State) {
   s.holes ??= [];
+  s.history ??= [[],[]];
   s.scan ??= { pos: -1, until: 0 };
   for (const u of s.units) if (u.cd === undefined) Object.assign(u, effects());
   return s;
@@ -105,18 +108,38 @@ const speed = (u: Unit) => roster[u.id].spd * (u.slow ? 0.85 : 1);
 const at = (s: State, k: number) => alive(s).find((u) => u.pos === k);
 const label = (u: Unit) => roster[u.id].name;
 const melee = (u: Unit) => roster[u.id].rng === 1;
+function report(s:State,side:number,e:EventData){
+  appendEvent(s.history,side,s.version+1,s.round,e);
+}
+function seenBy(s:State,u:Unit,side:number){
+  return u.pos>=0&&u.hp>0&&(u.under?u.side===side:visible(s,side,u));
+}
+function seenSides(s:State,u:Unit){return [1,2].map(side=>seenBy(s,u,side))}
+function moveReport(s:State,u:Unit,from:number,was:boolean[]){
+  if(from===u.pos)return;
+  for(const side of [1,2]){
+    const before=was[side-1],after=seenBy(s,u,side);
+    if(before&&after)report(s,side,{kind:"move",actor:u.id,from,to:u.pos});
+    else if(after)report(s,side,{kind:"appear",actor:u.id,to:u.pos});
+    else if(before)report(s,side,{kind:"vanish",actor:u.id,from});
+  }
+}
 function enter(s: State, u: Unit, k: number) {
+  const from=u.pos,was=seenSides(s,u);
   u.pos = k;
   u.protection = true;
   u.guard = u.exposed = false;
   u.ap = 0;
   u.ready = s.round;
+  moveReport(s,u,from,was);
 }
 function wolf(s: State) {
   const w = s.units[8],
     b = s.units[1];
+  const from=w.pos,was=seenSides(s,w);
   if (b.pos < 0) {
     w.pos = -1;
+    moveReport(s,w,from,was);
     return;
   }
   if (w.pos >= 0 && distance(w.pos, b.pos) <= 4) return;
@@ -127,6 +150,7 @@ function wolf(s: State) {
     .sort((a, c) => distance(a, b.pos) - distance(c, b.pos))[0];
   if (k === undefined) {
     w.pos = -1;
+    moveReport(s,w,from,was);
     return;
   }
   if (w.pos < 0) {
@@ -135,10 +159,14 @@ function wolf(s: State) {
     w.protection = false;
   }
   w.pos = k;
+  moveReport(s,w,from,was);
 }
 function startRound(s: State) {
   for (const u of s.units)
-    if (u.hp <= 0 && u.ready <= s.round) u.hp = roster[u.id].hp;
+    if (u.hp <= 0 && u.ready <= s.round) {
+      u.hp = roster[u.id].hp;
+      report(s,u.side,{kind:"revive",actor:u.id,amount:u.hp});
+    }
   for (const side of [1, 2]) {
     const positions = spawn(side).filter((k) => !at(s, k));
     let slots =
@@ -172,7 +200,7 @@ function begin(s: State) {
   u.cd = Math.max(0, u.cd - 1);
   u.exited = u.entered = false;
   if (u.hot) {
-    recover(u, 5);
+    recover(s, u, 5);
     u.hot--;
   }
   if (u.id === 4) for (const h of s.holes) h.done = true;
@@ -196,7 +224,9 @@ function advance(s: State) {
     );
     if (counts[0] !== counts[1]) {
       const i = counts[0] > counts[1] ? 0 : 1;
-      if (++s.score[i] >= map.win) {
+      s.score[i]++;
+      for(const side of [1,2])report(s,side,{kind:"score",side:i+1,amount:s.score[i]});
+      if (s.score[i] >= map.win) {
         s.winner = i + 1;
         return;
       }
@@ -229,7 +259,8 @@ function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
     !ray(u.pos, t.pos).some((k) => mountain(k) || at(s, k)?.side === t.side)
   );
 }
-function strike(s: State, u: Unit, t: Unit, mult: number) {
+function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attack") {
+  const from=u.pos,to=t.pos,oldHp=t.hp,actorSeen=seenSides(s,u),targetSeen=seenSides(s,t);
   const a = roster[u.id],
     b = roster[t.id],
     magic = [1, 3, 7].includes(u.id);
@@ -248,6 +279,11 @@ function strike(s: State, u: Unit, t: Unit, mult: number) {
     0,
     t.hp - Math.max(1, Math.floor(raw * (0.95 + 0.1 * Math.random()))),
   );
+  for(const side of [1,2]){
+    const a=actorSeen[side-1],b=targetSeen[side-1];
+    if(a||b)report(s,side,{kind:"strike",strike:kind,...(a?{actor:u.id,from}:{}),
+      ...(b?{target:t.id,to,amount:oldHp-t.hp,lethal:t.hp===0}:{})});
+  }
   if (!t.hp) {
     if (u.rage && !u.extended && t.id !== 8) {
       u.rage++;
@@ -258,7 +294,10 @@ function strike(s: State, u: Unit, t: Unit, mult: number) {
     t.pos = -1;
     t.deaths++;
     t.ready = s.round + 1 + (t.id === 8 ? 2 : Math.min(t.deaths + 1, 5));
-    if (t.id === 1) s.units[8].pos = -1;
+    if (t.id === 1) {
+      const w=s.units[8],from=w.pos,was=seenSides(s,w);
+      w.pos=-1;moveReport(s,w,from,was);
+    }
   }
 }
 export const costs = [2, 2, 2, 2, 3, 2, 3, 2];
@@ -273,11 +312,14 @@ export const help = [
   "点选相邻敌方英雄。120%物攻，自身与相邻最低血量比例友军各恢复6。占攻击额度。",
   "点选3格内友方英雄或自己。后续两次行动开始各恢复5点生命。",
 ];
-function recover(t: Unit, amount: number) {
+function recover(s:State,t: Unit, amount: number) {
+  const old=t.hp;
   t.hp = Math.min(
     roster[t.id].hp,
     t.hp + Math.floor(amount * (t.rage ? 0.8 : 1)),
   );
+  if(t.hp>old)for(const side of [1,2])if(seenBy(s,t,side))
+    report(s,side,{kind:"heal",target:t.id,to:t.pos,amount:t.hp-old});
 }
 function empty(s: State, k: number) {
   return (
@@ -299,9 +341,11 @@ function eject(s: State, origin: number) {
         cells[x].q - cells[y].q,
     )[0];
   if (dest !== undefined) {
+    const from=a.pos,was=seenSides(s,a);
     a.pos = dest;
     a.under = 0;
     a.exited = true;
+    moveReport(s,a,from,was);
   }
 }
 function clearTaunt(s: State) {
@@ -310,11 +354,12 @@ function clearTaunt(s: State) {
 function respond(s: State, u: Unit, t: Unit) {
   if (t.hp && !t.counter && [0, 4, 5].includes(t.id) && canHit(s, t, u)) {
     t.counter = true;
-    strike(s, t, u, rules.counter.percent / 100);
+    strike(s, t, u, rules.counter.percent / 100,"counter");
   }
 }
 function displace(s: State, u: Unit, t: Unit, push: boolean) {
   if (t.protection || cells[t.pos].spawn) return;
+  const from=t.pos,was=seenSides(s,t);
   for (let i = 0; i < 2; i++) {
     const n = distance(u.pos, t.pos);
     if (!push && n === 1) break;
@@ -331,6 +376,7 @@ function displace(s: State, u: Unit, t: Unit, push: boolean) {
     if (next === undefined || !empty(s, next)) break;
     t.pos = next;
   }
+  moveReport(s,t,from,was);
 }
 function cast(s: State, u: Unit, k: number, push: boolean) {
   const id = u.id,
@@ -348,6 +394,12 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   if (id === 8 || u.cd > 0 || u.ap < cost || (push && id !== 3)) return fail();
   const t = at(s, k),
     range = cells[k] ? distance(u.pos, k) : Infinity;
+  // Invalid actions discard their cloned state and journal. The opponent sees
+  // only a visible caster; aim coordinates for non-damage abilities stay private.
+  for(const side of [1,2])if(seenBy(s,u,side)){
+    const own=side===u.side,aim=own&&id!==0&&id!==5&&!push&&cells[k]?k:u.pos;
+    report(s,side,{kind:"skill",actor:id,from:u.pos,to:aim,push});
+  }
   if (id === 0) {
     if (!Number.isInteger(k) || k < 1 || k > 255) return fail();
     const chosen = s.units.filter((x) => k & (1 << x.id));
@@ -369,11 +421,11 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       return fail();
     u.hit = true;
     u.exposed = forest(u.pos);
-    strike(s, u, t, id === 6 ? 1.2 : 1);
+    strike(s, u, t, id === 6 ? 1.2 : 1,"skill");
     if (id === 1) {
       if (t.hp) t.slow = 2;
     } else {
-      recover(u, 6);
+      recover(s,u, 6);
       const ally = alive(s)
         .filter(
           (x) =>
@@ -386,7 +438,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
           (a, b) =>
             a.hp / roster[a.id].hp - b.hp / roster[b.id].hp || a.id - b.id,
         )[0];
-      if (ally) recover(ally, 6);
+      if (ally) recover(s,ally, 6);
     }
     respond(s, u, t);
   } else if (id === 2) {
@@ -442,6 +494,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   u.cd = cds[id];
 }
 function burrow(s: State, u: Unit, k: number, action: string) {
+  const from=u.pos,was=seenSides(s,u);
   const h = s.holes.find((x) => x.pos === k);
   if (u.id !== 4 || u.ap < 1 || u.taunt) throw Error("不可使用洞口");
   if (
@@ -463,6 +516,7 @@ function burrow(s: State, u: Unit, k: number, action: string) {
     } else throw Error("洞口未完工");
   } else throw Error("洞口不可用");
   u.ap--;
+  moveReport(s,u,from,was);
 }
 
 export function view(s: State, side: number) {
@@ -504,6 +558,8 @@ export function view(s: State, side: number) {
     winner: s.winner,
     actor: actor && units.includes(actor) ? actor.id : null,
     turn: actor?.side,
+    initiative:s.order.filter(id=>units.includes(s.units[id])),
+    events:s.history[side-1].filter(e=>e.revision<=s.version).slice(-64),
   };
 }
 export function play(original: State, side: number, action: string, k: number) {
@@ -543,11 +599,13 @@ export function play(original: State, side: number, action: string, k: number) {
     );
     for (const e of foes) e.op = s.round;
     for (const e of foes)
-      if (u.hp) strike(s, e, u, rules.opportunity.percent / 100);
+      if (u.hp) strike(s, e, u, rules.opportunity.percent / 100,"opportunity");
     if (u.hp) {
+      const from=u.pos,was=seenSides(s,u);
       u.ap -= cell.ap;
       u.moves--;
       u.pos = k;
+      moveReport(s,u,from,was);
       wolf(s);
     }
   } else if (
@@ -572,13 +630,18 @@ export function play(original: State, side: number, action: string, k: number) {
         )
       )
         throw Error("不能攻击洞口");
-      const a = roster[u.id];
+      const a = roster[u.id],oldHp=hole.hp;
       hole.hp -= damage(
         [1, 3, 7].includes(u.id) ? a.matk : a.atk * (u.rage ? 1.2 : 1),
         u.hp,
         a.hp,
         5,
       );
+      for(const side of [1,2]){
+        const a=seenBy(s,u,side),b=view(s,side).holes.includes(hole);
+        if(a||b)report(s,side,{kind:"strike",strike:"attack",...(a?{actor:u.id,from:u.pos}:{}),
+          ...(b?{to:k,amount:oldHp-Math.max(0,hole.hp),lethal:hole.hp<=0}:{})});
+      }
       if (hole.hp <= 0) {
         s.holes = s.holes.filter((h) => h !== hole);
         if (s.units[4].under && !s.holes.some((h) => h.done)) eject(s, k);
@@ -594,6 +657,7 @@ export function play(original: State, side: number, action: string, k: number) {
   } else if (action === "guard" && u.id !== 8 && !u.guard && u.ap >= 2) {
     u.ap -= 2;
     u.guard = true;
+    for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"guard",actor:u.id,to:u.pos});
   } else if (
     action === "swap" &&
     cells[u.pos].spawn &&
@@ -612,9 +676,11 @@ export function play(original: State, side: number, action: string, k: number) {
       throw Error("无法换入");
     if (u.taunt) throw Error("嘲讽中");
     if (u.id === 0) clearTaunt(s);
+    const from=u.pos,was=seenSides(s,u);
     enter(s, v, u.pos);
     v.ready = s.round + 1;
     u.pos = -1;
+    moveReport(s,u,from,was);
     u.ready = s.round + 1;
     u.ap -= 3;
     wolf(s);
@@ -633,3 +699,4 @@ export function play(original: State, side: number, action: string, k: number) {
   s.version++;
   return s;
 }
+
