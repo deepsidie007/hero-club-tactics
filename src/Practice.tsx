@@ -2,15 +2,8 @@ import React, { useState, useEffect } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
-const colors: Record<string, string> = {
-  平原: "#415b52",
-  森林: "#196648",
-  桥梁: "#956736",
-  深水: "#173651",
-  山地: "#695951",
-};
-const team = ["", "#68c7ff", "#ff9084"];
-const names = ["铁", "骨", "风", "星", "岩", "血", "叶", "澜", "狼"];
+import BattleMap, {team} from "./BattleMap";
+import {moveHint, attackHint} from "./battleMapMath";
 export function Book() {
   const [slot, set] = useState("武器");
   return (
@@ -81,6 +74,13 @@ function statuses(u: any) {
 }
 export function Practice({ world, exit, api }: any) {
   const [mask, toggle] = useState(0);
+  const [detail,setDetail] = useState<number | null>(null);
+  useEffect(()=>{
+    if(detail===null)return;
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setDetail(null)};
+    window.addEventListener("keydown",escape);
+    return()=>window.removeEventListener("keydown",escape);
+  },[detail]);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
   const [noSave, warn] = useState(false);
@@ -220,115 +220,37 @@ export function Practice({ world, exit, api }: any) {
       {t}
     </button>
   );
+  const detailed = s.units.find((u:any)=>u.id===detail) || s.bench.find((u:any)=>u.id===detail);
+  const heroCard=(v:any,bench=false)=>(
+    <div className={"hero-status "+(v.id===s.actor?"acting":"")} key={v.id}>
+      <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)pick(v.pos);setDetail(v.id)}}>{roster[v.id].name}</button>
+      <div className="status-hp"><i style={{width:(100*v.hp/roster[v.id].hp)+"%",background:team[v.side]}}/></div>
+      <small>{v.hp?v.hp+"/"+roster[v.id].hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
+      {bench&&mine&&actor&&v.hp>0&&map.tiles[actor.pos]?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
+      {v.under>0&&<small>地下</small>}
+    </div>
+  );
   return (
-    <main className="drill">
-      {top}
-      <p>
-        <small>
-          双河平原 / {solo ? "单人对电脑" : "练习战"}　·　第 {s.round}{" "}
-          轮　·　先得 12 分
-        </small>
-      </p>
-      <div className="arena">
-        <div>
-          <h2>
-            <span style={{ color: team[1] }}>蓝方 {s.score[0]}</span>　∶　
-            <span style={{ color: team[2] }}>{s.score[1]} 红方</span>
-          </h2>
-          <svg viewBox="-320 -350 640 700" aria-label="双河平原六边格">
-            {map.tiles.map((z, k) => {
-              const u = unit(k),
-                active = actor?.pos === k,
-                adj = mine && actor && distance(k, actor.pos) === 1;
-              const color = u
-                ? team[u.side]
-                : z.spawn
-                  ? team[z.spawn === "blue" ? 1 : 2]
-                  : "#fff";
-              return (
-                <g
-                  key={k}
-                  transform={`translate(${45 * z.q} ${51.96 * (z.r + z.q / 2)})`}
-                  onClick={() => pick(k)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <title>
-                    {z.terrain} ({z.q},{z.r}) {u && roster[u.id].name}
-                  </title>
-                  <polygon
-                    points="29,0 14.5,25 -14.5,25 -29,0 -14.5,-25 14.5,-25"
-                    fill={
-                      s.scan?.includes(k)
-                        ? "#237483"
-                        : z.zone
-                          ? "#927430"
-                          : colors[z.terrain]
-                    }
-                    stroke={
-                      focus === k
-                        ? "white"
-                        : active
-                          ? "#ffd05a"
-                          : z.spawn
-                            ? color
-                            : adj && z.ap
-                              ? "#9db6aa"
-                              : "#19292b"
-                    }
-                    strokeWidth={focus === k || active ? 4 : 1.6}
-                  />
-                  {u ? (
-                    <>
-                      <circle r="18" fill={color} />
-                      <text
-                        y="7"
-                        textAnchor="middle"
-                        fontSize="21"
-                        fontWeight="bold"
-                      >
-                        {names[u.id]}
-                      </text>
-                      <rect x="-17" y="19" width="34" height="4" fill="#222" />
-                      <rect
-                        x="-17"
-                        y="19"
-                        width={(34 * u.hp) / roster[u.id].hp}
-                        height="4"
-                        fill={color}
-                      />
-                    </>
-                  ) : (
-                    <text
-                      textAnchor="middle"
-                      y="6"
-                      fontSize="17"
-                      fill={color}
-                      opacity=".8"
-                    >
-                      {hole(k)
-                        ? hole(k).done
-                          ? "洞"
-                          : "建"
-                        : z.spawn
-                          ? "营"
-                          : z.zone
-                            ? "✦"
-                            : (
-                                {
-                                  森林: "林",
-                                  山地: "山",
-                                  桥梁: "桥",
-                                  深水: "≈",
-                                } as any
-                              )[z.terrain]}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-        <article>
+    <main className="drill battle-field">
+      <div className="battle-top">{top}</div>
+      <header className="battle-score">
+        <div style={{color:team[1]}}>蓝方 <b>{s.score[0]}</b><small>/12</small></div>
+        <div><strong>双河平原</strong><small>{solo?"单人对电脑":"双人练习战"} · 第 {s.round} 轮</small></div>
+        <div style={{color:team[2]}}><b>{s.score[1]}</b><small>/12</small> 红方</div>
+      </header>
+      <div className="arena new-arena">
+        <aside className="battle-side"><h3>己方阵容</h3>
+          {s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}
+          <h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}
+        </aside>
+        <BattleMap s={s} focus={focus} pick={pick} busy={busy}/>
+        <aside className="battle-side enemy-side"><h3>可见敌方</h3>
+          {s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}
+          {!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}
+          <p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p>
+        </aside>
+        <article className="battle-dock">
+          <div className="dock-status">
           <small>
             {world.club} · {s.side === 1 ? "蓝方" : "红方"}
           </small>
@@ -354,6 +276,8 @@ export function Practice({ world, exit, api }: any) {
               <small>{statuses(actor)}</small>
             </p>
           )}
+          </div>
+          <div className="dock-skills">
           {mine && actor && id < 8 && (
             <div className="ability">
               <b>
@@ -401,6 +325,9 @@ export function Practice({ world, exit, api }: any) {
                 ))}
             </div>
           )}
+          {(!mine || !actor || id >= 8)&&<small>当前没有可操作的英雄技能</small>}
+          </div>
+          <div className="dock-actions">
           {s.winner ? (
             <button onClick={() => act("again")}>再开一局</button>
           ) : (
@@ -416,6 +343,7 @@ export function Practice({ world, exit, api }: any) {
                     (cell.ap ? cell.ap + " AP" : "不可通行")
                   : "点击格子查看，逐格移动。"}
                 <br />
+                {selected && <button onClick={()=>setDetail(selected.id)}>英雄详情</button>}
                 {selected &&
                   roster[selected.id].name +
                     " · HP " +
@@ -425,53 +353,34 @@ export function Practice({ world, exit, api }: any) {
                     statuses(selected)}
                 {hole(focus) && " 洞口 HP " + hole(focus).hp}
               </p>
+              <div className="dock-buttons">
               {button(
                 "move",
                 "移动",
-                !cell?.ap ||
-                  !!selected ||
-                  !!actor?.under ||
-                  !!hole(focus) ||
-                  !actor ||
-                  distance(actor.pos, focus) !== 1 ||
-                  actor.moves < 1,
+                !moveHint(s,focus),
                 focus,
               )}
               {button(
                 "attack",
                 "普攻 · 2",
-                (!selected && !hole(focus)) ||
-                  !!actor?.under ||
-                  selected?.side === s.side ||
-                  actor?.hit ||
-                  actor?.protection ||
-                  !!map.tiles[actor?.pos]?.spawn,
+                selected ? !attackHint(s,focus) :
+                  !hole(focus) || !actor || actor.ap<2 || !!actor.under || actor.hit || actor.protection || !!map.tiles[actor.pos]?.spawn || actor.skip===s.round,
                 focus,
               )}
               {button(
                 "guard",
                 "防御 · 2",
-                actor?.guard || actor?.id === 8 || !!actor?.under,
+                !actor || actor.ap<2 || actor.guard || actor.id === 8 || !!actor.under,
               )}
               {button("end", "结束行动")}
-              <hr />
-              <p>替补席</p>
-              {s.bench.map((v: any) => (
-                <div key={v.id}>
-                  {roster[v.id].name}　
-                  {v.hp ? "HP " + v.hp : "等待 " + (v.ready - s.round) + " 轮"}
-                  {mine &&
-                    v.hp > 0 &&
-                    map.tiles[actor.pos].spawn &&
-                    button("swap", "换入 · 3", v.ready > s.round, v.id)}
-                </div>
-              ))}
+              </div>
             </>
           )}
-          <p>
+          </div>
+          <div className="dock-note"><span>
             轮末中央金色区域人数占优得 1
             分。出生格禁止攻击，走出后再出手。远程直射受山地和敌军阻挡。
-          </p>
+          </span>
           <small>
             固定阵容 · 二级核心技能练习
             <br />
@@ -479,9 +388,26 @@ export function Practice({ world, exit, api }: any) {
             {solo
               ? "本机自动保存，重新进入可继续。"
               : "退出页面后可从世界继续。"}
-          </small>
+          </small></div>
         </article>
       </div>
+      <footer className="battle-credits"><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></footer>
+      {detailed&&<div className="hero-overlay" role="presentation" onClick={()=>setDetail(null)}>
+        <article role="dialog" aria-modal="true" aria-label="英雄详情" onClick={e=>e.stopPropagation()}>
+          <button autoFocus onClick={()=>setDetail(null)}>关闭 ×</button>
+          <h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name}</h2>
+          <div className="hero-detail-grid">
+            <p>生命 <b>{detailed.hp}/{roster[detailed.id].hp}</b></p><p>物理攻击 <b>{roster[detailed.id].atk}</b></p>
+            <p>法术攻击 <b>{roster[detailed.id].matk}</b></p><p>物理防御 <b>{roster[detailed.id].def}</b></p>
+            <p>法术防御 <b>{roster[detailed.id].mdef}</b></p><p>速度 <b>{roster[detailed.id].spd}</b></p>
+            <p>移动 <b>{roster[detailed.id].mov}</b></p><p>射程 <b>{roster[detailed.id].rng}</b></p>
+            <p>视野 <b>{roster[detailed.id].vis}</b></p><p>AP <b>{detailed.ap}</b></p>
+          </div>
+          {detailed.id<8&&<div className="ability"><b>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
+          <p>{statuses(detailed)}</p>
+        </article>
+      </div>}
     </main>
   );
 }
+

@@ -1,0 +1,9 @@
+OpenCiv artwork — CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Original project: https://github.com/RyanGrieb/OpenCiv
+Artwork credits: lucasyoung988, brysia, pratamacam (commissioned game art);
+upstream credits also include CharlesGabriel (message boxes) and BatzelChaos (shield icon).
+Source copies: cj730643-debug/magicrown-era, commit cd3d31e913e9fc1ac82cb69fff4850bfe671a6cd,
+public/art/tiles and public/art/units, as described in docs/CREDITS.md.
+The PNGs are unchanged. In this game's UI they are scaled, layered and tinted where indicated.
+These are generic tactical unit placeholders. This game uses its own hero designs and rules.
