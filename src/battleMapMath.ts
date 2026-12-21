@@ -1,7 +1,8 @@
 import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
-import { distance, ray, roster, view, costs,unitStats,attackStat,unitLevel } from "./hex.js";
-import {activeBranch,hasNode} from "./growth.js";
+import { distance, ray, roster, view, costs,ballCells,unitStats,attackStat,unitLevel } from "./hex.js";
+import {activeBranch,hasNode,attacks,unpackTargets} from "./growth.js";
+import {totalShield} from "./status310.js";
 import { damage } from "./rules.js";
 import {mapDef,extendedTiles,type MapId,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
 
@@ -43,7 +44,7 @@ const blocks=(s:BattleView,k:number)=>wallAt(s,k)||tileOf(s,k).terrain==="山地
 export function visibleUnit(s:BattleView,k:number){return s.units.find(u=>u.pos===k&&!u.under)}
 export function moveHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),t=tileOf(s,k);
-  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.moves<1||!t.ap||wallAt(s,k)||u.ap<t.ap||
+  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.root||u.moves<1||!t.ap||wallAt(s,k)||u.ap<t.ap+u.extraMoveAP||
     distance(u.pos,k)!==1||visibleUnit(s,k)||s.holes.some(h=>h.pos===k)||
     (t.spawn&&t.spawn!==(s.side===1?"blue":"red")))return false;
   if(u.taunt){
@@ -66,7 +67,7 @@ export function attackHint(s:BattleView,k:number){
 export function interactHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),f=getFeature(s,k);
   if(!u||!f||s.turn!==s.side||s.winner||u.pos!==k||u.interacted||u.ap<2||u.taunt||u.under||u.protection||u.id===8)return false;
-  if(f.kind==="portal")return f.link!==undefined&&!visibleUnit(s,f.link)&&!s.holes.some(h=>h.pos===f.link)&&!wallAt(s,f.link);
+  if(f.kind==="portal")return !u.root&&f.link!==undefined&&!visibleUnit(s,f.link)&&!s.holes.some(h=>h.pos===f.link)&&!wallAt(s,f.link);
   return f.kind==="spring"&&(f.readyRound??1)<=s.round&&u.hp<unitStats(u).hp;
 }
 export function damageHint(s:BattleView,k:number){
@@ -75,9 +76,12 @@ export function damageHint(s:BattleView,k:number){
   if(!t)return null;
   const a=unitStats(u),b=unitStats(t),magic=[1,3,7,11,12].includes(u.id);
   const terrain=tileOf(s,k).terrain;
-  const raw=damage(attackStat(u,magic),u.hp,a.hp,
-    (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrainDefense(terrain),(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
-  return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-(t.shield??0)),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05)))-(t.shield??0))};
+  const partner=s.units.find(x=>x.id===1);
+  const combo=u.id===8&&hasNode(u,0,6)&&partner&&!partner.protection&&distance(partner.pos,k)<=unitStats(partner).rng&&!ray(partner.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side)?2:0;
+  const extra=(u.id===8&&hasNode(u,0,4)&&t.id!==8?1.3+(hasNode(u,0,8)&&t.hp<b.hp/2?.15:0):1)*(u.id===4&&u.hunt&&hasNode(u,0,6)?(t.hp<b.hp/2?1.4:1.3):1)*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1);
+  const raw=damage(attackStat(u,magic)+combo,u.hp,a.hp,
+    (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
+  return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-totalShield(t)),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05)))-totalShield(t))};
 }
 // Only compare already visible units. A unit disappearing can mean fog, never infer death.
 export function hpChanges(before:BattleView,after:BattleView){
@@ -99,7 +103,7 @@ export function skillHint(s:BattleView,k:number){
   if([1,6,9,11].includes(r))return enemy&&!u.hit&&!u.protection&&!tileOf(s,u.pos).spawn&&(!u.taunt||t!.id===0)&&dist<=(r===6?1:3)&&
       !ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t!.side);
   if(r===2)return dist<=(conceal(tileOf(s,u.pos).terrain)?4:3);
-  if(r===3)return !!t&&t.id!==u.id&&t.id!==8&&!t.protection&&!cell.spawn&&dist<=3;
+  if(r===3)return !u.root&&!!t&&t.id!==u.id&&t.id!==8&&!t.protection&&!cell.spawn&&dist<=(hasNode(u,0,4)?4:3);
   if(r===4)return open&&dist===1&&s.holes.length<2;
   if(r===5)return k===u.pos&&!u.rage;
   if(r===10)return k===u.pos&&(!u.guard||u.hp<unitStats(u).hp);
@@ -107,8 +111,21 @@ export function skillHint(s:BattleView,k:number){
 }
 
 export function branchHint(s:BattleView,k:number,level:number){
- const u=s.units.find(u=>u.id===s.actor);if(!u||s.turn!==s.side||s.winner||u.under)return false;
- const n=activeBranch(u,level);if(!n||u.branchCd?.[level]||u.ap<n.ap!)return false;
+ const u=s.units.find(u=>u.id===s.actor);if(!u||s.turn!==s.side||s.winner)return false;
+ const n=activeBranch(u,level);if(!n||u.branchCd?.[level]||u.ap<n.ap!||u.under&&n.target!=="burrow")return false;
+ if(u.root&&(u.id===0||u.id===3&&n.route===1||n.target==="burrow"))return false;
+ if(attacks(n)&&(u.hit||u.protection||u.skip===s.round||tileOf(s,u.pos).spawn))return false;
+ if(u.id===2&&level===4&&n.route===0&&u.moved)return false;
+ const legal=(k:number,origin=u.pos,range=n.range??1)=>{const t=visibleUnit(s,k);return !!t&&t.side!==u.side&&t.id!==8&&!u.protection&&!t.protection&&!tileOf(s,k)?.spawn&&(!u.taunt||t.id===0)&&distance(origin,k)<=range&&!ray(origin,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side);};
  if(n.target==="self")return k===u.pos&&!(u.id===5&&level===8&&u.hp<=1);
- const t=visibleUnit(s,k);return !!t&&t.side!==u.side&&t.id!==8&&!u.hit&&!u.protection&&!t.protection&&!tileOf(s,u.pos).spawn&&!tileOf(s,k).spawn&&(!u.taunt||t.id===0)&&distance(u.pos,k)<=n.range!&&!(u.id===2&&level===4&&u.moved)&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side);
+ if(u.id===3&&n.route===1&&(u.branchCd[4]||u.branchCd[8]||s.zones?.some(z=>z.kind==="ball"&&z.side===u.side)))return false;
+ if(n.target==="ball"){if(!Number.isInteger(k)||k<0)return false;const [center,axis]=unpackTargets(k);return !!tileOf(s,center)&&axis<3&&distance(u.pos,center)<=n.range!&&!tileOf(s,u.pos).spawn&&ballCells(s.mapId,center,axis).length>0;}
+ if(n.target==="area")return !!tileOf(s,k)&&!tileOf(s,u.pos).spawn&&distance(u.pos,k)<=n.range!;
+ if(n.target==="ally"){const t=visibleUnit(s,k);return !!t&&t.side===u.side&&t.id!==8&&distance(u.pos,k)<=n.range!&&!ray(u.pos,k).some(z=>blocks(s,z));}
+ if(n.target==="double"||n.target==="burrow"){if(!Number.isInteger(k)||k<0||k>=65536)return false;const [a,b]=unpackTargets(k);
+  if(!tileOf(s,a)||!tileOf(s,b))return false;
+  if(n.target==="double")return legal(a)&&legal(b);
+  return !!u.under&&!u.root&&!u.exited&&!!tileOf(s,a).ap&&!tileOf(s,a).spawn&&!wallAt(s,a)&&!visibleUnit(s,a)&&!s.holes.some(h=>h.pos===a)&&s.holes.some(h=>h.done&&distance(h.pos,a)===1)&&legal(b,a,1);
+ }
+ return legal(k);
 }

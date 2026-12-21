@@ -1,7 +1,8 @@
 import { distance, fresh, play, view, roster,unitStats,unitLevel } from "./hex.js";
 import { map } from "./catalog.js";
 import {mapDef,getFeature,wallAt,extendedTiles} from "./mapFeatures.js";
-import {interactHint,attackHint} from "./battleMapMath.js";
+import {interactHint,attackHint,branchHint} from "./battleMapMath.js";
+import {activeBranch,attacks,packTargets} from "./growth.js";
 type Battle = ReturnType<typeof fresh>;
 const tiles = extendedTiles;
 const neighbours = tiles.map((_, i) =>
@@ -28,6 +29,23 @@ export function botStep(s: Battle) {
   const a = s.units[s.order[0]],
     side = a.side,
     sensed = view(s, side),seen=sensed.units,tiles=mapDef(sensed.mapId).tiles;
+  const enemies=seen.filter(x=>x.side!==side&&!x.under&&!x.protection&&x.id!==8).sort((x,y)=>x.hp-y.hp);
+  const wounded=seen.filter(x=>x.side===side&&x.id!==8&&x.hp<unitStats(x).hp).sort((x,y)=>x.hp/unitStats(x).hp-y.hp/unitStats(y).hp);
+  for(const lv of [8,6,4]){
+   const n=activeBranch(a,lv);if(!n||a.branchCd[lv]||a.ap<n.ap!)continue;
+   let choices:number[]=[];
+   if(n.target==="burrow"&&a.under){choices=tiles.flatMap((_,k)=>enemies.map(t=>packTargets(k,t.pos)));}
+   else if(n.target==="double")choices=enemies.map(t=>packTargets(t.pos,t.pos));
+   else if(n.target==="enemy")choices=enemies.map(t=>t.pos);
+   else if(n.target==="area")choices=enemies.map(t=>t.pos);
+   else if(n.target==="ball")choices=enemies.flatMap(t=>[0,1,2].map(axis=>packTargets(t.pos,axis)));
+   else if(n.target==="ally")choices=wounded.map(t=>t.pos);
+   else if(n.target==="self"){
+    const near=enemies.some(t=>distance(a.pos,t.pos)<=(n.range??2));
+    if(attacks(n)?near:a.id===2?!!enemies.length&&a.moves<unitStats(a).mov:a.id===3?near:a.id===5&&lv===8?a.hp>unitStats(a).hp*.6&&near:a.id===5||a.id===8?a.hp<unitStats(a).hp*.65:wounded.length>0||near)choices=[a.pos];
+   }
+   for(const k of choices)if(branchHint(sensed,k,lv))try{return play(s,side,"branch"+lv,k)}catch{/* authoritative engine rejects stale/hidden targets */}
+  }
   if (a.under) return play(s, side, "end", 0);
   const f=getFeature(sensed,a.pos);
   const foes=seen.filter(x=>x.side!==side&&!x.protection&&!x.under);
@@ -94,7 +112,7 @@ export function botStep(s: Battle) {
       }
     }
   }
-  if (a.moves > 0 && !tiles[a.pos].zone) {
+  if (a.moves > 0 && !a.root && !tiles[a.pos].zone) {
     const blocked = new Set([
       ...seen.map((u) => u.pos),
       ...sensed.holes.map((h) => h.pos),
@@ -122,7 +140,7 @@ export function botStep(s: Battle) {
           done.has(cell) ||
           blocked.has(cell) ||
           spawn === (side === 1 ? "red" : "blue") ||
-          (p.first === -1 && ap > a.ap)
+          (p.first === -1 && ap+a.extraMoveAP > a.ap)
         )
           continue;
         queue.push({

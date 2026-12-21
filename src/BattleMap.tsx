@@ -1,5 +1,6 @@
 import React, {useState,useRef,useEffect,useId,useMemo} from "react";
 import {map} from "./catalog";
+import {totalShield} from "./status310";
 import {roster,unitStats} from "./hex";
 import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
@@ -24,7 +25,7 @@ function TileRoute({from,to}:{from:number;to:number}){
 function HeroSprite({id}:{id:number}){
   return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
 }
-export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>}){
+export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[]}){
   const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
   const [ratio,setRatio]=useState(extent.w/extent.h),[toolsOpen,setToolsOpen]=useState(false),[miniOpen,setMiniOpen]=useState(true),[hoverPoint,setHoverPoint]=useState({x:0,y:0});
   const frame=useMemo(()=>viewportBounds(extent,ratio),[extent,ratio]);
@@ -93,6 +94,8 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:
             {t.terrain==="桥梁"&&<g transform={`rotate(${t.q%2?30:-30})`}><rect x="-34" y="-14" width="68" height="28" fill={`url(#${prefix}bridge)`}/><path d="M-34 -14H34M-34 14H34" stroke="#e6c99a" strokeWidth="3"/></g>}
           </g>}
           {t.zone&&<polygon points={hex} fill="#e4b751" fillOpacity=".28" stroke="#e9c568" strokeWidth="2"/>}
+          {s.zones?.filter(z=>z.cells.includes(k)).map(z=><polygon key={z.kind+z.side} points={hex} fill={z.kind==="wood"?"#74d783":z.kind==="ice"?"#8fe7ff":z.kind==="ball"?"#e175fc":"#ae89ed"} fillOpacity=".2" stroke={z.kind==="wood"?"#8be891":z.kind==="ice"?"#afeaff":z.kind==="ball"?"#f9abff":"#cba8fc"} strokeWidth="2" strokeDasharray="4 4"/>)}
+          {previewCells.includes(k)&&<polygon data-ball-preview={k} points={hex} fill="#ce69f2" fillOpacity=".30" stroke="#f4c4ff" strokeWidth="3" strokeDasharray="7 4"/>}
           {s.scan?.includes(k)&&<polygon points={hex} fill="#72e5ff" fillOpacity=".25"/>}
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
           {move&&<polygon points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
@@ -106,7 +109,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:
           </g>}
           {selected||active?<polygon points={hex} fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="3"/>:null}
           {!u&&!f&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
-          {move&&!u&&!f&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{t.ap} AP</text>}
+          {move&&!u&&!f&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{t.ap+(actor?.extraMoveAP??0)} AP</text>}
         </g>;
       })}
       {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
@@ -121,6 +124,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
           <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
           <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>
+          {totalShield(u)>0&&<rect x="-23" y="15" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}
           {u.guard&&<rect x="-25" y="-28" width="7" height="7" fill="#ffdc89" stroke="#141b24"/>}
           {u.rage>0&&<rect x="18" y="-28" width="7" height="7" fill="#ff756c" stroke="#141b24"/>}
           {u.hot>0&&<rect x="18" y="-18" width="7" height="7" fill="#8dffcb" stroke="#141b24"/>}
