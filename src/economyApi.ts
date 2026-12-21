@@ -82,7 +82,7 @@ async function mutate(c:C,x:Context,b:Record<string,any>){
    await change(c,x,x.club,-r.price/2,"改造",r.name+" "+b.mod);await c.query("UPDATE economy_items SET mod=$2 WHERE id=$1",[a.id,b.mod]);
   }else if(action==="sell"){
    if(b.confirm!==true)reject("请确认出售");await change(c,x,x.club,sellValue(r.price,Number(a.upgrade_paid)),"系统回收",r.name);
-   await c.query("UPDATE economy_items SET state=$2,owner_id=NULL WHERE id=$1",[a.id,r.relic?"system":"destroyed"]);
+   await c.query("UPDATE economy_items SET state='system',owner_id=NULL WHERE id=$1",[a.id]);
   }else if(action==="salvage"){
    if(b.confirm!==true)reject("请确认分解");
    await c.query("UPDATE economy_items SET state='destroyed',owner_id=NULL WHERE id=$1",[a.id]);
