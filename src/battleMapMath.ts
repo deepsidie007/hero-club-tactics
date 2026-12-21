@@ -2,7 +2,7 @@ import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
 import { distance, ray, roster, view, costs } from "./hex.js";
 import { damage } from "./rules.js";
-import {mapDef,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
+import {mapDef,extendedTiles,type MapId,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
 
 // Axial game coordinates remain the authoritative tile identifiers.
 // Adapt the original OpenCiv odd-row projection, including negative rows.
@@ -11,19 +11,30 @@ export function center(q: number, r: number) {
   return { x: 64*x + 32*(y & 1), y:50*y };
 }
 export const centers = map.tiles.map(t=>center(t.q,t.r));
-const xs=centers.map(p=>p.x),ys=centers.map(p=>p.y);
-export const bounds={x:Math.min(...xs)-42,y:Math.min(...ys)-42,w:Math.max(...xs)-Math.min(...xs)+84,h:Math.max(...ys)-Math.min(...ys)+84};
+export const allCenters=extendedTiles.map(t=>center(t.q,t.r));
+export type MapBounds={x:number;y:number;w:number;h:number};
+function measure(points:typeof centers):MapBounds{
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ return {x:Math.min(...xs)-42,y:Math.min(...ys)-42,w:Math.max(...xs)-Math.min(...xs)+84,h:Math.max(...ys)-Math.min(...ys)+84};
+}
+export const bounds=measure(centers);
+const largeBounds=measure(allCenters);
+export const boundsFor=(id:MapId)=>id==="frontier"?largeBounds:bounds;
+export function viewportBounds(b:MapBounds,ratio:number):MapBounds{
+ const w=Math.max(b.w,b.h*Math.max(.1,ratio)),h=Math.max(b.h,b.w/Math.max(.1,ratio));
+ return {x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w,h};
+}
 export type Camera = {x:number;y:number;zoom:number};
 export const fitCamera: Camera = {x:bounds.x,y:bounds.y,zoom:1};
-export function zoomAt(c:Camera,factor:number,ax=.5,ay=.5):Camera {
-  const z=Math.max(.65,Math.min(3,c.zoom*factor));
-  return {zoom:z,x:c.x+bounds.w*ax*(1/c.zoom-1/z),y:c.y+bounds.h*ay*(1/c.zoom-1/z)};
+export function zoomAt(c:Camera,factor:number,ax=.5,ay=.5,b:MapBounds=bounds):Camera {
+  const z=Math.max(.65,Math.min(4.5,c.zoom*factor));
+  return {zoom:z,x:c.x+b.w*ax*(1/c.zoom-1/z),y:c.y+b.h*ay*(1/c.zoom-1/z)};
 }
-export function clampCamera(c:Camera):Camera {
+export function clampCamera(c:Camera,b:MapBounds=bounds):Camera {
   // Keep part of the map visible even when the player drags too far.
-  const w=bounds.w/c.zoom,h=bounds.h/c.zoom;
-  return {...c,x:Math.max(bounds.x-w*.75,Math.min(bounds.x+bounds.w-w*.25,c.x)),
-    y:Math.max(bounds.y-h*.75,Math.min(bounds.y+bounds.h-h*.25,c.y))};
+  const w=b.w/c.zoom,h=b.h/c.zoom;
+  return {...c,x:Math.max(b.x-w*.75,Math.min(b.x+b.w-w*.25,c.x)),
+    y:Math.max(b.y-h*.75,Math.min(b.y+b.h-h*.25,c.y))};
 }
 export type BattleView=ReturnType<typeof view>;
 export const tileOf=(s:BattleView,k:number)=>mapDef(s.mapId).tiles[k];

@@ -1,9 +1,9 @@
 import { distance, fresh, play, view, roster } from "./hex.js";
 import { map } from "./catalog.js";
-import {mapDef,getFeature,wallAt} from "./mapFeatures.js";
+import {mapDef,getFeature,wallAt,extendedTiles} from "./mapFeatures.js";
 import {interactHint,attackHint} from "./battleMapMath.js";
 type Battle = ReturnType<typeof fresh>;
-const tiles = map.tiles;
+const tiles = extendedTiles;
 const neighbours = tiles.map((_, i) =>
   tiles.flatMap((_, k) => (distance(i, k) === 1 ? [k] : [])),
 );
@@ -115,7 +115,8 @@ export function botStep(s: Battle) {
         }
       }
       for (const cell of neighbours[p.cell]) {
-        const { ap, spawn } = tiles[cell];
+        const destination=tiles[cell];if(!destination)continue;
+        const { ap, spawn } = destination;
         if (
           !ap ||
           done.has(cell) ||

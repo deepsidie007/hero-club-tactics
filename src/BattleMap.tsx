@@ -1,7 +1,7 @@
-import React, {useState,useRef,useEffect,useId} from "react";
+import React, {useState,useRef,useEffect,useId,useMemo} from "react";
 import {map} from "./catalog";
 import {roster} from "./hex";
-import {centers,bounds,fitCamera,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
+import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
 import {mapDef,getFeature,featureInfo,wallAt} from "./mapFeatures";
@@ -25,33 +25,51 @@ function HeroSprite({id}:{id:number}){
   return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
 }
 export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number;pick:(k:number)=>void;busy:boolean}){
-  const [camera,setCamera]=useState(fitCamera),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1),[showSkill,setShowSkill]=useState(false);
+  const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
+  const [ratio,setRatio]=useState(extent.w/extent.h),[expanded,setExpanded]=useState(false);
+  const frame=useMemo(()=>viewportBounds(extent,ratio),[extent,ratio]);
+  const [camera,setCamera]=useState(()=>zoomAt({...frame,zoom:1},s.mapId==="frontier"?1.24:1,.5,.5,frame)),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1),[showSkill,setShowSkill]=useState(false);
   const {event,queued}=useBattlePlayback(s),sound=useBattleSound(event);
   const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,"");
   const drag=useRef<{x:number;y:number;cx:number;cy:number;tile:number;moved:boolean;scale:number}|null>(null);
-  const actor=s.units.find(u=>u.id===s.actor),board=mapDef(s.mapId),selectedFeature=getFeature(s,focus);
+  const actor=s.units.find(u=>u.id===s.actor),selectedFeature=getFeature(s,focus);
+  const previousFrame=useRef(frame);
+  useEffect(()=>{
+    const el=svg.current;if(!el)return;
+    const resize=new ResizeObserver(()=>{const r=el.getBoundingClientRect();if(r.width&&r.height)setRatio(r.width/r.height)});
+    resize.observe(el);return()=>resize.disconnect();
+  },[]);
+  useEffect(()=>{
+    const old=previousFrame.current;previousFrame.current=frame;
+    setCamera(c=>clampCamera({...c,x:c.x+(old.w-frame.w)/(2*c.zoom),y:c.y+(old.h-frame.h)/(2*c.zoom)},frame));
+  },[frame]);
+  useEffect(()=>{
+    setCamera(zoomAt({...frame,zoom:1},s.mapId==="frontier"?1.24:1,.5,.5,frame));
+  },[s.mapId]);
+  function recenter(x:number,y:number,z=camera.zoom){setCamera(clampCamera({x:x-frame.w/(2*z),y:y-frame.h/(2*z),zoom:z},frame))}
+
   useEffect(()=>setShowSkill(false),[s.actor,s.side,s.round]);
-  function zoom(f:number,ax=.5,ay=.5){setCamera(c=>clampCamera(zoomAt(c,f,ax,ay)))}
-  function focusActor(){if(!actor||!centers[actor.pos])return;const p=centers[actor.pos];setCamera(c=>clampCamera({...c,x:p.x-bounds.w/(2*c.zoom),y:p.y-bounds.h/(2*c.zoom)}))}
+  function zoom(f:number,ax=.5,ay=.5){setCamera(c=>clampCamera(zoomAt(c,f,ax,ay,frame),frame))}
+  function focusActor(){if(!actor||!centers[actor.pos])return;const p=centers[actor.pos];recenter(p.x,p.y,Math.max(camera.zoom,1.65))}
   const target=(el:EventTarget|null)=>{const val=(el as Element)?.closest?.("[data-cell]")?.getAttribute("data-cell");return val===undefined||val===null?-1:Number(val)};
   useEffect(()=>{
     const el=svg.current;if(!el)return;
     const wheel=(e:WheelEvent)=>{e.preventDefault();const matrix=el.getScreenCTM();const v=el.viewBox.baseVal;const pt=matrix?new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()):null;zoom(e.deltaY<0?1.12:1/1.12,pt?(pt.x-v.x)/v.width:.5,pt?(pt.y-v.y)/v.height:.5)};
     el.addEventListener("wheel",wheel,{passive:false});
     return()=>el.removeEventListener("wheel",wheel);
-  },[]);
+  },[frame]);
   const routeTo=hover>=0?hover:focus,legalMove=actor&&routeTo>=0&&moveHint(s,routeTo);
   const preview=focus>=0?damageHint(s,focus):null;
-  return <div className="battle-map">
+  return <div className={"battle-map"+(expanded?" map-expanded":"")}>
     <div className="map-controls">
       <div className="map-modes"><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button>
       <button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button></div>
-      <div><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera(fitCamera)}>复位</button></div>
+      <div className="camera-tools"><span className="map-count">{board.tiles.length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-pressed={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?"退出大屏":"大屏地图"}</button></div>
     </div>
-    <svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${bounds.w/camera.zoom} ${bounds.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
+    <div className="map-canvas"><svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
       onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,tile:target(e.target),moved:false,scale:1/(e.currentTarget.getScreenCTM()?.a||1)};e.currentTarget.setPointerCapture(e.pointerId)}}
-      onPointerMove={e=>{const d=drag.current;if(!d){setHover(target(e.target));return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale}))}}}
+      onPointerMove={e=>{const d=drag.current;if(!d){setHover(target(e.target));return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale},frame))}}}
       onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;setHover(-1)}}
       onPointerUp={e=>{const d=drag.current;drag.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(d&&!d.moved&&d.tile>=0)pick(d.tile)}}
       onLostPointerCapture={()=>{drag.current=null}}>
@@ -104,6 +122,16 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
       })}
       {event&&<BattleEffect key={eventKey(event)} e={event}/>}
     </svg>
+    <div className="minimap-box"><div className="minimap-title">战场概览</div>
+      <svg className="minimap" viewBox={`${extent.x} ${extent.y} ${extent.w} ${extent.h}`} role="img" aria-label="战场缩略图，点击定位" onPointerDown={e=>{
+        const m=e.currentTarget.getScreenCTM();if(!m)return;
+        const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());recenter(p.x,p.y);
+      }}>
+        {board.tiles.map((t,k)=><polygon key={k} transform={`translate(${centers[k].x} ${centers[k].y})`} points={hex} fill={t.zone?"#d0a950":tileColor[t.terrain]} stroke="#17232a" strokeWidth="3"/>)}
+        {s.units.filter(u=>u.pos>=0&&!u.under).map(u=><circle key={u.id} cx={centers[u.pos].x} cy={centers[u.pos].y} r="17" fill={team[u.side]} stroke="#111c26" strokeWidth="4"/>)}
+        <rect x={camera.x} y={camera.y} width={frame.w/camera.zoom} height={frame.h/camera.zoom} fill="none" stroke="#ffeab1" strokeWidth="6" pointerEvents="none"/>
+      </svg></div>
+    </div>
     {s.mapId!=="classic"&&<div className="feature-legend">{(["wall","portal","trap","spring"] as const).map(k=><span key={k}><img className="pixel-art" src={`/art/objects/${k}.png`} alt=""/>{featureInfo[k].name}</span>)}<span>草丛藏身 · 高地增伤</span></div>}
     <div className="map-caption"><span><b className="green-label">青边</b> 可试走　<b className="red-label">红边</b> 可见攻击目标　<b className="gold-label">金格</b> 祭坛{showSkill&&<>　<b className="skill-label">紫边</b> 技能目标</>}</span><span>滚轮缩放 · 按住拖动</span></div>
     <div className="map-event-line" aria-live="polite">{event?describeEvent(event):"等待行动"}{queued>0&&<small> · 后续 {queued} 项</small>}</div>

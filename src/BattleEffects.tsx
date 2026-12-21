@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef} from "react";
 import {roster} from "./hex";
-import {centers,type BattleView} from "./battleMapMath";
+import {allCenters as centers,type BattleView} from "./battleMapMath";
 import {eventKey,type BattleEvent} from "./battleEvents";
 const colors=["#ffce73","#c2a0ff","#c9f58e","#bd9aff","#ffcc85","#ff7c68","#9de486","#8bedff","#e4e3d0","#ff994d","#d5bf91","#96dcff","#ffec8a"];
 const skillNames=["嘲讽","魂火弹","林间探路","引力","掘地造洞","血怒","生命汲取","潮汐之泉","","烈焰箭","磐石守护","霜矛","晨曦祷言"];

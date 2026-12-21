@@ -23,7 +23,7 @@ test("camera keeps selected zoom anchor stable and is bounded",()=>{
     assert.ok(Math.abs(c.x+bounds.w*ax/c.zoom-(fitCamera.x+bounds.w*ax))<1e-9);
     assert.ok(Math.abs(c.y+bounds.h*ay/c.zoom-(fitCamera.y+bounds.h*ay))<1e-9);
   }
-  assert.equal(zoomAt(fitCamera,99).zoom,3);
+  assert.equal(zoomAt(fitCamera,99).zoom,4.5);
   assert.equal(zoomAt(fitCamera,.001).zoom,.65);
   let c=clampCamera({...fitCamera,x:1e8,y:-1e8});
   assert.ok(Math.abs(c.x)<2000&&Math.abs(c.y)<2000);

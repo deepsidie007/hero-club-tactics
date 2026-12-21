@@ -49,7 +49,7 @@ export function practice(
         }
         await c.query(
           "INSERT INTO practice_hex_302(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING",
-          [id, createDraft()],
+          [id, createDraft("frontier")],
         );
       }
       let state = (

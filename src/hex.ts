@@ -1,9 +1,9 @@
 import { map, rules } from "./catalog.js";
 import { damage, heroes } from "./rules.js";
-import {DEFAULT_MAP,mapDef,newFeatures,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
+import {DEFAULT_MAP,mapDef,extendedTiles,newFeatures,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
 import {appendEvent, type Journal, type EventData, type StrikeKind} from "./battleEvents.js";
 
-const cells = map.tiles;
+const cells = extendedTiles;
 export function distance(a: number, b: number) {
   const x = cells[a].q - cells[b].q,
     y = cells[a].r - cells[b].r;
@@ -17,10 +17,10 @@ const mountain = (s:State,k:number) => tile(s,k)?.terrain === "山地";
 const forest = (s:State,k:number) => conceal(tile(s,k)?.terrain);
 const blockedRay=(s:State,k:number)=>mountain(s,k)||wallAt(s,k);
 const home = (side: number) => (side === 1 ? "blue" : "red");
-const spawn = (side: number) =>
-  cells
+const spawn = (side: number,mapId:MapId=DEFAULT_MAP) =>
+  mapDef(mapId).tiles
     .map((_, i) => i)
-    .filter((k) => cells[k].spawn === home(side))
+    .filter((k) => mapDef(mapId).tiles[k].spawn === home(side))
     .sort(
       (a, b) =>
         Math.abs(cells[a].r) -
@@ -70,7 +70,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
     return {
       id,
       side,
-      pos: slot < 0 ? -1 : spawn(side)[slot],
+      pos: slot < 0 ? -1 : spawn(side,mapId)[slot],
       hp: h.hp,
       ap: 0,
       moves: 0,
@@ -155,7 +155,7 @@ function wolf(s: State) {
   }
   if (w.pos >= 0 && distance(w.pos, b.pos) <= 4) return;
   if (w.ready > s.round) return;
-  const k = cells
+  const k = mapDef(s.mapId).tiles
     .map((_, i) => i)
     .filter((i) => distance(i, b.pos) <= 2 && tile(s,i).ap && empty(s, i))
     .sort((a, c) => distance(a, b.pos) - distance(c, b.pos))[0];
@@ -179,7 +179,7 @@ function startRound(s: State) {
       report(s,u.side,{kind:"revive",actor:u.id,amount:u.hp});
     }
   for (const side of [1, 2]) {
-    const positions = spawn(side).filter((k) => !at(s, k));
+    const positions = spawn(side,s.mapId).filter((k) => !at(s, k));
     let slots =
       3 - deployed(s).filter((u) => u.side === side && u.id !== 8).length;
     for (const u of s.units
@@ -230,7 +230,7 @@ function advance(s: State) {
       (side) =>
         alive(s).filter(
           (u) =>
-            u.side === side && u.id !== 8 && !u.protection && cells[u.pos].zone,
+            u.side === side && u.id !== 8 && !u.protection && tile(s,u.pos).zone,
         ).length,
     );
     if (counts[0] !== counts[1]) {
@@ -264,7 +264,7 @@ function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
     u.side !== t.side &&
     !u.protection &&
     !t.protection &&
-    !cells[t.pos].spawn &&
+    !tile(s,t.pos).spawn &&
     visible(s, u.side, t) &&
     distance(u.pos, t.pos) <= range &&
     !ray(u.pos, t.pos).some((k) => blockedRay(s,k) || at(s, k)?.side === t.side)
@@ -368,14 +368,14 @@ function empty(s: State, k: number) {
   return (
     !!tile(s,k)?.ap &&
     !wallAt(s,k) &&
-    !cells[k].spawn &&
+    !tile(s,k)?.spawn &&
     !at(s, k) &&
     !s.holes.some((h) => h.pos === k)
   );
 }
 function eject(s: State, origin: number) {
   const a = s.units[4];
-  const dest = cells
+  const dest = mapDef(s.mapId).tiles
     .map((_, k) => k)
     .filter((k) => empty(s, k))
     .sort(
@@ -403,13 +403,13 @@ function respond(s: State, u: Unit, t: Unit) {
   }
 }
 function displace(s: State, u: Unit, t: Unit, push: boolean) {
-  if (t.protection || cells[t.pos].spawn) return;
+  if (t.protection || tile(s,t.pos).spawn) return;
   const from=t.pos,was=seenSides(s,t);
   for (let i = 0; i < 2; i++) {
     const n = distance(u.pos, t.pos);
     if (!push && n === 1) break;
     const next = adjacent[t.pos]
-      .filter((z) => distance(u.pos, z) === n + (push ? 1 : -1))
+      .filter((z) => !!tile(s,z) && distance(u.pos, z) === n + (push ? 1 : -1))
       .sort((a, b) => {
         const diff = (z: number) =>
           Math.abs(
@@ -430,7 +430,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       (t) =>
         t.side !== u.side &&
         !t.protection &&
-        !cells[t.pos].spawn &&
+        !tile(s,t.pos).spawn &&
         visible(s, u.side, t),
     );
   const fail = () => {
@@ -438,11 +438,11 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   };
   if (id === 8 || u.cd > 0 || u.ap < cost || (push && id !== 3)) return fail();
   const t = at(s, k),
-    range = cells[k] ? distance(u.pos, k) : Infinity;
+    range = tile(s,k) ? distance(u.pos, k) : Infinity;
   // Invalid actions discard their cloned state and journal. The opponent sees
   // only a visible caster; aim coordinates for non-damage abilities stay private.
   for(const side of [1,2])if(seenBy(s,u,side)){
-    const own=side===u.side,aim=own&&id!==0&&id!==5&&!push&&cells[k]?k:u.pos;
+    const own=side===u.side,aim=own&&id!==0&&id!==5&&!push&&tile(s,k)?k:u.pos;
     report(s,side,{kind:"skill",actor:id,from:u.pos,to:aim,push});
   }
   if (id === 0) {
@@ -459,7 +459,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       !t ||
       t.id === 8 ||
       u.hit ||
-      cells[u.pos].spawn ||
+      tile(s,u.pos).spawn ||
       !canHit(s, u, t, id === 6 ? 1 : 3) ||
       (u.taunt && t.id !== 0)
     )
@@ -498,7 +498,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
         (x) =>
           x.side !== u.side &&
           distance(u.pos, x.pos) === 1 &&
-          !cells[x.pos].spawn &&
+          !tile(s,x.pos).spawn &&
           !x.protection,
       );
       if (!victims.length) return fail();
@@ -509,7 +509,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
         t === u ||
         t.id === 8 ||
         t.protection ||
-        cells[t.pos].spawn ||
+        tile(s,t.pos).spawn ||
         range > 3 ||
         !visible(s, u.side, t)
       )
@@ -573,7 +573,7 @@ export function view(s: State, side: number) {
   const units = deployed(s).filter((u) =>
     u.under ? u.side === side : visible(s, side, u),
   );
-  const sight = cells.flatMap((_, k) =>
+  const sight = mapDef(s.mapId).tiles.flatMap((_, k) =>
     alive(s).some(
       (u) =>
         u.side === side &&
@@ -585,7 +585,7 @@ export function view(s: State, side: number) {
   );
   const scan =
     side === s.units[2].side && s.scan.until > s.round
-      ? [s.scan.pos, ...adjacent[s.scan.pos]]
+      ? [s.scan.pos, ...adjacent[s.scan.pos]].filter(k=>!!tile(s,k))
       : [];
   const holes = s.holes.filter(
     (h) =>
@@ -666,7 +666,7 @@ export function play(original: State, side: number, action: string, k: number) {
     action === "attack" &&
     cell &&
     !u.hit &&
-    !cells[u.pos].spawn &&
+    !tile(s,u.pos).spawn &&
     u.ap >= 2 &&
     u.skip !== s.round
   ) {
@@ -724,7 +724,7 @@ export function play(original: State, side: number, action: string, k: number) {
     for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"guard",actor:u.id,to:u.pos});
   } else if (
     action === "swap" &&
-    cells[u.pos].spawn &&
+    tile(s,u.pos).spawn &&
     u.ap >= 3 &&
     Number.isInteger(k)
   ) {

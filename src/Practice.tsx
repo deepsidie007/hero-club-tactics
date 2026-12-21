@@ -14,7 +14,7 @@ export function Book() {
   return (
     <details className="book">
       <summary>战术图鉴　12 位英雄 · 72 件装备</summary>
-      <p>V3.0.6 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
+      <p>V3.0.7 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
       <section>
         {roster.filter(h=>h.id!=="wolf").map(
           (h) =>
@@ -89,7 +89,7 @@ export function Practice({ world, exit, api }: any) {
   },[detail]);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
-  const [mapIndex,setMapIndex]=useState(()=>Math.max(0,mapChoices.findIndex(id=>id===local?.battle?.mapId)));
+  const [mapIndex,setMapIndex]=useState(()=>local?.battle?Math.max(0,mapChoices.findIndex(id=>id===local.battle!.mapId)):mapChoices.indexOf("frontier"));
   const [noSave, warn] = useState(false);
   const [remote, set] = useState<any>(null),
     [err, error] = useState(""),
@@ -215,7 +215,7 @@ export function Practice({ world, exit, api }: any) {
             u.side !== s.side &&
             u.id !== 8 &&
             !u.protection &&
-            !map.tiles[u.pos].spawn &&
+            !tileOf(s,u.pos).spawn &&
             distance(actor.pos, u.pos) <= 3,
         )
       : [];
@@ -226,7 +226,7 @@ export function Practice({ world, exit, api }: any) {
     actor.ap < costs[id] ||
     !!actor.under ||
     (offensive &&
-      (actor.hit || actor.protection || !!map.tiles[actor.pos].spawn));
+      (actor.hit || actor.protection || !!tileOf(s,actor.pos).spawn));
 
   const selected = unit(focus),
     cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
@@ -241,7 +241,7 @@ export function Practice({ world, exit, api }: any) {
       <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)pick(v.pos);setDetail(v.id)}}><img className="status-portrait pixel-art" src={heroImage(v.id)} alt=""/><span>{roster[v.id].name}</span></button>
       <div className="status-hp"><i style={{width:(100*v.hp/roster[v.id].hp)+"%",background:team[v.side]}}/></div>
       <small>{v.hp?v.hp+"/"+roster[v.id].hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
-      {bench&&mine&&actor&&v.hp>0&&map.tiles[actor.pos]?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
+      {bench&&mine&&actor&&v.hp>0&&tileOf(s,actor.pos)?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
       {v.under>0&&<small>地下</small>}
     </div>
   );
@@ -340,7 +340,7 @@ export function Practice({ world, exit, api }: any) {
                   disabled || (id === 0 ? !mask : !skillHint(s,[5,10].includes(id)?actor.pos:focus)),
                   id === 0 ? mask : [5,10].includes(id)?actor.pos:focus,
                 )}
-              {id === 3 && button("push", "斥力", disabled||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!map.tiles[v.pos]?.spawn&&distance(actor.pos,v.pos)===1))}
+              {id === 3 && button("push", "斥力", disabled||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!tileOf(s,v.pos)?.spawn&&distance(actor.pos,v.pos)===1))}
               {id === 4 &&
                 (actor.under ? (
                   button("exitHole", "出洞 · 1", focus < 0, focus)
@@ -433,7 +433,7 @@ export function Practice({ world, exit, api }: any) {
             <p>移动 <b>{roster[detailed.id].mov}</b></p><p>射程 <b>{roster[detailed.id].rng}</b></p>
             <p>视野 <b>{roster[detailed.id].vis}</b></p><p>AP <b>{detailed.ap}</b></p>
           </div>
-          {detailed.id<8&&<div className="ability"><b>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
+          {detailed.id!==8&&<div className="ability"><b>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
           <p>{statuses(detailed)}</p>
         </article>
       </div>}

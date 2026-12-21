@@ -5,14 +5,14 @@ import {fresh,play,view,roster,distance} from "../src/hex.js";
 import {MAPS,mapChoices,mapDef,getFeature,wallAt,newFeatures} from "../src/mapFeatures.js";
 import {attackHint,moveHint,interactHint,damageHint} from "../src/battleMapMath.js";
 import {botStep} from "../src/solo.js";
-const pos=(q:number,r:number)=>map.tiles.findIndex(t=>t.q===q&&t.r===r);
+const pos=(q:number,r:number)=>MAPS.frontier.tiles.findIndex(t=>t.q===q&&t.r===r);
 function board(id=2,mapId:typeof mapChoices[number]="river",q=0,r=0){
  const s=fresh(mapId);for(const u of s.units)u.pos=-1;
  const a=s.units[id];a.pos=pos(q,r);a.ap=8;a.moves=4;a.protection=false;s.order=[id];s.history=[[],[]];return s;
 }
-test("three boards preserve geometry and seven altar cells, mirrored objects and legal traversable terrain",()=>{
+test("four boards preserve geometry and seven altar cells, mirrored objects and legal traversable terrain",()=>{
  for(const id of mapChoices){
-  const m=MAPS[id];assert.equal(m.tiles.length,127);assert.equal(m.tiles.filter(t=>t.zone).length,7);
+  const m=MAPS[id];assert.equal(m.tiles.length,id==="frontier"?217:127);assert.equal(m.tiles.filter(t=>t.zone).length,7);
   assert.equal(new Set(m.features.map(f=>f.pos)).size,m.features.length);
   for(const f of m.features){const t=m.tiles[f.pos];assert.ok(t.ap&&!t.zone&&!t.spawn);
    assert.ok(m.features.some(x=>x.kind===f.kind&&x.pos===pos(-t.q,-t.r)));
