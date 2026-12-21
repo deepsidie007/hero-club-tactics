@@ -110,6 +110,11 @@ def draw_hero(i, name, dark, mid, hi, trim):
     im.save(OUT/f"{name}.png")
 
 for i,p in enumerate(palettes):draw_hero(i,*p)
+# New original variants with role-specific silhouettes and equipment.
+draw_hero(2,"flame","#652c24","#b64a24","#ff9750","#ffe088")
+draw_hero(0,"stone","#43474c","#737c80","#c0c3b5","#c9a16e")
+draw_hero(3,"frost","#253f65","#4d80ab","#b5e9ff","#e6fcff")
+draw_hero(6,"dawn","#7d5430","#bd9144","#f9df9a","#fff8d2")
 im=Image.new("RGBA",(48,48));d=ImageDraw.Draw(im)
 d.polygon([(4,27),(8,21),(15,21),(19,17),(28,19),(33,19),(36,13),(40,9),(45,11),(43,20),(47,23),(44,28),(38,28),(34,33),(34,39),(29,39),(29,32),(18,34),(16,40),(11,40),(11,33),(6,31)],fill="#12182a")
 d.polygon([(8,26),(17,22),(25,21),(33,22),(37,15),(41,12),(42,19),(45,23),(43,26),(36,26),(32,31),(32,37),(30,37),(30,30),(18,31),(14,38),(12,38),(13,30),(8,28)],fill="#b8b8ae")

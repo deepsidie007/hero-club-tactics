@@ -28,8 +28,9 @@ const spawn = (side: number) =>
         ((side === 1 ? 1 : -1) * (cells[b].r - cells[a].r)) / 10,
     );
 export const roster = [
-  ...heroes,
+  ...heroes.slice(0,8),
   { ...heroes[1].companion!, name: "骸骨狼", id: "wolf" },
+  ...heroes.slice(8),
 ];
 export function ray(a: number, b: number) {
   const n = distance(a, b),
@@ -60,10 +61,12 @@ const effects = () => ({
   exited: false,
   interacted: false,
 });
-export function fresh(mapId: MapId=DEFAULT_MAP) {
+export type Lineup={starters:number[];bench:number[]};
+export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
   const units = roster.map((h, id) => {
-    const side = [0, 2, 4, 7].includes(id) ? 1 : 2;
-    const slot = (side === 1 ? [2, 0, 7] : [5, 3, 6]).indexOf(id);
+    const sides=lineups??[{starters:[2,0,7],bench:[4]},{starters:[5,3,6],bench:[1]}];
+    const side=id===8?2:sides.findIndex(l=>l.starters.includes(id)||l.bench.includes(id))+1;
+    const slot=side?sides[side-1].starters.indexOf(id):-1;
     return {
       id,
       side,
@@ -271,7 +274,7 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
   const from=u.pos,to=t.pos,oldHp=t.hp,actorSeen=seenSides(s,u),targetSeen=seenSides(s,t);
   const a = roster[u.id],
     b = roster[t.id],
-    magic = [1, 3, 7].includes(u.id);
+    magic = [1, 3, 7, 11, 12].includes(u.id);
   const env = terrainDefense(tile(s,t.pos).terrain);
   const raw = damage(
     magic ? a.matk : a.atk * (u.rage ? 1.2 : 1),
@@ -337,8 +340,8 @@ function interact(s:State,u:Unit,k:number){
   u.ap-=2;u.interacted=true;
   if(f.kind==="portal")wolf(s);
 }
-export const costs = [2, 2, 2, 2, 3, 2, 3, 2];
-export const cds = [3, 3, 3, 3, 4, 3, 3, 3];
+export const costs = [2, 2, 2, 2, 3, 2, 3, 2, 0, 3, 2, 3, 3];
+export const cds = [3, 3, 3, 3, 4, 3, 3, 3, 0, 3, 3, 3, 3];
 export const help = [
   "3格内选择最多3位敌方英雄，限制下一次行动的攻击目标与移动方向。",
   "点选3格内敌方英雄。100%法攻，速度降低15%，持续2次行动。占攻击额度。",
@@ -348,6 +351,9 @@ export const help = [
   "本次和下一次行动攻击力提高20%，受疗降低20%。击败英雄可延长一次。",
   "点选相邻敌方英雄。120%物攻，自身与相邻最低血量比例友军各恢复6。占攻击额度。",
   "点选3格内友方英雄或自己。后续两次行动开始各恢复5点生命。",
+  "", "点选3格内敌方英雄，140%物攻，占攻击额度。",
+  "自身进入防御状态并恢复8点生命。","点选3格内敌方英雄，100%法攻并减速2次行动，占攻击额度。",
+  "点选3格内友方英雄（含自己），立即恢复12点生命。",
 ];
 function recover(s:State,t: Unit, amount: number) {
   const old=t.hp;
@@ -391,7 +397,7 @@ function clearTaunt(s: State) {
   for (const x of s.units) x.taunt = false;
 }
 function respond(s: State, u: Unit, t: Unit) {
-  if (t.hp && !t.counter && [0, 4, 5].includes(t.id) && canHit(s, t, u)) {
+  if (t.hp && !t.counter && [0, 4, 5, 10].includes(t.id) && canHit(s, t, u)) {
     t.counter = true;
     strike(s, t, u, rules.counter.percent / 100,"counter");
   }
@@ -440,30 +446,30 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     report(s,side,{kind:"skill",actor:id,from:u.pos,to:aim,push});
   }
   if (id === 0) {
-    if (!Number.isInteger(k) || k < 1 || k > 255) return fail();
+    if (!Number.isInteger(k) || k < 1 || k >= (1<<roster.length) || (k & (1<<8))) return fail();
     const chosen = s.units.filter((x) => k & (1 << x.id));
     if (
-      chosen.length > 3 ||
+      !chosen.length || chosen.length > 3 ||
       chosen.some((x) => !enemy.includes(x) || distance(u.pos, x.pos) > 3)
     )
       return fail();
     for (const x of chosen) x.taunt = true;
-  } else if (id === 1 || id === 6) {
+  } else if (id === 1 || id === 6 || id === 9 || id === 11) {
     if (
       !t ||
       t.id === 8 ||
       u.hit ||
       cells[u.pos].spawn ||
-      !canHit(s, u, t, id === 1 ? 3 : 1) ||
+      !canHit(s, u, t, id === 6 ? 1 : 3) ||
       (u.taunt && t.id !== 0)
     )
       return fail();
     u.hit = true;
     u.exposed = forest(s,u.pos);
-    strike(s, u, t, id === 6 ? 1.2 : 1,"skill");
-    if (id === 1) {
+    strike(s, u, t, id === 6 ? 1.2 : id===9?1.4:1,"skill");
+    if (id === 1 || id === 11) {
       if (t.hp) t.slow = 2;
-    } else {
+    } else if(id===6) {
       recover(s,u, 6);
       const ally = alive(s)
         .filter(
@@ -518,7 +524,10 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     if (u.rage) return fail();
     u.rage = 2;
     u.extended = false;
-  } else if (id === 7) {
+  } else if (id === 10) {
+    if(u.guard&&u.hp===roster[id].hp)return fail();
+    u.guard=true;recover(s,u,8);
+  } else if (id === 7 || id===12) {
     if (
       !t ||
       t.side !== u.side ||
@@ -527,7 +536,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       ray(u.pos, k).some(z=>blockedRay(s,z))
     )
       return fail();
-    t.hot = 2;
+    if(id===7)t.hot=2;else recover(s,t,12);
   }
   u.ap -= cost;
   u.cd = cds[id];
@@ -667,7 +676,7 @@ export function play(original: State, side: number, action: string, k: number) {
     if(wallAt(s,k)){
       if(u.protection||distance(u.pos,k)>roster[u.id].rng||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
       const f=getFeature(s,k)!,a=roster[u.id],old=f.hp!;
-      f.hp=Math.max(0,old-damage([1,3,7].includes(u.id)?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,5));
+      f.hp=Math.max(0,old-damage([1,3,7,11,12].includes(u.id)?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,5));
       u.exposed=forest(s,u.pos);
       for(const side of [1,2]){
         const seen=seenBy(s,u,side);
@@ -687,7 +696,7 @@ export function play(original: State, side: number, action: string, k: number) {
         throw Error("不能攻击洞口");
       const a = roster[u.id],oldHp=hole.hp;
       hole.hp -= damage(
-        [1, 3, 7].includes(u.id) ? a.matk : a.atk * (u.rage ? 1.2 : 1),
+        [1, 3, 7, 11, 12].includes(u.id) ? a.matk : a.atk * (u.rage ? 1.2 : 1),
         u.hp,
         a.hp,
         5,

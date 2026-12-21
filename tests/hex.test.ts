@@ -6,7 +6,7 @@ import { damage, heroes } from "../src/rules.js";
 const pos = (q: number, r: number) =>
   map.tiles.findIndex((t) => t.q === q && t.r === r);
 test("catalog and axial geometry", () => {
-  assert.equal(heroes.length, 8);
+  assert.equal(heroes.length, 12);
   assert.equal(equipment.length, 73);
   assert.equal(map.tiles.length, 127);
   assert.equal(distance(pos(-4, 0), pos(0, 0)), 4);
@@ -74,3 +74,4 @@ test("death frees slot and time advances to full revival", () => {
   assert.equal(s.units[5].pos, -1);
   assert.ok(s.units[1].pos >= 0 && s.units[8].pos >= 0);
 });
+

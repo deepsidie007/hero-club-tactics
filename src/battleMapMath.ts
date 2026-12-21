@@ -1,6 +1,6 @@
 import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
-import { distance, ray, roster, view } from "./hex.js";
+import { distance, ray, roster, view, costs } from "./hex.js";
 import { damage } from "./rules.js";
 import {mapDef,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
 
@@ -61,7 +61,7 @@ export function damageHint(s:BattleView,k:number){
   if(!attackHint(s,k))return null;
   const u=s.units.find(u=>u.id===s.actor)!,t=visibleUnit(s,k);
   if(!t)return null;
-  const a=roster[u.id],b=roster[t.id],magic=[1,3,7].includes(u.id);
+  const a=roster[u.id],b=roster[t.id],magic=[1,3,7,11,12].includes(u.id);
   const terrain=tileOf(s,k).terrain;
   const raw=damage(magic?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,
     (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrainDefense(terrain),heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
@@ -79,16 +79,17 @@ export function hpChanges(before:BattleView,after:BattleView){
 export function skillHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),cell=tileOf(s,k);
   if(!u||!cell||s.turn!==s.side||s.winner||u.under||u.id===8||u.cd||
-      u.ap<[2,2,2,2,3,2,3,2][u.id])return false;
+      u.ap<costs[u.id])return false;
   const t=visibleUnit(s,k),dist=distance(u.pos,k),r=u.id;
   const open=!!cell.ap&&!cell.spawn&&!t&&!getFeature(s,k)&&!s.holes.some(h=>h.pos===k);
   const enemy=!!t&&t.side!==u.side&&t.id!==8&&!t.protection&&!cell.spawn;
   if(r===0)return enemy&&dist<=3;
-  if(r===1||r===6)return enemy&&!u.hit&&!u.protection&&!tileOf(s,u.pos).spawn&&(!u.taunt||t!.id===0)&&dist<=(r===1?3:1)&&
+  if([1,6,9,11].includes(r))return enemy&&!u.hit&&!u.protection&&!tileOf(s,u.pos).spawn&&(!u.taunt||t!.id===0)&&dist<=(r===6?1:3)&&
       !ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t!.side);
   if(r===2)return dist<=(conceal(tileOf(s,u.pos).terrain)?4:3);
   if(r===3)return !!t&&t.id!==u.id&&t.id!==8&&!t.protection&&!cell.spawn&&dist<=3;
   if(r===4)return open&&dist===1&&s.holes.length<2;
   if(r===5)return k===u.pos&&!u.rage;
+  if(r===10)return k===u.pos&&(!u.guard||u.hp<roster[r].hp);
   return !!t&&t.side===u.side&&t.id!==8&&dist<=3&&!ray(u.pos,k).some(z=>blocks(s,z));
 }

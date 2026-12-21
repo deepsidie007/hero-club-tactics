@@ -8,18 +8,19 @@ const neighbours = tiles.map((_, i) =>
   tiles.flatMap((_, k) => (distance(i, k) === 1 ? [k] : [])),
 );
 export const saveKey = "hct.solo.302.v1";
-export function resume(): { battle: Battle; side: number } {
+export function resume(): { battle: Battle|null; side: number } {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey) || "null");
+    if(saved&&[1,2].includes(saved.side)&&saved.battle===null)return saved;
     if (
       saved &&
       [1, 2].includes(saved.side) &&
-      saved.battle.units.length === 9 &&
+      [9,roster.length].includes(saved.battle?.units?.length) &&
       (saved.battle.winner || view(saved.battle, saved.side).turn)
     )
       return saved;
   } catch {}
-  return { battle: fresh(), side: 1 };
+  return { battle: null, side: 1 };
 }
 // Plan from the same fog-filtered board as a player. Only the engine resolves actions.
 export function botStep(s: Battle) {
@@ -49,7 +50,7 @@ export function botStep(s: Battle) {
           .filter((x) => distance(a.pos, x.pos) <= 3)
           .reduce((mask, x) => mask | (1 << x.id), 0),
       ]);
-    if (a.id === 1 || a.id === 6)
+    if ([1,6,9,11].includes(a.id))
       for (const x of foesInSight) choices.push(["skill", x.pos]);
     if (a.id === 2 && !foesInSight.length) {
       const target = tiles
@@ -61,11 +62,12 @@ export function botStep(s: Battle) {
     if (a.id === 3 && tiles[a.pos].zone) choices.push(["push", a.pos]);
     if (a.id === 5 && foesInSight.some((x) => distance(x.pos, a.pos) === 1))
       choices.push(["skill", a.pos]);
-    if (a.id === 7)
+    if(a.id===10&&!a.guard&&a.hp<roster[a.id].hp)choices.push(["skill",a.pos]);
+    if (a.id === 7 || a.id===12)
       for (const x of seen
         .filter(
           (x) =>
-            x.side === side && x.id < 8 && x.hp < roster[x.id].hp && !x.hot,
+            x.side === side && x.id !== 8 && x.hp < roster[x.id].hp && (a.id===12||!x.hot),
         )
         .sort((x, y) => x.hp - y.hp))
         choices.push(["skill", x.pos]);

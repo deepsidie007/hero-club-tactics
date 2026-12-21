@@ -1,3 +1,6 @@
+import DraftScreen from "./DraftScreen";
+import {botLineup} from "./draft";
+import type {Lineup} from "./hex";
 import React, { useState, useEffect } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
@@ -10,10 +13,10 @@ export function Book() {
   const [slot, set] = useState("武器");
   return (
     <details className="book">
-      <summary>战术图鉴　8 位英雄 · 72 件装备</summary>
-      <p>V3.3.1 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
+      <summary>战术图鉴　12 位英雄 · 72 件装备</summary>
+      <p>V3.0.6 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
       <section>
-        {roster.slice(0, 8).map(
+        {roster.filter(h=>h.id!=="wolf").map(
           (h) =>
             "core" in h && (
               <article key={h.id}>
@@ -86,26 +89,26 @@ export function Practice({ world, exit, api }: any) {
   },[detail]);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
-  const [mapIndex,setMapIndex]=useState(()=>Math.max(0,mapChoices.findIndex(id=>id===local?.battle.mapId)));
+  const [mapIndex,setMapIndex]=useState(()=>Math.max(0,mapChoices.findIndex(id=>id===local?.battle?.mapId)));
   const [noSave, warn] = useState(false);
   const [remote, set] = useState<any>(null),
     [err, error] = useState(""),
     [busy, lock] = useState(false),
     [focus, pick] = useState(-1);
-  const s = local ? view(local.battle, local.side) : remote;
+  const s = local ? local.battle?view(local.battle, local.side):null : remote;
   const path = "worlds/" + world.id + "/practice";
   function update(next: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
   }
-  async function act(action: string, target?: number) {
+  async function act(action: string, target?: number,lineup?:Lineup) {
     if (local) {
       error("");
       try {
         const battle =
           action === "again"
-            ? fresh(mapChoices[target??mapIndex]??mapChoices[0])
-            : play(local.battle, local.side, action, target ?? -1);
+            ? null
+            : play(local.battle!, local.side, action, target ?? -1);
         save({ ...local, battle });
         pick(-1);
       } catch (e:any) {
@@ -117,7 +120,7 @@ export function Practice({ world, exit, api }: any) {
     lock(true);
     error("");
     try {
-      update(await api(path, { action, target, version: s?.version }));
+      update(await api(path, { action, target,lineup, version: s?.version }));
       pick(-1);
     } catch (e: any) {
       error(e.message);
@@ -145,12 +148,12 @@ export function Practice({ world, exit, api }: any) {
       warn(true);
     }
     if (
-      local.battle.winner ||
+      !local.battle || local.battle.winner ||
       view(local.battle, local.side).turn === local.side
     )
       return;
     const timer = setTimeout(
-      () => save({ ...local, battle: botStep(local.battle) }),
+      () => save({ ...local, battle: botStep(local.battle!) }),
       360,
     );
     return () => clearTimeout(timer);
@@ -172,7 +175,7 @@ export function Practice({ world, exit, api }: any) {
           <button
             onClick={() => {
               if (confirm("换边将开始新的单人练习，是否继续？")) {
-                save({ side: 3 - local.side, battle: fresh(mapChoices[mapIndex]) });
+                save({ side: 3 - local.side, battle: null });
                 pick(-1);
                 error("");
               }
@@ -186,6 +189,13 @@ export function Practice({ world, exit, api }: any) {
       {err && <p role="alert">{err}</p>}
     </>
   );
+  if((local&&!local.battle)||s?.phase==="draft"){
+    const side=local?.side??s.side;
+    return <main className="draft-main">{top}<DraftScreen key={side+":"+String(local?mapChoices[mapIndex]:s.mapId)} side={side} locked={s?.lineup} opponentReady={s?.opponentReady} busy={busy} submit={line=>{
+      if(local){const other=botLineup(3-side);save({...local,battle:fresh(mapChoices[mapIndex],side===1?[line,other]:[other,line])});}
+      else act("draftLock",undefined,line);
+    }}/></main>
+  }
   if (!s)
     return (
       <main>
@@ -209,7 +219,7 @@ export function Practice({ world, exit, api }: any) {
             distance(actor.pos, u.pos) <= 3,
         )
       : [];
-  const offensive = id === 1 || id === 6;
+  const offensive = [1,6,9,11].includes(id);
   const disabled =
     !actor ||
     actor.cd > 0 ||
@@ -294,7 +304,7 @@ export function Practice({ world, exit, api }: any) {
           )}
           </div>
           <div className="dock-skills">
-          {mine && actor && id < 8 && (
+          {mine && actor && id !== 8 && (
             <div className="ability">
               <b>
                 Lv.2　{"core" in roster[id] ? (roster[id] as any).core : ""}
@@ -327,8 +337,8 @@ export function Practice({ world, exit, api }: any) {
                 button(
                   "skill",
                   id === 3 ? "引力" : id === 5 ? "开启血怒" : "施放技能",
-                  disabled || (id === 0 ? !mask : !skillHint(s,id===5?actor.pos:focus)),
-                  id === 0 ? mask : focus,
+                  disabled || (id === 0 ? !mask : !skillHint(s,[5,10].includes(id)?actor.pos:focus)),
+                  id === 0 ? mask : [5,10].includes(id)?actor.pos:focus,
                 )}
               {id === 3 && button("push", "斥力", disabled||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!map.tiles[v.pos]?.spawn&&distance(actor.pos,v.pos)===1))}
               {id === 4 &&
@@ -342,7 +352,7 @@ export function Practice({ world, exit, api }: any) {
                 ))}
             </div>
           )}
-          {(!mine || !actor || id >= 8)&&<small>当前没有可操作的英雄技能</small>}
+          {(!mine || !actor || id === 8)&&<small>当前没有可操作的英雄技能</small>}
           </div>
           <div className="dock-actions">
           {s.winner ? (

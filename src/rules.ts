@@ -55,6 +55,10 @@ const skills = [
       { name: "生命潮汐师", skills: ["水幕庇护", "潮汐共鸣", "生命潮汐"] },
     ],
   },
+  {core:"烈焰箭",routes:[{name:"火羽",skills:["余烬","爆裂","炎雨"]},{name:"猎手",skills:["追猎","远射","穿云"]}]},
+  {core:"磐石守护",routes:[{name:"铁壁",skills:["岩甲","坚守","石阵"]},{name:"战锤",skills:["震荡","碎岩","裂山"]}]},
+  {core:"霜矛",routes:[{name:"寒霜",skills:["冰晶","冻土","雪暴"]},{name:"控场",skills:["冷锋","冰幕","霜域"]}]},
+  {core:"晨曦祷言",routes:[{name:"圣光",skills:["微光","祈愿","曙光"]},{name:"庇护",skills:["护符","祝福","光盾"]}]},
 ];
 export function damage(
   attack: number,
@@ -206,4 +210,9 @@ export const heroes = [
     spd: 80,
     vis: 3,
   },
+  {id:"flame",name:"烬羽",hp:68,atk:10,matk:0,def:5,mdef:6,mov:3,rng:3,spd:100,vis:3},
+  {id:"stone",name:"磐卫",hp:105,atk:7,matk:0,def:14,mdef:8,mov:2,rng:1,spd:50,vis:2},
+  {id:"frost",name:"霜语",hp:72,atk:0,matk:10,def:5,mdef:9,mov:3,rng:3,spd:78,vis:3},
+  {id:"dawn",name:"晨曦",hp:83,atk:2,matk:7,def:7,mdef:10,mov:3,rng:2,spd:88,vis:3},
 ].map((hero, i) => ({ ...hero, ...skills[i] }));
+

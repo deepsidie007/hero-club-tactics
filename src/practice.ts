@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type pg from "pg";
-import { fresh, view, play } from "./hex.js";
+import {createDraft,lockDraft,draftView} from "./draft.js";
+import { view, play } from "./hex.js";
 import {mapChoices,DEFAULT_MAP} from "./mapFeatures.js";
 
 export const practiceSchema = `CREATE TABLE IF NOT EXISTS practice_hex_302 (
@@ -48,7 +49,7 @@ export function practice(
         }
         await c.query(
           "INSERT INTO practice_hex_302(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING",
-          [id, fresh()],
+          [id, createDraft()],
         );
       }
       let state = (
@@ -63,8 +64,10 @@ export function practice(
           await c.query("ROLLBACK");
           return r.status(409).json({ error: "局面已更新，请重试" });
         }
-        if (q.body.action === "again" && state.winner)
-          state = { ...fresh((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP), version: state.version + 1 };
+        if(state.phase==="draft"){
+          try{if(q.body.action!=="draftLock")throw Error();state=lockDraft(state,side,q.body.lineup)}catch{await c.query("ROLLBACK");return r.status(422).json({error:"请选择3名首发与2名替补，锁定后不能修改"})}
+        } else if (q.body.action === "again" && state.winner)
+          state = createDraft((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP,state.version+1);
         else {
           try {
             state = play(state, side, q.body.action, q.body.target);
@@ -81,7 +84,7 @@ export function practice(
         );
       }
       await c.query("COMMIT");
-      return r.json(state ? view(state, side) : null);
+      return r.json(state ? state.phase==="draft"?draftView(state,side):view(state, side) : null);
     } catch (e) {
       await c.query("ROLLBACK");
       throw e;
