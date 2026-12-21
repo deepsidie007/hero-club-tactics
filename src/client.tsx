@@ -1,3 +1,4 @@
+import EconomyScreen from "./EconomyScreen";
 import { Book, Practice } from "./Practice";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -61,6 +62,7 @@ function App() {
       P("");
       await refresh();
     });
+  if(game?.economy)return <EconomyScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
   if (game)
     return (
       <Practice
@@ -74,7 +76,7 @@ function App() {
     );
   return (
     <main>
-      <small>HERO CLUB TACTICS · V3.0.11</small>
+      <small>HERO CLUB TACTICS · V3.0.12</small>
       <h1>双俱乐部英雄战棋</h1>
       <article className="solo">
         <div>
@@ -228,6 +230,7 @@ function App() {
                 <p>
                   运营资金 {w.operating} G · 选秀资金 {w.draft} G
                 </p>
+                <button onClick={()=>open({...w,economy:true})}>进入俱乐部 · 装备经营</button>
                 {w.players === 2 ? (
                   <button onClick={() => open(w)}>进入双河平原 · 练习战</button>
                 ) : (
