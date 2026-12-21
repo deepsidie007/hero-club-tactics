@@ -1,12 +1,12 @@
 import DraftScreen from "./DraftScreen";
 import {botLineup} from "./draft";
 import type {Lineup} from "./hex";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint, skillHint, interactHint, tileOf} from "./battleMapMath";
+import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint} from "./battleMapMath";
 import {BattleLog,heroImage} from "./BattleEffects";
 import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
 export function Book() {
@@ -14,7 +14,7 @@ export function Book() {
   return (
     <details className="book">
       <summary>战术图鉴　12 位英雄 · 72 件装备</summary>
-      <p>V3.0.7 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
+      <p>V3.0.8 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
       <section>
         {roster.filter(h=>h.id!=="wolf").map(
           (h) =>
@@ -81,12 +81,27 @@ function statuses(u: any) {
 export function Practice({ world, exit, api }: any) {
   const [mask, toggle] = useState(0);
   const [detail,setDetail] = useState<number | null>(null);
+  const [panelOpen,setPanelOpen]=useState(false);
+  const [showSkill,setShowSkill]=useState(false);
+  const [panelSide,setPanelSide]=useState<"left"|"right">("left");
+  const [popup,setPopup]=useState<"menu"|"roster"|"log"|null>(null);
+  const [fullscreen,setFullscreen]=useState(false);
+  const stage=useRef<HTMLElement|null>(null);
   useEffect(()=>{
-    if(detail===null)return;
-    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setDetail(null)};
+    const change=()=>setFullscreen(document.fullscreenElement===stage.current);
+    document.addEventListener("fullscreenchange",change);
+    return()=>document.removeEventListener("fullscreenchange",change);
+  },[]);
+  useEffect(()=>{
+    const escape=(e:KeyboardEvent)=>{
+      if(e.key!=="Escape")return;
+      if(detail!==null)setDetail(null);
+      else if(popup)setPopup(null);
+      else if(panelOpen){setPanelOpen(false);pick(-1);setShowSkill(false)}
+    };
     window.addEventListener("keydown",escape);
     return()=>window.removeEventListener("keydown",escape);
-  },[detail]);
+  },[detail,popup,panelOpen]);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
   const [mapIndex,setMapIndex]=useState(()=>local?.battle?Math.max(0,mapChoices.findIndex(id=>id===local.battle!.mapId)):mapChoices.indexOf("frontier"));
@@ -96,6 +111,18 @@ export function Practice({ world, exit, api }: any) {
     [busy, lock] = useState(false),
     [focus, pick] = useState(-1);
   const s = local ? local.battle?view(local.battle, local.side):null : remote;
+  function chooseCell(k:number,point?:{x:number;y:number}){
+    pick(k);setPopup(null);setPanelOpen(k>=0);if(k<0)setShowSkill(false);
+    if(point)setPanelSide(point.x<window.innerWidth*.42?"right":"left");
+  }
+  async function toggleFullscreen(){
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if(stage.current?.requestFullscreen)await stage.current.requestFullscreen();
+      else error("当前浏览器不支持隐藏浏览器边框，仍可使用沉浸式战场。");
+    }catch{error("浏览器未允许全屏，请使用浏览器的全屏功能。")}
+  }
+
   const path = "worlds/" + world.id + "/practice";
   function update(next: any) {
     if (next)
@@ -110,7 +137,7 @@ export function Practice({ world, exit, api }: any) {
             ? null
             : play(local.battle!, local.side, action, target ?? -1);
         save({ ...local, battle });
-        pick(-1);
+        pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
       } catch (e:any) {
         error(e.message||"无法行动，请检查剩余点数、距离、占格与射线。");
       }
@@ -121,7 +148,7 @@ export function Practice({ world, exit, api }: any) {
     error("");
     try {
       update(await api(path, { action, target,lineup, version: s?.version }));
-      pick(-1);
+      pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
     } catch (e: any) {
       error(e.message);
     } finally {
@@ -159,6 +186,10 @@ export function Practice({ world, exit, api }: any) {
     return () => clearTimeout(timer);
   }, [local]);
   useEffect(() => toggle(0), [s?.version]);
+  useEffect(()=>setShowSkill(false),[s?.actor,s?.side,s?.round]);
+  useEffect(()=>{if(s?.winner)setPanelOpen(true)},[s?.winner]);
+  useEffect(()=>{if(!err)return;const t=setTimeout(()=>error(""),5500);return()=>clearTimeout(t)},[err]);
+
   const top = (
     <>
       <button onClick={exit}>← 返回大厅</button>
@@ -175,7 +206,7 @@ export function Practice({ world, exit, api }: any) {
           <button
             onClick={() => {
               if (confirm("换边将开始新的单人练习，是否继续？")) {
-                save({ side: 3 - local.side, battle: null });
+                save({ side: 3 - local.side, battle: null });setPanelOpen(false);setPopup(null);setShowSkill(false);
                 pick(-1);
                 error("");
               }
@@ -228,7 +259,7 @@ export function Practice({ world, exit, api }: any) {
     (offensive &&
       (actor.hit || actor.protection || !!tileOf(s,actor.pos).spawn));
 
-  const selected = unit(focus),
+  const selected = unit(focus),preview=focus>=0?damageHint(s,focus):null,
     cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
   const button = (a: string, t: string, off = false, k?: number) => (
     <button disabled={busy || !mine || off} onClick={() => act(a, k)}>
@@ -238,7 +269,7 @@ export function Practice({ world, exit, api }: any) {
   const detailed = s.units.find((u:any)=>u.id===detail) || s.bench.find((u:any)=>u.id===detail);
   const heroCard=(v:any,bench=false)=>(
     <div className={"hero-status "+(v.id===s.actor?"acting":"")} key={v.id}>
-      <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)pick(v.pos);setDetail(v.id)}}><img className="status-portrait pixel-art" src={heroImage(v.id)} alt=""/><span>{roster[v.id].name}</span></button>
+      <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)chooseCell(v.pos);setDetail(v.id);setPopup(null)}}><img className="status-portrait pixel-art" src={heroImage(v.id)} alt=""/><span>{roster[v.id].name}</span></button>
       <div className="status-hp"><i style={{width:(100*v.hp/roster[v.id].hp)+"%",background:team[v.side]}}/></div>
       <small>{v.hp?v.hp+"/"+roster[v.id].hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
       {bench&&mine&&actor&&v.hp>0&&tileOf(s,actor.pos)?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
@@ -246,40 +277,49 @@ export function Practice({ world, exit, api }: any) {
     </div>
   );
   return (
-    <main className="drill battle-field">
-      <div className="battle-top">{top}</div>
-      <header className="battle-score">
-        <div style={{color:team[1]}}>蓝方 <b>{s.score[0]}</b><small>/12</small></div>
-        <div><strong>{board.name}</strong><small>{solo?"单人对电脑":"双人练习战"} · 第 {s.round} 轮</small></div>
-        <div style={{color:team[2]}}><b>{s.score[1]}</b><small>/12</small> 红方</div>
+    <main className="drill battle-field immersive-battle" ref={stage}>
+      <div className="arena new-arena">
+        <BattleMap s={s} focus={focus} pick={chooseCell} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill}/>
+      </div>
+      <nav className="immersive-nav" aria-label="战场菜单">
+        <button aria-expanded={popup==="menu"} onClick={()=>setPopup(p=>p==="menu"?null:"menu")}><span className="hud-glyph">☰</span> 菜单</button>
+        <button aria-expanded={popup==="roster"} onClick={()=>setPopup(p=>p==="roster"?null:"roster")}>阵容</button>
+        <button aria-expanded={popup==="log"} onClick={()=>setPopup(p=>p==="log"?null:"log")}>战报</button>
+        <button onClick={toggleFullscreen} title="切换浏览器全屏">{fullscreen?"退出全屏":"全屏"}</button>
+      </nav>
+      <header className="battle-score immersive-score">
+        <div className="score-side" style={{color:team[1]}}><small>蓝方</small><b>{s.score[0]}</b><small>/12</small></div>
+        <div className="score-map"><strong>{board.name.split(" · ")[0]}</strong><small>第 {s.round} 轮 · {solo?"单人练习":"双人对战"}</small></div>
+        <div className="score-side" style={{color:team[2]}}><small>红方</small><b>{s.score[1]}</b><small>/12</small></div>
       </header>
-      <div className="initiative"><small>本轮可见行动顺序</small>
+      <div className="initiative immersive-initiative" aria-label="本轮可见行动顺序">
         {(s.initiative||[]).map((i:number)=>{
           const v=s.units.find((u:any)=>u.id===i);
-          return v&&<button key={i} className={i===s.actor?"initiative-active":""} style={{borderColor:team[v.side]}} onClick={()=>{pick(v.pos);setDetail(i)}} title={roster[i].name+" · SPD "+roster[i].spd}>
-            <img className="pixel-art" src={heroImage(i)} alt=""/><span>{roster[i].name.split("·")[0]}<small>{roster[i].spd} SPD</small></span>
+          return v&&<button key={i} className={i===s.actor?"initiative-active":""} style={{borderColor:team[v.side]}} onClick={()=>{chooseCell(v.pos);setDetail(i)}} title={roster[i].name+" · SPD "+roster[i].spd}>
+            <img className="pixel-art" src={heroImage(i)} alt={roster[i].name}/><span>{roster[i].name.split("·")[0]}<small>{roster[i].spd} SPD</small></span>
           </button>
         })}
         {(s.initiative||[]).length===0&&<small>当前无可见行动者</small>}
       </div>
-      <div className="arena new-arena">
-        <aside className="battle-side"><h3>己方阵容</h3>
-          {s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}
-          <h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}
-        </aside>
-        <BattleMap s={s} focus={focus} pick={pick} busy={busy}/>
-        <aside className="battle-side enemy-side"><h3>可见敌方</h3>
-          {s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}
-          {!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}
-          <p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p>
-          <BattleLog events={s.events}/>
-        </aside>
-        <article className="battle-dock">
+      {popup&&<section className={"battle-popup "+popup+"-popup"} role="dialog" aria-label={popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}>
+        <header className="popup-heading"><strong>{popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}</strong><button className="popup-close" aria-label="关闭弹窗" onClick={()=>setPopup(null)}>×</button></header>
+        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>轮末中央祭坛人数占优得 1 分，先到 12 分获胜。</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
+        {popup==="roster"&&<div className="popup-content roster-columns"><div><h3>己方首发</h3>{s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}<h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}</div><div><h3>可见敌方</h3>{s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}{!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}<p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p></div></div>}
+        {popup==="log"&&<div className="popup-content"><BattleLog events={s.events}/></div>}
+      </section>}
+      {err&&<div className="battle-toast" role="alert">{err}<button aria-label="关闭提示" onClick={()=>error("")}>×</button></div>}
+      {!panelOpen&&<button className="action-launcher" onClick={()=>{setPanelOpen(true);setPanelSide("left");setPopup(null)}} aria-label="打开人物操作">
+        {actor&&<img src={heroImage(actor.id)} className="pixel-art" alt=""/>}
+        <span><b>{s.winner?"对局结束":mine&&actor?roster[actor.id].name:solo?"电脑行动中":"等待对方行动"}</b><small>{mine&&actor&&!s.winner?actor.ap+" AP · 点击操作":"点击查看"} </small></span><span className="launcher-arrow">⌃</span>
+      </button>}
+      {panelOpen&&<article className={"battle-dock command-popup command-"+panelSide} role="dialog" aria-label="人物操作">
+        <header className="popup-heading"><div><small>{focus>=0?"目标操作":"英雄操作"}</small><strong>{focus>=0&&cell?selected?roster[selected.id].name:feature?featureInfo[feature.kind].name:cell.terrain:actor?roster[actor.id].name:"战场行动"}</strong></div><button className="popup-close" aria-label="关闭人物操作" onClick={()=>{setPanelOpen(false);pick(-1);setShowSkill(false)}}>×</button></header>
+        <div className="command-scroll">
           <div className="dock-status">
           <small>
             {world.club} · {s.side === 1 ? "蓝方" : "红方"}
           </small>
-          <h2>
+          <h2 className="turn-indicator">
             {s.winner
               ? s.winner === s.side
                 ? "练习胜利"
@@ -291,7 +331,7 @@ export function Practice({ world, exit, api }: any) {
                   : "等待对方行动"}
           </h2>
           {actor && (
-            <div className="dock-actor"><img className="pixel-art" src={heroImage(actor.id)} alt={roster[actor.id].name}/><p>
+            <div className="dock-actor"><button className="actor-portrait-button" aria-label="行动英雄详情" onClick={()=>setDetail(actor.id)}><img className="pixel-art" src={heroImage(actor.id)} alt={roster[actor.id].name}/></button><p>
               {roster[actor.id].name}　HP {actor.hp}
               <br />
               AP {actor.ap}　剩余移动 {actor.moves}　
@@ -303,12 +343,66 @@ export function Practice({ world, exit, api }: any) {
             </p></div>
           )}
           </div>
+          <div className="dock-actions">
+          {s.winner ? (
+            <><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
+          ) : (
+            <>
+              <p className="target-info">
+                {cell
+                  ? cell.terrain +
+                    " (" +
+                    cell.q +
+                    ", " +
+                    cell.r +
+                    ") " +
+                    (cell.ap ? cell.ap + " AP" : "不可通行")
+                  : "点击格子查看，逐格移动。"}
+                <br />
+                {selected && <button className="target-detail" onClick={()=>setDetail(selected.id)}>英雄详情 ↗</button>}
+                {selected &&
+                  roster[selected.id].name +
+                    " · HP " +
+                    selected.hp +
+                    (selected.protection ? " · 保护中" : "") +
+                    " " +
+                    statuses(selected)}
+                {hole(focus) && " 洞口 HP " + hole(focus).hp}
+                {feature&&<span className="feature-detail"><b>{feature.kind==="wall"&&!feature.hp?"已摧毁 · 可通行":featureInfo[feature.kind].name}{feature.kind==="wall"&&!!feature.hp?" · HP "+feature.hp+"/24":""}</b><small>{featureInfo[feature.kind].description}{feature.kind==="spring"&&(feature.readyRound??1)>s.round?" · 冷却 "+(feature.readyRound!-s.round)+"轮":""}</small></span>}
+                {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
+                {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
+              </p>
+              {preview&&<div className="target-damage">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>不含反击</small></div>}
+              <div className="dock-buttons">
+              {button(
+                "move",
+                "移动",
+                !moveHint(s,focus),
+                focus,
+              )}
+              {button(
+                "attack",
+                "普攻 · 2",
+                !attackHint(s,focus),
+                focus,
+              )}
+              {feature&&(feature.kind==="portal"||feature.kind==="spring")&&button("interact",feature.kind==="portal"?"传送 · 2":"圣泉治疗 · 2",!interactHint(s,focus),focus)}
+              {button(
+                "guard",
+                "防御 · 2",
+                !actor || actor.ap<2 || actor.guard || actor.id === 8 || !!actor.under,
+              )}
+              {button("end", "结束行动")}
+              </div>
+            </>
+          )}
+          </div>
           <div className="dock-skills">
           {mine && actor && id !== 8 && (
             <div className="ability">
-              <b>
+              <div className="ability-title"><b>
                 Lv.2　{"core" in roster[id] ? (roster[id] as any).core : ""}
-              </b>
+              </b><button className="skill-range-toggle" aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)}>{showSkill?"隐藏范围":"显示技能范围"}</button></div>
               <div>{help[id]}</div>
               <small>
                 {costs[id]} AP ·{" "}
@@ -354,76 +448,10 @@ export function Practice({ world, exit, api }: any) {
           )}
           {(!mine || !actor || id === 8)&&<small>当前没有可操作的英雄技能</small>}
           </div>
-          <div className="dock-actions">
-          {s.winner ? (
-            <><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
-          ) : (
-            <>
-              <p>
-                {cell
-                  ? cell.terrain +
-                    " (" +
-                    cell.q +
-                    ", " +
-                    cell.r +
-                    ") " +
-                    (cell.ap ? cell.ap + " AP" : "不可通行")
-                  : "点击格子查看，逐格移动。"}
-                <br />
-                {selected && <button onClick={()=>setDetail(selected.id)}>英雄详情</button>}
-                {selected &&
-                  roster[selected.id].name +
-                    " · HP " +
-                    selected.hp +
-                    (selected.protection ? " · 保护中" : "") +
-                    " " +
-                    statuses(selected)}
-                {hole(focus) && " 洞口 HP " + hole(focus).hp}
-                {feature&&<span className="feature-detail"><b>{feature.kind==="wall"&&!feature.hp?"已摧毁 · 可通行":featureInfo[feature.kind].name}{feature.kind==="wall"&&!!feature.hp?" · HP "+feature.hp+"/24":""}</b><small>{featureInfo[feature.kind].description}{feature.kind==="spring"&&(feature.readyRound??1)>s.round?" · 冷却 "+(feature.readyRound!-s.round)+"轮":""}</small></span>}
-                {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
-                {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
-              </p>
-              <div className="dock-buttons">
-              {button(
-                "move",
-                "移动",
-                !moveHint(s,focus),
-                focus,
-              )}
-              {button(
-                "attack",
-                "普攻 · 2",
-                !attackHint(s,focus),
-                focus,
-              )}
-              {feature&&(feature.kind==="portal"||feature.kind==="spring")&&button("interact",feature.kind==="portal"?"传送 · 2":"圣泉治疗 · 2",!interactHint(s,focus),focus)}
-              {button(
-                "guard",
-                "防御 · 2",
-                !actor || actor.ap<2 || actor.guard || actor.id === 8 || !!actor.under,
-              )}
-              {button("end", "结束行动")}
-              </div>
-            </>
-          )}
-          </div>
-          <div className="dock-note"><span>
-            轮末中央金色区域人数占优得 1
-            分。出生格禁止攻击，走出后再出手。远程直射受山地、石墙和敌军阻挡。机关须站在格上使用。
-          </span>
-          <small>
-            固定阵容 · 二级核心技能练习
-            <br />
-            不消耗金币，不计正式战绩。
-            {solo
-              ? "本机自动保存，重新进入可继续。"
-              : "退出页面后可从世界继续。"}
-          </small></div>
-        </article>
-      </div>
-      <footer className="battle-credits"><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></footer>
+        </div>
+      </article>}
       {detailed&&<div className="hero-overlay" role="presentation" onClick={()=>setDetail(null)}>
-        <article role="dialog" aria-modal="true" aria-label="英雄详情" onClick={e=>e.stopPropagation()}>
+        <article className="hero-detail-modal" role="dialog" aria-modal="true" aria-label="英雄详情" onClick={e=>e.stopPropagation()}>
           <button autoFocus onClick={()=>setDetail(null)}>关闭 ×</button>
           <div className="detail-portrait"><img className="pixel-art" src={heroImage(detailed.id)} alt=""/><h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name}</h2></div>
           <div className="hero-detail-grid">

@@ -74,7 +74,7 @@ function App() {
     );
   return (
     <main>
-      <small>HERO CLUB TACTICS · V3.0.7</small>
+      <small>HERO CLUB TACTICS · V3.0.8</small>
       <h1>双俱乐部英雄战棋</h1>
       <article className="solo">
         <div>
