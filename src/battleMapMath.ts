@@ -1,3 +1,4 @@
+import {aimRange,gearOf,hasGear,unused,penetration,isMagic,isSpell,skillCost,stepCost} from "./equipment.js";
 import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
 import { distance, ray, roster, view, costs,ballCells,unitStats,attackStat,unitLevel } from "./hex.js";
@@ -44,7 +45,7 @@ const blocks=(s:BattleView,k:number)=>wallAt(s,k)||tileOf(s,k).terrain==="山地
 export function visibleUnit(s:BattleView,k:number){return s.units.find(u=>u.pos===k&&!u.under)}
 export function moveHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),t=tileOf(s,k);
-  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.root||u.moves<1||!t.ap||wallAt(s,k)||u.ap<t.ap+u.extraMoveAP||
+  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.root||u.gearAim||u.moves<1||!t.ap||wallAt(s,k)||u.ap<stepCost(u,t.ap,t.terrain==="山地"&&tileOf(s,u.pos).terrain!=="山地",s.round,u.extraMoveAP)||
     distance(u.pos,k)!==1||visibleUnit(s,k)||s.holes.some(h=>h.pos===k)||
     (t.spawn&&t.spawn!==(s.side===1?"blue":"red")))return false;
   if(u.taunt){
@@ -56,7 +57,7 @@ export function moveHint(s:BattleView,k:number){
 export function attackHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),t=visibleUnit(s,k);
   if(!u||!tileOf(s,k)||u.under||s.turn!==s.side||s.winner||u.hit||u.ap<2||
-    u.protection||u.skip===s.round||tileOf(s,u.pos).spawn||distance(u.pos,k)>roster[u.id].rng)return false;
+    u.protection||u.skip===s.round||tileOf(s,u.pos).spawn||distance(u.pos,k)>aimRange(u,unitStats(u).rng))return false;
   const enemy=3-u.side;
   if(wallAt(s,k))return !u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===enemy);
   const hole=s.holes.find(h=>h.pos===k);
@@ -79,9 +80,11 @@ export function damageHint(s:BattleView,k:number){
   const partner=s.units.find(x=>x.id===1);
   const combo=u.id===8&&hasNode(u,0,6)&&partner&&!partner.protection&&distance(partner.pos,k)<=unitStats(partner).rng&&!ray(partner.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side)?2:0;
   const extra=(u.id===8&&hasNode(u,0,4)&&t.id!==8?1.3+(hasNode(u,0,8)&&t.hp<b.hp/2?.15:0):1)*(u.id===4&&u.hunt&&hasNode(u,0,6)?(t.hp<b.hp/2?1.4:1.3):1)*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1);
+  const pen=penetration(u,magic,true,distance(u.pos,k));
   const raw=damage(attackStat(u,magic)+combo,u.hp,a.hp,
-    (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
-  return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-totalShield(t)),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05)))-totalShield(t))};
+    (magic?b.mdef:b.def)+3*Number(t.guard),pen.percent,pen.flat,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
+  const shield=totalShield(t)+(hasGear(t,"铁壁4")&&unused(t,"铁壁4")?5:0);
+  return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-shield),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05*(gearOf(u).bonus.crit>0?1.5:1))))-shield)};
 }
 // Only compare already visible units. A unit disappearing can mean fog, never infer death.
 export function hpChanges(before:BattleView,after:BattleView){
@@ -95,7 +98,7 @@ export function hpChanges(before:BattleView,after:BattleView){
 export function skillHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),cell=tileOf(s,k);
   if(!u||!cell||s.turn!==s.side||s.winner||u.under||u.id===8||unitLevel(u)<2||u.cd||
-      u.ap<costs[u.id])return false;
+      u.ap<skillCost(u,costs[u.id],isSpell(u.id)))return false;
   const t=visibleUnit(s,k),dist=distance(u.pos,k),r=u.id;
   const open=!!cell.ap&&!cell.spawn&&!t&&!getFeature(s,k)&&!s.holes.some(h=>h.pos===k);
   const enemy=!!t&&t.side!==u.side&&t.id!==8&&!t.protection&&!cell.spawn;
@@ -112,7 +115,7 @@ export function skillHint(s:BattleView,k:number){
 
 export function branchHint(s:BattleView,k:number,level:number){
  const u=s.units.find(u=>u.id===s.actor);if(!u||s.turn!==s.side||s.winner)return false;
- const n=activeBranch(u,level);if(!n||u.branchCd?.[level]||u.ap<n.ap!||u.under&&n.target!=="burrow")return false;
+ const n=activeBranch(u,level);if(!n||u.branchCd?.[level]||u.ap<skillCost(u,n.ap!,isSpell(u.id))||u.under&&n.target!=="burrow")return false;
  if(u.root&&(u.id===0||u.id===3&&n.route===1||n.target==="burrow"))return false;
  if(attacks(n)&&(u.hit||u.protection||u.skip===s.round||tileOf(s,u.pos).spawn))return false;
  if(u.id===2&&level===4&&n.route===0&&u.moved)return false;

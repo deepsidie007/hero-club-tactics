@@ -1,3 +1,4 @@
+import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "./equipment.js";
 import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type HeroBuild,validBuild} from "./growth.js";
 import {statuses310,migrate310,totalShield,ward,absorb,slow,strongestSlow,type Zone} from "./status310.js";
 import { map, rules } from "./catalog.js";
@@ -74,7 +75,7 @@ const effects = () => ({
 export type Lineup={starters:number[];bench:number[];builds?:Record<number,HeroBuild>};
 export function unitStats(u:{id:number;build?:HeroBuild;wolfFragile?:boolean}){
  const base=applyPoints(roster[u.id],u.id===8?u.build?.wolf:u.build?.points);
- return {...base,atk:base.atk+(u.id===0&&hasNode(u,1,6)?2:0),def:u.wolfFragile?1:base.def};
+ const g=gearOf(u).bonus;return {...base,hp:Math.max(1,base.hp+g.hp),atk:base.atk+g.atk+(u.id===0&&hasNode(u,1,6)?2:0),matk:base.matk+g.matk,def:u.wolfFragile?1:base.def+g.def,mdef:base.mdef+g.mdef,spd:Math.max(1,base.spd+g.spd),mov:base.mov+g.mov,vis:base.vis+g.vis};
 }
 export const unitLevel=(u:{build?:HeroBuild})=>u.build?.level??2;
 export function attackStat(u:{id:number;build?:HeroBuild;weak?:number;rage?:number},magic:boolean){
@@ -93,7 +94,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
       id,build,branchCd:{} as Record<number,number>,weak:0,healCut:0,shield:0,shieldTurns:0,bloodHealRound:0,moved:false,tauntWeak:false,tauntVulnerable:false,
       side,
       pos: slot < 0 ? -1 : spawn(side,mapId)[slot],
-      hp: applyPoints(h,id===8?build.wolf:build.points).hp,
+      hp: unitStats({id,build}).hp,
       ap: 0,
       moves: 0,
       hit: false,
@@ -105,7 +106,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
       ready: 1,
       deaths: 0,
       skip: 0,
-      ...effects(),...statuses310(),
+      ...effects(),...statuses310(),...gearState(),
     };
   });
   const s = {
@@ -123,6 +124,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
     zones:[] as Zone[],
     practiceBuilds: [lineups?.[0].builds??{},lineups?.[1].builds??{}] as [Record<number,HeroBuild>,Record<number,HeroBuild>],
   };
+  for(const u of s.units)if(u.pos>=0)deployGear(s,u);
   startRound(s);
   return s;
 }
@@ -134,7 +136,7 @@ export function upgrade(s: State) {
   s.holes ??= [];s.zones??=[];
   s.history ??= [[],[]];
   s.scan ??= { pos: -1, until: 0 };
-  for (const u of s.units) {migrate310(u);if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
+  for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState()))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
   return s;
 }
 const deployed = (s: State) => s.units.filter((u) => u.pos >= 0 && u.hp > 0);
@@ -159,13 +161,16 @@ function moveReport(s:State,u:Unit,from:number,was:boolean[]){
     else if(before)report(s,side,{kind:"vanish",actor:u.id,from});
   }
 }
+function deployGear(s:State,u:Unit){
+ if(hasGear(u,"开场盾")&&unused(u,"开场盾")){useGear(u,"开场盾");if(s.round<=2)ward(u,"gearOpen",5,9999);}
+}
 function enter(s: State, u: Unit, k: number) {
   const from=u.pos,was=seenSides(s,u);
   u.pos = k;
   u.protection = true;
   u.guard = u.exposed = false;
   u.ap = 0;
-  u.ready = s.round;
+  u.ready = s.round;deployGear(s,u);
   moveReport(s,u,from,was);
 }
 function wolf(s: State) {
@@ -231,13 +236,14 @@ function startRound(s: State) {
 }
 function begin(s: State) {
   const u = s.units[s.order[0]];
+  u.gearAim=false;u.gearFree=false;u.gearEscape=hasGear(u,"脱战步")&&alive(s).some(v=>v.side!==u.side&&distance(v.pos,u.pos)===1);
   u.wards=u.wards.filter(w=>!w.start);u.wolfFragile=false;u.guardedWolf=false;
   u.rootShares=0;u.hunt=false;u.movedCount=0;u.movePenalty=0;
   if(u.bleed){u.bleed--;directDamage(s,u,3);if(!u.hp){advance(s);return;}}
   if(u.id===3)detonateBall(s,u);
   if(!u.hp){advance(s);return;}
   s.zones=s.zones.filter(z=>z.owner!==u.id||--z.turns>0);
-  u.ap = u.id === 8 ? 4 : 8;
+  u.ap = u.id === 8 ? 4 : 8;u.gearAP=u.ap;
   u.cd = Math.max(0, u.cd - 1);
   for(const key of Object.keys(u.branchCd))u.branchCd[Number(key)]=Math.max(0,u.branchCd[Number(key)]-1);
   u.moved=false;u.bloodHealRound=0;
@@ -275,7 +281,7 @@ function advance(s: State) {
         return;
       }
     }
-    s.round++;
+    s.round++;if(s.round===3)for(const u of s.units)u.wards=u.wards.filter(w=>w.source!=="gearOpen");
     startRound(s);
   } while (!s.order.length);
 }
@@ -323,9 +329,15 @@ function tickEnd(u:Unit){
  u.slows=u.slows.filter(x=>--x.turns>0);
  if(u.root)u.root--;u.extraMoveAP=0;
 }
+function beforeGear(t:Unit,d:number){
+ if(d>0&&hasGear(t,"铁壁4")&&unused(t,"铁壁4")){useGear(t,"铁壁4");ward(t,"gearIron",5,9999);}
+}
+function afterGear(t:Unit,old:number){
+ if(t.hp>0&&old>unitStats(t).hp/2&&t.hp<=unitStats(t).hp/2&&hasGear(t,"应急盾")&&unused(t,"应急盾")){useGear(t,"应急盾");ward(t,"gearEmergency",5,1,true);}
+}
 function directDamage(s:State,t:Unit,d:number){
  if(!t.hp||t.pos<0)return;
- const old=t.hp,pos=t.pos,seen=seenSides(s,t);t.hp=Math.max(0,t.hp-absorb(t,d));
+ const old=t.hp,pos=t.pos,seen=seenSides(s,t);beforeGear(t,d);t.hp=Math.max(0,t.hp-absorb(t,d));afterGear(t,old);
  for(const side of [1,2])if(seen[side-1])report(s,side,{kind:"strike",strike:"skill",target:t.id,to:pos,amount:old-t.hp,lethal:!t.hp});
  if(!t.hp)kill(s,t);
 }
@@ -333,7 +345,8 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
   const from=opts.origin??u.pos,to=t.pos,oldHp=t.hp,actorSeen=seenSides(s,u),targetSeen=seenSides(s,t);
   const a = unitStats(u),
     b = unitStats(t),
-    magic = [1, 3, 7, 11, 12].includes(u.id);
+    magic = isMagic(u.id);
+  const basic=kind==="attack",range=distance(from,to),pen=penetration(u,magic,basic,range,opts.flat??0);
   const env = terrainDefense(tile(s,t.pos).terrain);
   const thorn=t.wards.some(w=>w.source==="thorn"&&w.amount>0);
   const hp=opts.snapshot?.hp??u.hp;
@@ -344,18 +357,32 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
     hp,
     a.hp,
     (magic ? b.mdef : b.def) + 3 * Number(t.guard),
-    0,
-    opts.flat??0,
+    pen.percent,
+    pen.flat,
     env,
     mult*(hunt?(t.hp<b.hp/2?1.4:1.3):1)*(activeZones(s,t,"wood").some(z=>z.side===t.side)?.85:1)*(u.id===8&&kind==="attack"&&t.id!==8&&hasNode(u,0,4)?1.3+(hasNode(u,0,8)&&t.hp<b.hp/2?.15:0):1)*(u.tauntWeak?0.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tile(s,from).terrain,tile(s,t.pos).terrain),
   );
-  const rolled=raw===0?0:Math.max(1,Math.floor(raw*(0.95+0.1*Math.random())));
-  let rem=absorb(t,rolled);
+  const crit=basic&&gearOf(u).bonus.crit>0&&Math.random()<gearOf(u).bonus.crit/100;
+  const rolled=raw===0?0:Math.max(1,Math.floor(raw*(crit?1.5:1)*(0.95+0.1*Math.random())));
+  if(basic){if(hasGear(u,"首击破防"))useGear(u,"首击破防");if(range>=2&&hasGear(u,"猎手4"))useGear(u,"猎手4");}
+  beforeGear(t,rolled);let rem=absorb(t,rolled);
   const leaf=s.units[6];
   if(rem>0&&t.id!==6&&t.id!==8&&leaf.hp>=unitStats(leaf).hp*.2&&leaf.pos>=0&&!leaf.under&&leaf.side===t.side&&hasNode(leaf,1,6)&&leaf.rootShares<2&&distance(leaf.pos,t.pos)===1){
    const share=Math.floor(rem*.3);if(share>0){rem-=share;leaf.rootShares++;directDamage(s,leaf,share);}
   }
-  t.hp=Math.max(0,t.hp-rem);
+  t.hp=Math.max(0,t.hp-rem);afterGear(t,oldHp);
+  const dealt=oldHp-t.hp;
+  if(basic&&u.hp>0&&dealt>0){
+   if(u.gearLifestealRound!==s.round){u.gearLifestealRound=s.round;u.gearLifesteal=0;}
+   let healing=hasGear(u,"汲取")?Math.min(3,Math.floor(dealt*.2)):0;
+   if(hasGear(u,"嗜血")&&unused(u,"嗜血",s.round)){useGear(u,"嗜血",s.round);healing+=Math.min(5,Math.floor(dealt*.15));}
+   const capped=Math.min(5-u.gearLifesteal,healing);if(capped>0){u.gearLifesteal+=capped;recover(s,u,capped);}
+   if(hasGear(u,"回能")&&unused(u,"回能",s.round)){useGear(u,"回能",s.round);u.ap=Math.min(u.gearAP+2,u.ap+1);}
+  }
+  const chase=basic&&dealt>0&&t.hp>0&&oldHp<b.hp/2&&hasGear(u,"追猎")&&unused(u,"追猎",s.round);
+  const reflect=dealt>0&&!opts.delayed&&range===1&&melee(u)&&hasGear(t,"反伤")&&unused(t,"反伤",s.round);
+  if(reflect)useGear(t,"反伤",s.round);
+
   if(u.id===8&&kind==="attack"&&hasNode(u,0,4)&&t.id!==8&&t.hp)slow(t,"wolf",2,1);
   for(const side of [1,2]){
     const a=actorSeen[side-1],b=targetSeen[side-1];
@@ -370,6 +397,8 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
     kill(s,t);
     if(u.id===5&&hasNode(u,0,6)&&t.id!==8&&u.bloodHealRound!==s.round){u.bloodHealRound=s.round;recover(s,u,Math.floor(a.hp*.15));}
   }
+  if(chase){useGear(u,"追猎",s.round);directDamage(s,t,2);}
+  if(reflect&&u.hp&&u.pos>=0)directDamage(s,u,2);
   if(!opts.delayed&&thorn&&u.hp&&u.pos>=0&&melee(u)&&distance(from,to)===1&&(kind==="attack"||kind==="skill"))directDamage(s,u,2);
 }
 function detonateBall(s:State,u:Unit){
@@ -383,6 +412,7 @@ function detonateBall(s:State,u:Unit){
   if(!t.hp||t.pos<0)continue;
   if(field.collapse&&t.side!==field.side)slow(t,"collapse",1,1);
   const legal=adjacent[t.pos].filter(k=>!!tile(s,k)&&empty(s,k));
+  if(legal.length&&hasGear(t,"稳固")&&unused(t,"稳固")){useGear(t,"稳固");continue;}
   if(legal.length){const from=t.pos,seen=seenSides(s,t);t.pos=legal[Math.floor(Math.random()*legal.length)];moveReport(s,t,from,seen);trapEntry(s,t);if(t.hp)zoneStep(s,t);}
  }
  wolf(s);
@@ -403,7 +433,7 @@ function kill(s:State,t:Unit){
 function trapEntry(s:State,u:Unit){
   if(u.pos<0||u.hp<=0||u.under||getFeature(s,u.pos)?.kind!=="trap")return;
   const k=u.pos,old=u.hp,seen=seenSides(s,u);
-  u.hp=Math.max(0,u.hp-8);
+  u.hp=Math.max(0,u.hp-8);afterGear(u,old);
   for(const side of [1,2])if(seen[side-1])report(s,side,{kind:"trap",target:u.id,to:k,amount:old-u.hp,lethal:!u.hp});
   if(!u.hp)kill(s,u);
 }
@@ -507,6 +537,7 @@ function displace(s: State, u: Unit, t: Unit, push: boolean,steps=2) {
         return diff(a) - diff(b) || (u.side === 1 ? a - b : b - a);
       })[0];
     if (next === undefined || !empty(s, next)) return next!==undefined&&(mountain(s,next)||!tile(s,next)?.ap);
+    if(i===0&&hasGear(t,"稳固")&&unused(t,"稳固")){useGear(t,"稳固");steps--;if(steps===0)return;}
     const prev=t.pos,before=seenSides(s,t);t.pos = next;
     moveReport(s,t,prev,before);trapEntry(s,t);if(!t.hp)break;zoneStep(s,t);
   }
@@ -519,7 +550,7 @@ function leafHeal(s:State,u:Unit,core:boolean){
 }
 function cast(s: State, u: Unit, k: number, push: boolean) {
   const id = u.id,
-    cost = costs[id],
+    cost = skillCost(u,costs[id],isSpell(id)),
     enemy = alive(s).filter(
       (t) =>
         t.side !== u.side &&
@@ -622,12 +653,12 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       if(hasNode(u,1,6)){const second=allies(s,u,3).find(x=>x!==t&&!ray(u.pos,x.pos).some(z=>blockedRay(s,z)));if(second){second.hot=2;second.hotAmount=amount*.6;}}
     }else recover(s,t,12);
   }
-  u.ap -= cost;
+  u.ap -= cost;if(isSpell(id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");
   u.cd = (id===0||id===3)&&hasNode(u,0,4)?2:cds[id];
 }
 function castBranch(s:State,u:Unit,k:number,level:number){
  const n=activeBranch(u,level);
- if(!n||u.branchCd[level]||u.ap<n.ap!||u.under&&n.target!=="burrow")throw Error("路线技能未解锁或冷却");
+ if(!n||u.branchCd[level]||u.ap<skillCost(u,n.ap!,isSpell(u.id))||u.under&&n.target!=="burrow")throw Error("路线技能未解锁或冷却");
  const offensive=attacks(n),target=(at(s,k)),fail=()=>{throw Error("路线技能目标无效")};
  const legalEnemy=(t:Unit|undefined,origin=u.pos,range=n.range??1)=>!!t&&t.id!==8&&t.side!==u.side&&!u.protection&&!t.protection&&!tile(s,t.pos).spawn&&(!u.taunt||t.id===0)&&distance(origin,t.pos)<=range&&visible(s,u.side,t)&&!ray(origin,t.pos).some(z=>blockedRay(s,z)||at(s,z)?.side===t.side);
  if(offensive&&(u.hit||u.protection||tile(s,u.pos).spawn||u.skip===s.round))return fail();
@@ -648,7 +679,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
  if(u.id===2&&level===4&&u.build.route===0&&u.moved)return fail();
  if(u.id===5&&level===8&&n.route===1&&u.hp<=1)return fail();
  if(offensive){u.hit=true;u.exposed=forest(s,u.pos);}
- u.ap-=n.ap!;u.branchCd[level]=n.cd!;if(u.id===3&&n.route===1){u.branchCd[4]=n.cd!;u.branchCd[8]=n.cd!;}
+ u.ap-=skillCost(u,n.ap!,isSpell(u.id));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;if(u.id===3&&n.route===1){u.branchCd[4]=n.cd!;u.branchCd[8]=n.cd!;}
  const snapshot={hp:u.hp,attack:attackStat(u,[1,3,7,11,12].includes(u.id))};
  // A skill announcement never reveals a hidden target coordinate.
  for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false});
@@ -788,7 +819,16 @@ export function play(original: State, side: number, action: string, k: number) {
     distance(k, s.units[0].pos) >= distance(u.pos, s.units[0].pos)
   )
     throw Error("嘲讽中");
-  if(action==="interact")interact(s,u,k);
+  const uphill=!!cell&&cell.terrain==="山地"&&tile(s,u.pos).terrain!=="山地",moveAP=cell?stepCost(u,cell.ap??0,uphill,s.round,u.extraMoveAP):Infinity;
+  if(action.startsWith("gear")){
+    const g=gearActions(u,unitStats(u).hp).find(g=>g.action===action);
+    if(!g?.enabled)throw Error("装备不可用");
+    u.ap-=2;
+    if(action==="gearMedkit"){useGear(u,"药包");recover(s,u,8);}
+    else if(action==="gearShield"){useGear(u,"屏障");ward(u,"gearBarrier",8,9999);}
+    else {useGear(u,"净化");const key=action.split(":")[1];if(key==="slows")u.slows.shift();else if(["bleed","weak","healCut","slow","mark"].includes(key))u[key as "bleed"|"weak"|"healCut"|"slow"|"mark"]=0;}
+  }
+  else if(action==="interact")interact(s,u,k);
   else if (/^branch[468]$/.test(action)) castBranch(s,u,k,Number(action.slice(-1)));
   else if (action === "skill" || action === "push") cast(s, u, k, action === "push");
   else if (["enterHole", "exitHole", "removeHole"].includes(action))
@@ -798,8 +838,8 @@ export function play(original: State, side: number, action: string, k: number) {
     cell &&
     cell.ap &&
     !wallAt(s,k) &&
-    u.moves > 0 && !u.root &&
-    u.ap >= cell.ap+u.extraMoveAP &&
+    u.moves > 0 && !u.root && !u.gearAim &&
+    u.ap >= moveAP &&
     distance(u.pos, k) === 1 &&
     !at(s, k) &&
     !s.holes.some((h) => h.pos === k) &&
@@ -817,7 +857,7 @@ export function play(original: State, side: number, action: string, k: number) {
       if (u.hp) strike(s, e, u, rules.opportunity.percent / 100,"opportunity");
     if (u.hp) {
       const from=u.pos,was=seenSides(s,u);
-      u.ap -= cell.ap+u.extraMoveAP;u.extraMoveAP=0;
+      u.ap -= moveAP;u.extraMoveAP=0;if(!u.gearFree&&uphill&&hasGear(u,"上坡")&&unused(u,"上坡",s.round))useGear(u,"上坡",s.round);u.gearEscape=false;u.gearFree=false;
       u.moves--;u.moved=true;u.movedCount++;
       u.pos = k;
       moveReport(s,u,from,was);
@@ -836,7 +876,7 @@ export function play(original: State, side: number, action: string, k: number) {
     const hole = s.holes.find((h) => h.pos === k);
     if (u.taunt && t?.id !== 0) throw Error("嘲讽中");
     if(wallAt(s,k)){
-      if(u.protection||distance(u.pos,k)>unitStats(u).rng||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
+      if(u.protection||distance(u.pos,k)>aimRange(u,unitStats(u).rng)||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
       const f=getFeature(s,k)!,a=unitStats(u),old=f.hp!;
       f.hp=Math.max(0,old-damage([1,3,7,11,12].includes(u.id)?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,5));
       u.exposed=forest(s,u.pos);
@@ -849,7 +889,7 @@ export function play(original: State, side: number, action: string, k: number) {
       if (
         u.protection ||
         u.side === s.units[4].side ||
-        distance(u.pos, k) > unitStats(u).rng ||
+        distance(u.pos, k) > aimRange(u,unitStats(u).rng) ||
         !view(s, side).holes.includes(hole) ||
         ray(u.pos, k).some(
           (z) => blockedRay(s,z) || at(s, z)?.side === s.units[4].side,
@@ -873,12 +913,14 @@ export function play(original: State, side: number, action: string, k: number) {
         if (s.units[4].under && !s.holes.some((h) => h.done)) eject(s, k);
       }
     } else {
-      if (!t || !canHit(s, u, t)) throw Error("目标不可攻击");
+      if (!t || !canHit(s, u, t,aimRange(u,unitStats(u).rng))) throw Error("目标不可攻击");
       strike(s, u, t, 1);
       if(u.id===2&&t.id!==8&&hasNode(u,1,6)&&u.hp)u.moves++;
       if(u.id===6&&t.id!==8&&hasNode(u,0,4))leafHeal(s,u,false);
       respond(s, u, t);
     }
+    if(u.hp&&hasGear(u,"瞄准")&&!u.gearAim&&!u.moved&&unitStats(u).rng>=2){u.gearAim=true;}
+    if(u.hp&&hasGear(u,"游侠4")&&unused(u,"游侠4")){useGear(u,"游侠4");u.gearFree=true;}
     u.ap -= 2;
     u.hit = true;
     u.exposed = u.pos >= 0 && forest(s,u.pos);
@@ -915,7 +957,7 @@ export function play(original: State, side: number, action: string, k: number) {
   } else if (action === "end") {
     u.ap = 0;
   } else throw Error("无效行动");
-  if (!u.ap || u.pos < 0) {
+  if ((!u.ap&&!(u.gearFree&&u.moves>0&&!u.gearAim&&!u.root&&action!=="end")) || u.pos < 0) {
     if (u.under === 1) eject(s, u.pos);
     else if (u.under === 2) u.under = 1;
     tickEnd(u);

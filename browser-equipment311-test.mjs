@@ -1,0 +1,36 @@
+import chromium from "@sparticuz/chromium";
+import {chromium as playwright} from "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs";
+const b=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+const p=await b.newPage({viewport:{width:1440,height:900}});const errors=[];p.on("pageerror",e=>errors.push(e.message));
+try{
+ await p.goto("http://127.0.0.1:5176/?solo=1");
+ await p.locator(".draft-hero-wrap").first().getByRole("button",{name:/装备/}).click();
+ const modal=p.getByRole("dialog",{name:"英雄装备"});await modal.waitFor();
+ for(const [slot,name] of Object.entries({武器:"精钢长剑",头盔:"钢铁头盔",胸甲:"生命战甲",鞋:"疾风之靴",戒指:"力量之戒",饰品:"生命护符"}))await modal.getByLabel(slot+"装备",{exact:true}).selectOption(name);
+ if(!await modal.getByText("84 / 100",{exact:true}).count())throw Error("84 score missing");
+ await modal.getByLabel("武器解锁强化").selectOption("3");await modal.getByLabel("武器启用等级").selectOption("3");
+ if(!await modal.getByText("112 / 100",{exact:true}).count())throw Error("112 score missing");
+ if(!await modal.getByRole("button",{name:"保存配装"}).isDisabled())throw Error("overcap allowed");
+ await modal.getByLabel("武器启用等级").selectOption("2");
+ if(!await modal.getByText("100 / 100",{exact:true}).count())throw Error("100 score missing");
+ await modal.getByLabel(/应急药包/).check();
+ await modal.getByRole("button",{name:"保存配装"}).click();
+ await p.reload();await p.locator(".draft-hero-wrap").first().getByRole("button",{name:"装备 · 100/100"}).click();
+ if(await modal.getByLabel("武器启用等级").inputValue()!=="2")throw Error("not restored");
+ await modal.getByRole("button",{name:"保存配装"}).click();
+ const cards=p.locator(".draft-hero-wrap>button:first-child");
+ for(let i=0;i<3;i++)await cards.nth(i).click();
+ await p.getByRole("button",{name:/替补 0\/2/}).click();for(let i=3;i<5;i++)await cards.nth(i).click();
+ await p.getByRole("button",{name:"确认阵容 · 开始战斗"}).click();await p.locator(".tactics-svg").waitFor();
+ const save=await p.evaluate(()=>JSON.parse(localStorage.getItem("hct.solo.302.v1")));
+ if(save.battle.units[0].hp!==90||save.battle.units[0].build.equipment.items.武器.level!==2)throw Error("gear stats not applied");
+ const box=await p.locator(".tactics-svg").boundingBox();if(box.width!==1440||box.height!==900)throw Error("viewport not preserved");
+ await p.reload();await p.locator(".tactics-svg").waitFor();
+ const mobile=await b.newPage({viewport:{width:390,height:844}});await mobile.goto("http://127.0.0.1:5176/?solo=1");
+ await mobile.locator(".draft-hero-wrap").first().getByRole("button",{name:/装备/}).click();
+ const m=mobile.getByRole("dialog",{name:"英雄装备"});await m.waitFor();await m.getByLabel("武器装备",{exact:true}).selectOption("精钢长剑");
+ const mb=await m.boundingBox();if(mb.width>390||mb.x<0)throw Error("mobile overflow");
+ await m.getByRole("button",{name:"保存配装"}).click();
+ if(errors.length)throw Error(errors.join(";"));
+ console.log("Gear UI, 84/112/100, invalid lock, medkit, reload, battle HP, fullscreen and mobile passed");
+}finally{await b.close()}

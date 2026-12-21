@@ -1,9 +1,10 @@
+import {validLoadout,type Loadout} from "./equipment.js";
 // V3.3.1 confirmed growth rules. Practice builds do not debit club wallets.
 export const growthCosts=[0,30,70,120,185,265,365,500] as const;
 export const attributes=["hp","atk","matk","def","mdef"] as const;
 export type Attribute=typeof attributes[number];
 export type Points=Record<Attribute,number>;
-export type HeroBuild={level:number;route:0|1|null;points:Points;wolf?:Points};
+export type HeroBuild={level:number;route:0|1|null;points:Points;wolf?:Points;equipment?:Loadout};
 export const blankPoints=():Points=>({hp:0,atk:0,matk:0,def:0,mdef:0});
 export const defaultBuild=(id:number):HeroBuild=>({level:2,route:null,points:blankPoints(),...(id===1?{wolf:blankPoints()}:{})});
 const caps=[[6,4,2,4,4],[6,0,4,4,4],[4,5,0,3,3],[4,0,5,3,4],[6,4,0,4,3],[5,5,0,3,3],[6,4,3,4,3],[5,0,5,3,5],[6,4,0,4,0]];
@@ -15,10 +16,10 @@ function validPoints(id:number,p:unknown):p is Points{
 export function validBuild(id:number,b:unknown):b is HeroBuild{
  if(!b||typeof b!=="object"||id<0||id>=8)return false;
  const x=b as HeroBuild;
- if(Object.keys(x).some(k=>!["level","route","points","wolf"].includes(k)))return false;
+ if(Object.keys(x).some(k=>!["level","route","points","wolf","equipment"].includes(k)))return false;
  return Number.isInteger(x.level)&&x.level>=1&&x.level<=8&&
  (x.level<4?x.route===null:x.route===0||x.route===1)&&validPoints(id,x.points)&&
- (id===1?validPoints(8,x.wolf):x.wolf===undefined)&&spent(x)<=x.level-1;
+ (id===1?validPoints(8,x.wolf):x.wolf===undefined)&&spent(x)<=x.level-1&&(x.equipment===undefined||validLoadout(id,x.equipment));
 }
 export function hasNode(u:{build?:HeroBuild},route:0|1,level:number){
  return !!u.build&&u.build.level>=level&&u.build.route===route;
