@@ -2,6 +2,7 @@ import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
 import { distance, ray, roster, view } from "./hex.js";
 import { damage } from "./rules.js";
+import {mapDef,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
 
 // Axial game coordinates remain the authoritative tile identifiers.
 // Adapt the original OpenCiv odd-row projection, including negative rows.
@@ -25,10 +26,12 @@ export function clampCamera(c:Camera):Camera {
     y:Math.max(bounds.y-h*.75,Math.min(bounds.y+bounds.h-h*.25,c.y))};
 }
 export type BattleView=ReturnType<typeof view>;
+export const tileOf=(s:BattleView,k:number)=>mapDef(s.mapId).tiles[k];
+const blocks=(s:BattleView,k:number)=>wallAt(s,k)||tileOf(s,k).terrain==="山地";
 export function visibleUnit(s:BattleView,k:number){return s.units.find(u=>u.pos===k&&!u.under)}
 export function moveHint(s:BattleView,k:number){
-  const u=s.units.find(u=>u.id===s.actor),t=map.tiles[k];
-  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.moves<1||!t.ap||u.ap<t.ap||
+  const u=s.units.find(u=>u.id===s.actor),t=tileOf(s,k);
+  if(!u||!t||s.turn!==s.side||s.winner||u.under||u.moves<1||!t.ap||wallAt(s,k)||u.ap<t.ap||
     distance(u.pos,k)!==1||visibleUnit(s,k)||s.holes.some(h=>h.pos===k)||
     (t.spawn&&t.spawn!==(s.side===1?"blue":"red")))return false;
   if(u.taunt){
@@ -39,18 +42,29 @@ export function moveHint(s:BattleView,k:number){
 }
 export function attackHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),t=visibleUnit(s,k);
-  if(!u||!t||u.under||u.side===t.side||s.turn!==s.side||s.winner||u.hit||
-    u.ap<2||u.protection||t.protection||u.skip===s.round||map.tiles[u.pos]?.spawn||
-    map.tiles[t.pos].spawn||u.taunt&&t.id!==0||distance(u.pos,k)>roster[u.id].rng)return false;
-  return !ray(u.pos,k).some(z=>map.tiles[z].terrain==="山地"||visibleUnit(s,z)?.side===t.side);
+  if(!u||!tileOf(s,k)||u.under||s.turn!==s.side||s.winner||u.hit||u.ap<2||
+    u.protection||u.skip===s.round||tileOf(s,u.pos).spawn||distance(u.pos,k)>roster[u.id].rng)return false;
+  const enemy=3-u.side;
+  if(wallAt(s,k))return !u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===enemy);
+  const hole=s.holes.find(h=>h.pos===k);
+  if(hole)return u.side!==1&&!u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===1);
+  return !!t&&u.side!==t.side&&!t.protection&&!tileOf(s,t.pos).spawn&&(!u.taunt||t.id===0)&&
+    !ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side);
+}
+export function interactHint(s:BattleView,k:number){
+  const u=s.units.find(u=>u.id===s.actor),f=getFeature(s,k);
+  if(!u||!f||s.turn!==s.side||s.winner||u.pos!==k||u.interacted||u.ap<2||u.taunt||u.under||u.protection||u.id===8)return false;
+  if(f.kind==="portal")return f.link!==undefined&&!visibleUnit(s,f.link)&&!s.holes.some(h=>h.pos===f.link)&&!wallAt(s,f.link);
+  return f.kind==="spring"&&(f.readyRound??1)<=s.round&&u.hp<roster[u.id].hp;
 }
 export function damageHint(s:BattleView,k:number){
   if(!attackHint(s,k))return null;
-  const u=s.units.find(u=>u.id===s.actor)!,t=visibleUnit(s,k)!;
+  const u=s.units.find(u=>u.id===s.actor)!,t=visibleUnit(s,k);
+  if(!t)return null;
   const a=roster[u.id],b=roster[t.id],magic=[1,3,7].includes(u.id);
-  const terrain=map.tiles[k].terrain;
+  const terrain=tileOf(s,k).terrain;
   const raw=damage(magic?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,
-    (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrain==="山地"?5:terrain==="森林"?3:0);
+    (magic?b.mdef:b.def)+3*Number(t.guard),0,0,terrainDefense(terrain),heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
   return {min:Math.max(1,Math.floor(raw*.95)),max:Math.max(1,Math.floor(raw*1.05))};
 }
 // Only compare already visible units. A unit disappearing can mean fog, never infer death.
@@ -63,18 +77,18 @@ export function hpChanges(before:BattleView,after:BattleView){
 }
 
 export function skillHint(s:BattleView,k:number){
-  const u=s.units.find(u=>u.id===s.actor),cell=map.tiles[k];
+  const u=s.units.find(u=>u.id===s.actor),cell=tileOf(s,k);
   if(!u||!cell||s.turn!==s.side||s.winner||u.under||u.id===8||u.cd||
       u.ap<[2,2,2,2,3,2,3,2][u.id])return false;
   const t=visibleUnit(s,k),dist=distance(u.pos,k),r=u.id;
-  const open=!!cell.ap&&!cell.spawn&&!t&&!s.holes.some(h=>h.pos===k);
+  const open=!!cell.ap&&!cell.spawn&&!t&&!getFeature(s,k)&&!s.holes.some(h=>h.pos===k);
   const enemy=!!t&&t.side!==u.side&&t.id!==8&&!t.protection&&!cell.spawn;
   if(r===0)return enemy&&dist<=3;
-  if(r===1||r===6)return enemy&&!u.hit&&!u.protection&&!map.tiles[u.pos].spawn&&(!u.taunt||t!.id===0)&&dist<=(r===1?3:1)&&
-      !ray(u.pos,k).some(z=>map.tiles[z].terrain==="山地"||visibleUnit(s,z)?.side===t!.side);
-  if(r===2)return dist<=(map.tiles[u.pos].terrain==="森林"?4:3);
+  if(r===1||r===6)return enemy&&!u.hit&&!u.protection&&!tileOf(s,u.pos).spawn&&(!u.taunt||t!.id===0)&&dist<=(r===1?3:1)&&
+      !ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t!.side);
+  if(r===2)return dist<=(conceal(tileOf(s,u.pos).terrain)?4:3);
   if(r===3)return !!t&&t.id!==u.id&&t.id!==8&&!t.protection&&!cell.spawn&&dist<=3;
   if(r===4)return open&&dist===1&&s.holes.length<2;
   if(r===5)return k===u.pos&&!u.rage;
-  return !!t&&t.side===u.side&&t.id!==8&&dist<=3&&!ray(u.pos,k).some(z=>map.tiles[z].terrain==="山地");
+  return !!t&&t.side===u.side&&t.id!==8&&dist<=3&&!ray(u.pos,k).some(z=>blocks(s,z));
 }

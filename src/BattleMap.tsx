@@ -4,10 +4,11 @@ import {roster} from "./hex";
 import {centers,bounds,fitCamera,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
+import {mapDef,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
 const art="/art/openciv/";
-const tileArt:Record<string,string>={"平原":"PLAINS","森林":"GRASS","山地":"MOUNTAIN","桥梁":"OCEAN","深水":"OCEAN"};
-const tileColor:Record<string,string>={"平原":"#53683f","森林":"#264e35","山地":"#5d6966","桥梁":"#84684e","深水":"#245083"};
+const tileArt:Record<string,string>={"草丛":"GRASS","平原":"PLAINS","森林":"GRASS","山地":"MOUNTAIN","桥梁":"OCEAN","深水":"OCEAN"};
+const tileColor:Record<string,string>={"草丛":"#617d3a","平原":"#53683f","森林":"#264e35","山地":"#5d6966","桥梁":"#84684e","深水":"#245083"};
 const hex=" -32,-18 0,-32 32,-18 32,18 0,32 -32,18";
 type Mode="art"|"tactical";
 function TileRoute({from,to}:{from:number;to:number}){
@@ -28,7 +29,7 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
   const {event,queued}=useBattlePlayback(s),sound=useBattleSound(event);
   const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,"");
   const drag=useRef<{x:number;y:number;cx:number;cy:number;tile:number;moved:boolean;scale:number}|null>(null);
-  const actor=s.units.find(u=>u.id===s.actor);
+  const actor=s.units.find(u=>u.id===s.actor),board=mapDef(s.mapId),selectedFeature=getFeature(s,focus);
   useEffect(()=>setShowSkill(false),[s.actor,s.side,s.round]);
   function zoom(f:number,ax=.5,ay=.5){setCamera(c=>clampCamera(zoomAt(c,f,ax,ay)))}
   function focusActor(){if(!actor||!centers[actor.pos])return;const p=centers[actor.pos];setCamera(c=>clampCamera({...c,x:p.x-bounds.w/(2*c.zoom),y:p.y-bounds.h/(2*c.zoom)}))}
@@ -48,21 +49,22 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button></div>
       <div><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera(fitCamera)}>复位</button></div>
     </div>
-    <svg ref={svg} aria-label="双河平原六边形战场" className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${bounds.w/camera.zoom} ${bounds.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
+    <svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${bounds.w/camera.zoom} ${bounds.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
       onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,tile:target(e.target),moved:false,scale:1/(e.currentTarget.getScreenCTM()?.a||1)};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{const d=drag.current;if(!d){setHover(target(e.target));return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale}))}}}
       onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;setHover(-1)}}
       onPointerUp={e=>{const d=drag.current;drag.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(d&&!d.moved&&d.tile>=0)pick(d.tile)}}
       onLostPointerCapture={()=>{drag.current=null}}>
       <defs><clipPath id={prefix+"hex"}><polygon points={hex}/></clipPath><pattern id={prefix+"bridge"} width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b28f59"/><rect width="7" height="1" fill="#5b4434"/></pattern></defs>
-      {map.tiles.map((t,k)=>{
+      {board.tiles.map((t,k)=>{
         const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),skill=showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
-        const fill=tileColor[t.terrain]||"#48584b";
-        return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k)}}}>
-          <title>{t.terrain} ({t.q},{t.r}) {t.ap?t.ap+" AP":"不可通行"}{u?" · "+roster[u.id].name:""}</title>
+        const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
+        return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k)}}}>
+          <title>{t.terrain} ({t.q},{t.r}) {t.ap?t.ap+" AP":"不可通行"}{u?" · "+roster[u.id].name:""}{f?" · "+fname+" · "+featureInfo[f.kind].description:""}</title>
           <polygon points={hex} fill={fill} stroke="#101d25" strokeWidth="2"/>
           {mode==="art"&&<g clipPath={`url(#${prefix}hex)`} pointerEvents="none">
             <image href={art+"TILE_"+tileArt[t.terrain]+".png"} x="-32" y="-32" width="64" height="64" className="pixel-art"/>
+            {t.terrain==="草丛"&&<image href="/art/objects/grass.png" x="-27" y="-29" width="54" height="54" className="pixel-art"/>}
             {t.terrain==="森林"&&<image href={art+"TILE_FOREST.png"} x="-32" y="-32" width="64" height="64" className="pixel-art"/>}
             {t.terrain==="桥梁"&&<g transform={`rotate(${t.q%2?30:-30})`}><rect x="-34" y="-14" width="68" height="28" fill={`url(#${prefix}bridge)`}/><path d="M-34 -14H34M-34 14H34" stroke="#e6c99a" strokeWidth="3"/></g>}
           </g>}
@@ -72,11 +74,18 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
           {move&&<polygon points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
           {skill&&<polygon points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
+          {f&&<g pointerEvents="none">
+            <image href={`/art/objects/${f.kind==="wall"&&!f.hp?"rubble":f.kind}.png`} x="-27" y="-31" width="54" height="54" className="pixel-art" opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}/>
+            {f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*f.hp/24} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
+            {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
+            {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}
+          </g>}
           {selected||active?<polygon points={hex} fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="3"/>:null}
-          {!u&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
-          {move&&!u&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{t.ap} AP</text>}
+          {!u&&!f&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
+          {move&&!u&&!f&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{t.ap} AP</text>}
         </g>;
       })}
+      {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
       {legalMove&&<TileRoute from={actor!.pos} to={routeTo}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
         const p=centers[u.pos],hero=roster[u.id],hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
@@ -95,6 +104,7 @@ export default function BattleMap({s,focus,pick,busy}:{s:BattleView;focus:number
       })}
       {event&&<BattleEffect key={eventKey(event)} e={event}/>}
     </svg>
+    {s.mapId!=="classic"&&<div className="feature-legend">{(["wall","portal","trap","spring"] as const).map(k=><span key={k}><img className="pixel-art" src={`/art/objects/${k}.png`} alt=""/>{featureInfo[k].name}</span>)}<span>草丛藏身 · 高地增伤</span></div>}
     <div className="map-caption"><span><b className="green-label">青边</b> 可试走　<b className="red-label">红边</b> 可见攻击目标　<b className="gold-label">金格</b> 祭坛{showSkill&&<>　<b className="skill-label">紫边</b> 技能目标</>}</span><span>滚轮缩放 · 按住拖动</span></div>
     <div className="map-event-line" aria-live="polite">{event?describeEvent(event):"等待行动"}{queued>0&&<small> · 后续 {queued} 项</small>}</div>
     {preview&&<div className="map-preview">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>基于可见信息，不含反击；以引擎结算为准</small></div>}

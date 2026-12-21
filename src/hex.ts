@@ -1,5 +1,6 @@
 import { map, rules } from "./catalog.js";
 import { damage, heroes } from "./rules.js";
+import {DEFAULT_MAP,mapDef,newFeatures,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
 import {appendEvent, type Journal, type EventData, type StrikeKind} from "./battleEvents.js";
 
 const cells = map.tiles;
@@ -11,8 +12,10 @@ export function distance(a: number, b: number) {
 const adjacent = cells.map((_, i) =>
   cells.map((_, k) => k).filter((k) => distance(i, k) === 1),
 );
-const mountain = (k: number) => cells[k].terrain === "山地";
-const forest = (k: number) => cells[k].terrain === "森林";
+const tile = (s:State,k:number) => mapDef(s.mapId).tiles[k];
+const mountain = (s:State,k:number) => tile(s,k)?.terrain === "山地";
+const forest = (s:State,k:number) => conceal(tile(s,k)?.terrain);
+const blockedRay=(s:State,k:number)=>mountain(s,k)||wallAt(s,k);
 const home = (side: number) => (side === 1 ? "blue" : "red");
 const spawn = (side: number) =>
   cells
@@ -55,8 +58,9 @@ const effects = () => ({
   under: 0,
   entered: false,
   exited: false,
+  interacted: false,
 });
-export function fresh() {
+export function fresh(mapId: MapId=DEFAULT_MAP) {
   const units = roster.map((h, id) => {
     const side = [0, 2, 4, 7].includes(id) ? 1 : 2;
     const slot = (side === 1 ? [2, 0, 7] : [5, 3, 6]).indexOf(id);
@@ -81,6 +85,8 @@ export function fresh() {
   });
   const s = {
     units,
+    mapId,
+    objects:newFeatures(mapId),
     round: 1,
     score: [0, 0],
     order: [] as number[],
@@ -96,10 +102,12 @@ export function fresh() {
 type State = ReturnType<typeof fresh>;
 type Unit = State["units"][number];
 export function upgrade(s: State) {
+  s.mapId ??= "classic";
+  s.objects ??= newFeatures(s.mapId);
   s.holes ??= [];
   s.history ??= [[],[]];
   s.scan ??= { pos: -1, until: 0 };
-  for (const u of s.units) if (u.cd === undefined) Object.assign(u, effects());
+  for (const u of s.units) {if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;}
   return s;
 }
 const deployed = (s: State) => s.units.filter((u) => u.pos >= 0 && u.hp > 0);
@@ -146,7 +154,7 @@ function wolf(s: State) {
   if (w.ready > s.round) return;
   const k = cells
     .map((_, i) => i)
-    .filter((i) => distance(i, b.pos) <= 2 && cells[i].ap && empty(s, i))
+    .filter((i) => distance(i, b.pos) <= 2 && tile(s,i).ap && empty(s, i))
     .sort((a, c) => distance(a, b.pos) - distance(c, b.pos))[0];
   if (k === undefined) {
     w.pos = -1;
@@ -159,7 +167,7 @@ function wolf(s: State) {
     w.protection = false;
   }
   w.pos = k;
-  moveReport(s,w,from,was);
+  moveReport(s,w,from,was);trapEntry(s,w);
 }
 function startRound(s: State) {
   for (const u of s.units)
@@ -198,7 +206,7 @@ function begin(s: State) {
   const u = s.units[s.order[0]];
   u.ap = u.id === 8 ? 4 : 8;
   u.cd = Math.max(0, u.cd - 1);
-  u.exited = u.entered = false;
+  u.exited = u.entered = u.interacted = false;
   if (u.hot) {
     recover(s, u, 5);
     u.hot--;
@@ -245,8 +253,8 @@ const visible = (s: State, side: number, t: Unit) =>
   alive(s).some(
     (u) =>
       u.side === side &&
-      distance(u.pos, t.pos) <= roster[u.id].vis + Number(mountain(u.pos)) &&
-      (!forest(t.pos) || distance(u.pos, t.pos) <= 1),
+      distance(u.pos, t.pos) <= roster[u.id].vis + Number(mountain(s,u.pos)) &&
+      (!forest(s,t.pos) || distance(u.pos, t.pos) <= 1),
   );
 function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
   return (
@@ -256,7 +264,7 @@ function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
     !cells[t.pos].spawn &&
     visible(s, u.side, t) &&
     distance(u.pos, t.pos) <= range &&
-    !ray(u.pos, t.pos).some((k) => mountain(k) || at(s, k)?.side === t.side)
+    !ray(u.pos, t.pos).some((k) => blockedRay(s,k) || at(s, k)?.side === t.side)
   );
 }
 function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attack") {
@@ -264,7 +272,7 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
   const a = roster[u.id],
     b = roster[t.id],
     magic = [1, 3, 7].includes(u.id);
-  const env = mountain(t.pos) ? 5 : forest(t.pos) ? 3 : 0;
+  const env = terrainDefense(tile(s,t.pos).terrain);
   const raw = damage(
     magic ? a.matk : a.atk * (u.rage ? 1.2 : 1),
     u.hp,
@@ -273,7 +281,7 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
     0,
     0,
     env,
-    mult,
+    mult*heightMultiplier(s.mapId,tile(s,u.pos).terrain,tile(s,t.pos).terrain),
   );
   t.hp = Math.max(
     0,
@@ -289,6 +297,10 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
       u.rage++;
       u.extended = true;
     }
+    kill(s,t);
+  }
+}
+function kill(s:State,t:Unit){
     if (t.id === 0) clearTaunt(s);
     Object.assign(t, effects(), { cd: t.cd });
     t.pos = -1;
@@ -298,7 +310,32 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
       const w=s.units[8],from=w.pos,was=seenSides(s,w);
       w.pos=-1;moveReport(s,w,from,was);
     }
-  }
+}
+function trapEntry(s:State,u:Unit){
+  if(u.pos<0||u.hp<=0||u.under||getFeature(s,u.pos)?.kind!=="trap")return;
+  const k=u.pos,old=u.hp,seen=seenSides(s,u);
+  u.hp=Math.max(0,u.hp-8);
+  for(const side of [1,2])if(seen[side-1])report(s,side,{kind:"trap",target:u.id,to:k,amount:old-u.hp,lethal:!u.hp});
+  if(!u.hp)kill(s,u);
+}
+function interact(s:State,u:Unit,k:number){
+  const f=getFeature(s,k);
+  if(!f||u.pos!==k||u.interacted||u.ap<2||u.taunt||u.under||u.protection||u.id===8)throw Error("机关不可用");
+  if(f.kind==="portal"){
+    const to=f.link!;
+    if(!empty(s,to))throw Error("传送终点不可用");
+    const from=u.pos,was=seenSides(s,u);u.pos=to;
+    for(const side of [1,2]){
+      const before=was[side-1],after=seenBy(s,u,side);
+      if(before||after)report(s,side,{kind:"portal",actor:u.id,...(before?{from}:{}),...(after?{to}: {})});
+    }
+  }else if(f.kind==="spring"){
+    if((f.readyRound??1)>s.round||u.hp>=roster[u.id].hp)throw Error("圣泉不可用");
+    f.readyRound=s.round+2;recover(s,u,12);
+    for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"spring",actor:u.id,to:k});
+  }else throw Error("机关不可用");
+  u.ap-=2;u.interacted=true;
+  if(f.kind==="portal")wolf(s);
 }
 export const costs = [2, 2, 2, 2, 3, 2, 3, 2];
 export const cds = [3, 3, 3, 3, 4, 3, 3, 3];
@@ -323,7 +360,8 @@ function recover(s:State,t: Unit, amount: number) {
 }
 function empty(s: State, k: number) {
   return (
-    !!cells[k]?.ap &&
+    !!tile(s,k)?.ap &&
+    !wallAt(s,k) &&
     !cells[k].spawn &&
     !at(s, k) &&
     !s.holes.some((h) => h.pos === k)
@@ -346,6 +384,7 @@ function eject(s: State, origin: number) {
     a.under = 0;
     a.exited = true;
     moveReport(s,a,from,was);
+    trapEntry(s,a);
   }
 }
 function clearTaunt(s: State) {
@@ -374,9 +413,9 @@ function displace(s: State, u: Unit, t: Unit, push: boolean) {
         return diff(a) - diff(b) || (u.side === 1 ? a - b : b - a);
       })[0];
     if (next === undefined || !empty(s, next)) break;
-    t.pos = next;
+    const prev=t.pos,before=seenSides(s,t);t.pos = next;
+    moveReport(s,t,prev,before);trapEntry(s,t);if(!t.hp)break;
   }
-  moveReport(s,t,from,was);
 }
 function cast(s: State, u: Unit, k: number, push: boolean) {
   const id = u.id,
@@ -420,7 +459,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     )
       return fail();
     u.hit = true;
-    u.exposed = forest(u.pos);
+    u.exposed = forest(s,u.pos);
     strike(s, u, t, id === 6 ? 1.2 : 1,"skill");
     if (id === 1) {
       if (t.hp) t.slow = 2;
@@ -442,7 +481,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     }
     respond(s, u, t);
   } else if (id === 2) {
-    if (range > (forest(u.pos) ? 4 : 3)) return fail();
+    if (range > (forest(s,u.pos) ? 4 : 3)) return fail();
     s.scan = { pos: k, until: s.round + 2 };
     for (const x of alive(s))
       if (x.side !== u.side && x.id !== 8 && distance(k, x.pos) <= 1)
@@ -473,7 +512,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     }
     wolf(s);
   } else if (id === 4) {
-    if (range !== 1 || !empty(s, k) || s.holes.length >= 2) return fail();
+    if (range !== 1 || !empty(s, k) || getFeature(s,k) || s.holes.length >= 2) return fail();
     s.holes.push({ pos: k, hp: 20, done: false });
   } else if (id === 5) {
     if (u.rage) return fail();
@@ -485,7 +524,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       t.side !== u.side ||
       t.id === 8 ||
       range > 3 ||
-      ray(u.pos, k).some(mountain)
+      ray(u.pos, k).some(z=>blockedRay(s,z))
     )
       return fail();
     t.hot = 2;
@@ -517,6 +556,7 @@ function burrow(s: State, u: Unit, k: number, action: string) {
   } else throw Error("洞口不可用");
   u.ap--;
   moveReport(s,u,from,was);
+  if(action==="exitHole")trapEntry(s,u);
 }
 
 export function view(s: State, side: number) {
@@ -528,8 +568,8 @@ export function view(s: State, side: number) {
     alive(s).some(
       (u) =>
         u.side === side &&
-        distance(u.pos, k) <= roster[u.id].vis + Number(mountain(u.pos)) &&
-        (!forest(k) || distance(u.pos, k) <= 1),
+        distance(u.pos, k) <= roster[u.id].vis + Number(mountain(s,u.pos)) &&
+        (!forest(s,k) || distance(u.pos, k) <= 1),
     )
       ? [k]
       : [],
@@ -548,6 +588,8 @@ export function view(s: State, side: number) {
   );
   return {
     units,
+    mapId:s.mapId,
+    objects:s.objects,
     holes,
     scan,
     side,
@@ -566,7 +608,7 @@ export function play(original: State, side: number, action: string, k: number) {
   const s = upgrade(structuredClone(original)),
     u = s.units[s.order[0]];
   if (s.winner || !u || u.side !== side) throw Error("尚未轮到你");
-  const cell = Number.isInteger(k) ? cells[k] : null;
+  const cell = Number.isInteger(k) ? tile(s,k) : null;
   if (u.under && action !== "exitHole" && action !== "end")
     throw Error("请先出洞");
   if (
@@ -576,13 +618,15 @@ export function play(original: State, side: number, action: string, k: number) {
     distance(k, s.units[0].pos) >= distance(u.pos, s.units[0].pos)
   )
     throw Error("嘲讽中");
-  if (action === "skill" || action === "push") cast(s, u, k, action === "push");
+  if(action==="interact")interact(s,u,k);
+  else if (action === "skill" || action === "push") cast(s, u, k, action === "push");
   else if (["enterHole", "exitHole", "removeHole"].includes(action))
     burrow(s, u, k, action);
   else if (
     action === "move" &&
     cell &&
     cell.ap &&
+    !wallAt(s,k) &&
     u.moves > 0 &&
     u.ap >= cell.ap &&
     distance(u.pos, k) === 1 &&
@@ -606,6 +650,7 @@ export function play(original: State, side: number, action: string, k: number) {
       u.moves--;
       u.pos = k;
       moveReport(s,u,from,was);
+      trapEntry(s,u);
       wolf(s);
     }
   } else if (
@@ -619,14 +664,24 @@ export function play(original: State, side: number, action: string, k: number) {
     const t = at(s, k);
     const hole = s.holes.find((h) => h.pos === k);
     if (u.taunt && t?.id !== 0) throw Error("嘲讽中");
-    if (hole) {
+    if(wallAt(s,k)){
+      if(u.protection||distance(u.pos,k)>roster[u.id].rng||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
+      const f=getFeature(s,k)!,a=roster[u.id],old=f.hp!;
+      f.hp=Math.max(0,old-damage([1,3,7].includes(u.id)?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,5));
+      u.exposed=forest(s,u.pos);
+      for(const side of [1,2]){
+        const seen=seenBy(s,u,side);
+        // Static structures and wall HP are public; never reveal hidden attacker coordinates.
+        report(s,side,{kind:"wall",...(seen?{actor:u.id,from:u.pos}:{}),to:k,amount:old-f.hp,lethal:!f.hp});
+      }
+    }else if (hole) {
       if (
         u.protection ||
         u.side === s.units[4].side ||
         distance(u.pos, k) > roster[u.id].rng ||
         !view(s, side).holes.includes(hole) ||
         ray(u.pos, k).some(
-          (z) => mountain(z) || at(s, z)?.side === s.units[4].side,
+          (z) => blockedRay(s,z) || at(s, z)?.side === s.units[4].side,
         )
       )
         throw Error("不能攻击洞口");
@@ -653,7 +708,7 @@ export function play(original: State, side: number, action: string, k: number) {
     }
     u.ap -= 2;
     u.hit = true;
-    u.exposed = u.pos >= 0 && forest(u.pos);
+    u.exposed = u.pos >= 0 && forest(s,u.pos);
   } else if (action === "guard" && u.id !== 8 && !u.guard && u.ap >= 2) {
     u.ap -= 2;
     u.guard = true;

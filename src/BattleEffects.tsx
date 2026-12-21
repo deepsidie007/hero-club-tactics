@@ -8,6 +8,10 @@ const name=(id?:number)=>id===undefined?"不可见单位":roster[id]?.name||"单
 export const heroImage=(id:number)=>"/art/heroes/"+roster[id].id+".png";
 export function describeEvent(e:BattleEvent){
   switch(e.kind){
+    case "wall":return (e.actor!==undefined?name(e.actor)+" · ":"")+"石墙 −"+e.amount+" HP"+(e.lethal?" · 摧毁":"");
+    case "trap":return name(e.target)+" · 陷阱 −"+e.amount+" HP"+(e.lethal?" · 阵亡":"");
+    case "portal":return name(e.actor)+" · 传送";
+    case "spring":return name(e.actor)+" · 使用圣泉";
     case "strike":{
       const action=e.strike==="counter"?"反击":e.strike==="opportunity"?"借机攻击":e.strike==="skill"?"技能命中":"普攻";
       const target=e.target!==undefined?name(e.target):e.to!==undefined?"洞口":"";
@@ -80,6 +84,8 @@ export function BattleEffect({e}:{e:BattleEvent}){
     <path className="fx-trail" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
     <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}</g>
   </g>;
+  if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{sparks("#ffb78a",7,24)}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
+  if(e.kind==="portal"||e.kind==="spring")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring("#9fffee",29)}<text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">{e.kind==="portal"?"传送":"圣泉"}</text></g>;
   if(e.kind==="strike")return <g className="battle-fx" pointerEvents="none">
     {from&&to&&motion&&<g transform={`translate(${from.x} ${from.y-10})`}>
       <g><path d="M-7 -4H4L10 0 4 4H-7Z" fill={color} stroke="#fff4bd" strokeWidth="2"/>

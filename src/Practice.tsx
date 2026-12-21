@@ -3,8 +3,9 @@ import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint, skillHint} from "./battleMapMath";
+import {moveHint, attackHint, skillHint, interactHint, tileOf} from "./battleMapMath";
 import {BattleLog,heroImage} from "./BattleEffects";
+import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
 export function Book() {
   const [slot, set] = useState("武器");
   return (
@@ -85,6 +86,7 @@ export function Practice({ world, exit, api }: any) {
   },[detail]);
   const solo = world.solo === true;
   const [local, save] = useState(() => (solo ? resume() : null));
+  const [mapIndex,setMapIndex]=useState(()=>Math.max(0,mapChoices.findIndex(id=>id===local?.battle.mapId)));
   const [noSave, warn] = useState(false);
   const [remote, set] = useState<any>(null),
     [err, error] = useState(""),
@@ -102,12 +104,12 @@ export function Practice({ world, exit, api }: any) {
       try {
         const battle =
           action === "again"
-            ? fresh()
+            ? fresh(mapChoices[target??mapIndex]??mapChoices[0])
             : play(local.battle, local.side, action, target ?? -1);
         save({ ...local, battle });
         pick(-1);
-      } catch {
-        error("无法行动，请检查剩余点数、距离、占格与射线。");
+      } catch (e:any) {
+        error(e.message||"无法行动，请检查剩余点数、距离、占格与射线。");
       }
       return;
     }
@@ -159,17 +161,18 @@ export function Practice({ world, exit, api }: any) {
       <button onClick={exit}>← 返回大厅</button>
       {local && (
         <>
+          <select aria-label="选择竞技地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select>
           <button
             onClick={() => {
-              if (confirm("清除当前单人练习进度，重新开局？")) act("again");
+              if (confirm("清除当前单人练习进度，以所选地图重新开局？")) act("again",mapIndex);
             }}
           >
-            重新开局
+            开启所选地图
           </button>
           <button
             onClick={() => {
               if (confirm("换边将开始新的单人练习，是否继续？")) {
-                save({ side: 3 - local.side, battle: fresh() });
+                save({ side: 3 - local.side, battle: fresh(mapChoices[mapIndex]) });
                 pick(-1);
                 error("");
               }
@@ -216,7 +219,7 @@ export function Practice({ world, exit, api }: any) {
       (actor.hit || actor.protection || !!map.tiles[actor.pos].spawn));
 
   const selected = unit(focus),
-    cell = map.tiles[focus];
+    cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
   const button = (a: string, t: string, off = false, k?: number) => (
     <button disabled={busy || !mine || off} onClick={() => act(a, k)}>
       {t}
@@ -237,7 +240,7 @@ export function Practice({ world, exit, api }: any) {
       <div className="battle-top">{top}</div>
       <header className="battle-score">
         <div style={{color:team[1]}}>蓝方 <b>{s.score[0]}</b><small>/12</small></div>
-        <div><strong>双河平原</strong><small>{solo?"单人对电脑":"双人练习战"} · 第 {s.round} 轮</small></div>
+        <div><strong>{board.name}</strong><small>{solo?"单人对电脑":"双人练习战"} · 第 {s.round} 轮</small></div>
         <div style={{color:team[2]}}><b>{s.score[1]}</b><small>/12</small> 红方</div>
       </header>
       <div className="initiative"><small>本轮可见行动顺序</small>
@@ -343,7 +346,7 @@ export function Practice({ world, exit, api }: any) {
           </div>
           <div className="dock-actions">
           {s.winner ? (
-            <button onClick={() => act("again")}>再开一局</button>
+            <><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
           ) : (
             <>
               <p>
@@ -366,6 +369,9 @@ export function Practice({ world, exit, api }: any) {
                     " " +
                     statuses(selected)}
                 {hole(focus) && " 洞口 HP " + hole(focus).hp}
+                {feature&&<span className="feature-detail"><b>{feature.kind==="wall"&&!feature.hp?"已摧毁 · 可通行":featureInfo[feature.kind].name}{feature.kind==="wall"&&!!feature.hp?" · HP "+feature.hp+"/24":""}</b><small>{featureInfo[feature.kind].description}{feature.kind==="spring"&&(feature.readyRound??1)>s.round?" · 冷却 "+(feature.readyRound!-s.round)+"轮":""}</small></span>}
+                {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
+                {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
               </p>
               <div className="dock-buttons">
               {button(
@@ -377,10 +383,10 @@ export function Practice({ world, exit, api }: any) {
               {button(
                 "attack",
                 "普攻 · 2",
-                selected ? !attackHint(s,focus) :
-                  !hole(focus) || !actor || actor.ap<2 || !!actor.under || actor.hit || actor.protection || !!map.tiles[actor.pos]?.spawn || actor.skip===s.round,
+                !attackHint(s,focus),
                 focus,
               )}
+              {feature&&(feature.kind==="portal"||feature.kind==="spring")&&button("interact",feature.kind==="portal"?"传送 · 2":"圣泉治疗 · 2",!interactHint(s,focus),focus)}
               {button(
                 "guard",
                 "防御 · 2",
@@ -393,7 +399,7 @@ export function Practice({ world, exit, api }: any) {
           </div>
           <div className="dock-note"><span>
             轮末中央金色区域人数占优得 1
-            分。出生格禁止攻击，走出后再出手。远程直射受山地和敌军阻挡。
+            分。出生格禁止攻击，走出后再出手。远程直射受山地、石墙和敌军阻挡。机关须站在格上使用。
           </span>
           <small>
             固定阵容 · 二级核心技能练习

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type pg from "pg";
 import { fresh, view, play } from "./hex.js";
+import {mapChoices,DEFAULT_MAP} from "./mapFeatures.js";
 
 export const practiceSchema = `CREATE TABLE IF NOT EXISTS practice_hex_302 (
  world_id uuid PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
@@ -63,7 +64,7 @@ export function practice(
           return r.status(409).json({ error: "局面已更新，请重试" });
         }
         if (q.body.action === "again" && state.winner)
-          state = { ...fresh(), version: state.version + 1 };
+          state = { ...fresh((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP), version: state.version + 1 };
         else {
           try {
             state = play(state, side, q.body.action, q.body.target);
@@ -89,3 +90,4 @@ export function practice(
     }
   };
 }
+

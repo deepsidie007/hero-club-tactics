@@ -1,5 +1,7 @@
 import { distance, fresh, play, view, roster } from "./hex.js";
 import { map } from "./catalog.js";
+import {mapDef,getFeature,wallAt} from "./mapFeatures.js";
+import {interactHint,attackHint} from "./battleMapMath.js";
 type Battle = ReturnType<typeof fresh>;
 const tiles = map.tiles;
 const neighbours = tiles.map((_, i) =>
@@ -24,8 +26,14 @@ export function botStep(s: Battle) {
   if (s.winner) return s;
   const a = s.units[s.order[0]],
     side = a.side,
-    seen = view(s, side).units;
+    sensed = view(s, side),seen=sensed.units,tiles=mapDef(sensed.mapId).tiles;
   if (a.under) return play(s, side, "end", 0);
+  const f=getFeature(sensed,a.pos);
+  const foes=seen.filter(x=>x.side!==side&&!x.protection&&!x.under);
+  const closerToFoe=(to:number)=>foes.length>0&&Math.min(...foes.map(x=>distance(to,x.pos)))+1<Math.min(...foes.map(x=>distance(a.pos,x.pos)));
+  if(interactHint(sensed,a.pos)&&((f?.kind==="spring"&&a.hp<=roster[a.id].hp-10)||(f?.kind==="portal"&&(distance(f.link!,63)<distance(a.pos,63)||closerToFoe(f.link!))))){
+    try{return play(s,side,"interact",a.pos)}catch{/* occupied in fog */}
+  }
   const foesInSight = seen
     .filter(
       (x) =>
@@ -87,7 +95,8 @@ export function botStep(s: Battle) {
   if (a.moves > 0 && !tiles[a.pos].zone) {
     const blocked = new Set([
       ...seen.map((u) => u.pos),
-      ...view(s, side).holes.map((h) => h.pos),
+      ...sensed.holes.map((h) => h.pos),
+      ...sensed.objects.filter(f=>f.kind==="wall"&&f.hp).map(f=>f.pos),
     ]);
     const queue = [{ cell: a.pos, cost: 0, first: -1 }];
     const done = new Set<number>();
@@ -115,12 +124,15 @@ export function botStep(s: Battle) {
           continue;
         queue.push({
           cell,
-          cost: p.cost + ap,
+          cost: p.cost + ap + (getFeature(sensed,cell)?.kind==="trap"?4:0),
           first: p.first === -1 ? cell : p.first,
         });
       }
     }
   }
+  const wall=sensed.objects.find(f=>f.kind==="wall"&&f.hp&&attackHint(sensed,f.pos));
+  if(wall&&!tiles[a.pos].zone)try{return play(s,side,"attack",wall.pos)}catch{}
   if (!a.guard && a.id !== 8 && a.ap >= 2) return play(s, side, "guard", 0);
   return play(s, side, "end", 0);
 }
+
