@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import type pg from "pg";
-import {createDraft,lockDraft,draftView} from "./draft.js";
+import {createDraft,lockDraft,draftView,savedBuilds} from "./draft.js";
 import { view, play } from "./hex.js";
 import {mapChoices,DEFAULT_MAP} from "./mapFeatures.js";
 
@@ -67,7 +67,7 @@ export function practice(
         if(state.phase==="draft"){
           try{if(q.body.action!=="draftLock")throw Error();state=lockDraft(state,side,q.body.lineup)}catch{await c.query("ROLLBACK");return r.status(422).json({error:"请选择3名首发与2名替补，锁定后不能修改"})}
         } else if (q.body.action === "again" && state.winner)
-          state = createDraft((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP,state.version+1);
+          state = createDraft((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP,state.version+1,savedBuilds(state));
         else {
           try {
             state = play(state, side, q.body.action, q.body.target);

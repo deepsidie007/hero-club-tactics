@@ -4,9 +4,10 @@ import type {Lineup} from "./hex";
 import React, { useState, useEffect, useRef } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
-import { roster, distance, fresh, play, view, help, cds, costs } from "./hex";
+import { roster, distance, fresh, play, view, help, cds, costs,unitStats,unitLevel } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint} from "./battleMapMath";
+import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint,branchHint} from "./battleMapMath";
+import {activeBranch,branchNodes,hasNode} from "./growth";
 import {BattleLog,heroImage} from "./BattleEffects";
 import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
 export function Book() {
@@ -14,7 +15,7 @@ export function Book() {
   return (
     <details className="book">
       <summary>战术图鉴　12 位英雄 · 72 件装备</summary>
-      <p>V3.0.8 · 练习局已开放二级核心技能。分支与装备仅供预览。</p>
+      <p>V3.0.9 · 八名定稿英雄开放练习成长、双路线与首批路线技能；其余节点与装备仅供预览。</p>
       <section>
         {roster.filter(h=>h.id!=="wolf").map(
           (h) =>
@@ -73,7 +74,7 @@ function statuses(u: any) {
     u.slow > 0 && "魂蚀 " + u.slow,
     u.mark > 0 && "印记 " + u.mark,
     u.under > 0 && "地下",
-    u.exposed && "暴露",
+    u.exposed && "暴露",u.weak&&"攻击削弱",u.healCut&&"重伤",u.shield>0&&"护盾 "+u.shield,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -222,7 +223,7 @@ export function Practice({ world, exit, api }: any) {
   );
   if((local&&!local.battle)||s?.phase==="draft"){
     const side=local?.side??s.side;
-    return <main className="draft-main">{top}<DraftScreen key={side+":"+String(local?mapChoices[mapIndex]:s.mapId)} side={side} locked={s?.lineup} opponentReady={s?.opponentReady} busy={busy} submit={line=>{
+    return <main className="draft-main">{top}<DraftScreen key={side+":"+String(local?mapChoices[mapIndex]:s.mapId)} side={side} locked={s?.lineup} opponentReady={s?.opponentReady} busy={busy} savedBuilds={s?.savedBuilds} saveScope={local?"solo":String(world?.id??world)} submit={line=>{
       if(local){const other=botLineup(3-side);save({...local,battle:fresh(mapChoices[mapIndex],side===1?[line,other]:[other,line])});}
       else act("draftLock",undefined,line);
     }}/></main>
@@ -254,6 +255,7 @@ export function Practice({ world, exit, api }: any) {
   const disabled =
     !actor ||
     actor.cd > 0 ||
+    unitLevel(actor)<2 ||
     actor.ap < costs[id] ||
     !!actor.under ||
     (offensive &&
@@ -270,8 +272,8 @@ export function Practice({ world, exit, api }: any) {
   const heroCard=(v:any,bench=false)=>(
     <div className={"hero-status "+(v.id===s.actor?"acting":"")} key={v.id}>
       <button className="hero-name" style={{color:team[v.side]}} onClick={()=>{if(v.pos>=0)chooseCell(v.pos);setDetail(v.id);setPopup(null)}}><img className="status-portrait pixel-art" src={heroImage(v.id)} alt=""/><span>{roster[v.id].name}</span></button>
-      <div className="status-hp"><i style={{width:(100*v.hp/roster[v.id].hp)+"%",background:team[v.side]}}/></div>
-      <small>{v.hp?v.hp+"/"+roster[v.id].hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
+      <div className="status-hp"><i style={{width:(100*v.hp/unitStats(v).hp)+"%",background:team[v.side]}}/></div>
+      <small>{v.hp?v.hp+"/"+unitStats(v).hp+" HP":Math.max(0,v.ready-s.round)+" 轮后复活"} {v.id===s.actor?" · 行动中":""}</small>
       {bench&&mine&&actor&&v.hp>0&&tileOf(s,actor.pos)?.spawn&&button("swap","换入 · 3",v.ready>s.round||actor.ap<3,v.id)}
       {v.under>0&&<small>地下</small>}
     </div>
@@ -401,14 +403,14 @@ export function Practice({ world, exit, api }: any) {
           {mine && actor && id !== 8 && (
             <div className="ability">
               <div className="ability-title"><b>
-                Lv.2　{"core" in roster[id] ? (roster[id] as any).core : ""}
+                Lv.2　{unitLevel(actor)<2?"未解锁 · ":""}{"core" in roster[id] ? (roster[id] as any).core : ""}
               </b><button className="skill-range-toggle" aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)}>{showSkill?"隐藏范围":"显示技能范围"}</button></div>
               <div>{help[id]}</div>
               <small>
                 {costs[id]} AP ·{" "}
                 {actor.cd
                   ? "冷却剩余 " + actor.cd + " 回合"
-                  : "冷却 " + cds[id] + " 回合"}
+                  : "冷却 " + (id===0&&hasNode(actor,0,4)?2:cds[id]) + " 回合"}
               </small>
               <br />
               {id === 0 &&
@@ -419,7 +421,7 @@ export function Practice({ world, exit, api }: any) {
                     <button
                       key={v.id}
                       aria-pressed={!!(mask & (1 << v.id))}
-                      disabled={!(mask&(1<<v.id))&&targets.filter((x:any)=>mask&(1<<x.id)).length>=3}
+                      disabled={!(mask&(1<<v.id))&&targets.filter((x:any)=>mask&(1<<x.id)).length>= (hasNode(actor,0,8)?4:3)}
                       onClick={() => toggle(mask ^ (1 << v.id))}
                     >
                       {mask & (1 << v.id) ? "✓ " : ""}
@@ -431,10 +433,10 @@ export function Practice({ world, exit, api }: any) {
                 button(
                   "skill",
                   id === 3 ? "引力" : id === 5 ? "开启血怒" : "施放技能",
-                  disabled || (id === 0 ? !mask : !skillHint(s,[5,10].includes(id)?actor.pos:focus)),
+                  disabled || unitLevel(actor)<2 || (id === 0 ? !mask : !skillHint(s,[5,10].includes(id)?actor.pos:focus)),
                   id === 0 ? mask : [5,10].includes(id)?actor.pos:focus,
                 )}
-              {id === 3 && button("push", "斥力", disabled||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!tileOf(s,v.pos)?.spawn&&distance(actor.pos,v.pos)===1))}
+              {id === 3 && button("push", "斥力", disabled||unitLevel(actor)<2||!s.units.some((v:any)=>!v.under&&v.side!==s.side&&!v.protection&&!tileOf(s,v.pos)?.spawn&&distance(actor.pos,v.pos)===1))}
               {id === 4 &&
                 (actor.under ? (
                   button("exitHole", "出洞 · 1", focus < 0, focus)
@@ -446,6 +448,7 @@ export function Practice({ world, exit, api }: any) {
                 ))}
             </div>
           )}
+          {mine&&actor&&actor.build&&actor.build.route!==null&&actor.id<8&&<div className="ability"><b>Lv.{unitLevel(actor)} · {(roster[id] as any).routes[actor.build.route].name}</b>{(roster[id] as any).routes[actor.build.route].skills.map((name:string,i:number)=>{const level=4+i*2;const node=branchNodes[id]?.find(n=>n.level===level&&n.route===actor.build.route);const active=activeBranch(actor,level);return <div className="branch-skill" key={name}><strong>Lv.{level} {name}</strong><small>{unitLevel(actor)<level?"等级未解锁":!node?"规则档案 · 暂未接入":node.desc}</small>{active&&<>{button("branch"+level,name+" · "+active.ap+" AP",!branchHint(s,active.target==="self"?actor.pos:focus,level),active.target==="self"?actor.pos:focus)}<small>冷却 {actor.branchCd?.[level]||0}/{active.cd}</small></>}</div>})}</div>}
           {(!mine || !actor || id === 8)&&<small>当前没有可操作的英雄技能</small>}
           </div>
         </div>
@@ -453,11 +456,11 @@ export function Practice({ world, exit, api }: any) {
       {detailed&&<div className="hero-overlay" role="presentation" onClick={()=>setDetail(null)}>
         <article className="hero-detail-modal" role="dialog" aria-modal="true" aria-label="英雄详情" onClick={e=>e.stopPropagation()}>
           <button autoFocus onClick={()=>setDetail(null)}>关闭 ×</button>
-          <div className="detail-portrait"><img className="pixel-art" src={heroImage(detailed.id)} alt=""/><h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name}</h2></div>
+          <div className="detail-portrait"><img className="pixel-art" src={heroImage(detailed.id)} alt=""/><h2 style={{color:team[detailed.side]}}>{roster[detailed.id].name} · Lv.{unitLevel(detailed)}</h2></div>
           <div className="hero-detail-grid">
-            <p>生命 <b>{detailed.hp}/{roster[detailed.id].hp}</b></p><p>物理攻击 <b>{roster[detailed.id].atk}</b></p>
-            <p>法术攻击 <b>{roster[detailed.id].matk}</b></p><p>物理防御 <b>{roster[detailed.id].def}</b></p>
-            <p>法术防御 <b>{roster[detailed.id].mdef}</b></p><p>速度 <b>{roster[detailed.id].spd}</b></p>
+            <p>生命 <b>{detailed.hp}/{unitStats(detailed).hp}</b></p><p>物理攻击 <b>{unitStats(detailed).atk}</b></p>
+            <p>法术攻击 <b>{unitStats(detailed).matk}</b></p><p>物理防御 <b>{unitStats(detailed).def}</b></p>
+            <p>法术防御 <b>{unitStats(detailed).mdef}</b></p><p>速度 <b>{roster[detailed.id].spd}</b></p>
             <p>移动 <b>{roster[detailed.id].mov}</b></p><p>射程 <b>{roster[detailed.id].rng}</b></p>
             <p>视野 <b>{roster[detailed.id].vis}</b></p><p>AP <b>{detailed.ap}</b></p>
           </div>

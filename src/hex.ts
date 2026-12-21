@@ -1,3 +1,4 @@
+import {applyPoints,defaultBuild,hasNode,activeBranch,type HeroBuild,validBuild} from "./growth.js";
 import { map, rules } from "./catalog.js";
 import { damage, heroes } from "./rules.js";
 import {DEFAULT_MAP,mapDef,extendedTiles,newFeatures,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
@@ -61,17 +62,28 @@ const effects = () => ({
   exited: false,
   interacted: false,
 });
-export type Lineup={starters:number[];bench:number[]};
+export type Lineup={starters:number[];bench:number[];builds?:Record<number,HeroBuild>};
+export function unitStats(u:{id:number;build?:HeroBuild}){
+ return applyPoints(roster[u.id],u.id===8?u.build?.wolf:u.build?.points);
+}
+export const unitLevel=(u:{build?:HeroBuild})=>u.build?.level??2;
+export function attackStat(u:{id:number;build?:HeroBuild;weak?:number;rage?:number},magic:boolean){
+ const a=unitStats(u);return Math.max(0,(magic?a.matk:a.atk)-(u.weak?2:0))*(magic?1:u.rage?1.2:1);
+}
+
 export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
   const units = roster.map((h, id) => {
     const sides=lineups??[{starters:[2,0,7],bench:[4]},{starters:[5,3,6],bench:[1]}];
     const side=id===8?2:sides.findIndex(l=>l.starters.includes(id)||l.bench.includes(id))+1;
     const slot=side?sides[side-1].starters.indexOf(id):-1;
+    const owner=id===8?1:id;
+    const candidate=side?sides[side-1].builds?.[owner]:undefined;
+    const build=validBuild(owner,candidate)?structuredClone(candidate):defaultBuild(owner);
     return {
-      id,
+      id,build,branchCd:{} as Record<number,number>,weak:0,healCut:0,shield:0,shieldTurns:0,bloodHealRound:0,moved:false,tauntWeak:false,tauntVulnerable:false,
       side,
       pos: slot < 0 ? -1 : spawn(side,mapId)[slot],
-      hp: h.hp,
+      hp: applyPoints(h,id===8?build.wolf:build.points).hp,
       ap: 0,
       moves: 0,
       hit: false,
@@ -98,6 +110,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
     holes: [] as { pos: number; hp: number; done: boolean }[],
     scan: { pos: -1, until: 0 },
     history: [[],[]] as Journal,
+    practiceBuilds: [lineups?.[0].builds??{},lineups?.[1].builds??{}] as [Record<number,HeroBuild>,Record<number,HeroBuild>],
   };
   startRound(s);
   return s;
@@ -110,15 +123,15 @@ export function upgrade(s: State) {
   s.holes ??= [];
   s.history ??= [[],[]];
   s.scan ??= { pos: -1, until: 0 };
-  for (const u of s.units) {if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;}
+  for (const u of s.units) {if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
   return s;
 }
 const deployed = (s: State) => s.units.filter((u) => u.pos >= 0 && u.hp > 0);
 const alive = (s: State) => deployed(s).filter((u) => !u.under);
-const speed = (u: Unit) => roster[u.id].spd * (u.slow ? 0.85 : 1);
+const speed = (u: Unit) => unitStats(u).spd * (u.slow ? 0.85 : 1);
 const at = (s: State, k: number) => alive(s).find((u) => u.pos === k);
-const label = (u: Unit) => roster[u.id].name;
-const melee = (u: Unit) => roster[u.id].rng === 1;
+const label = (u: Unit) => unitStats(u).name;
+const melee = (u: Unit) => unitStats(u).rng === 1;
 function report(s:State,side:number,e:EventData){
   appendEvent(s.history,side,s.version+1,s.round,e);
 }
@@ -165,7 +178,7 @@ function wolf(s: State) {
     return;
   }
   if (w.pos < 0) {
-    w.hp = 55;
+    w.hp = unitStats(w).hp;
     w.skip = s.round;
     w.protection = false;
   }
@@ -175,7 +188,7 @@ function wolf(s: State) {
 function startRound(s: State) {
   for (const u of s.units)
     if (u.hp <= 0 && u.ready <= s.round) {
-      u.hp = roster[u.id].hp;
+      u.hp = unitStats(u).hp;
       report(s,u.side,{kind:"revive",actor:u.id,amount:u.hp});
     }
   for (const side of [1, 2]) {
@@ -209,13 +222,15 @@ function begin(s: State) {
   const u = s.units[s.order[0]];
   u.ap = u.id === 8 ? 4 : 8;
   u.cd = Math.max(0, u.cd - 1);
+  for(const key of Object.keys(u.branchCd))u.branchCd[Number(key)]=Math.max(0,u.branchCd[Number(key)]-1);
+  u.moved=false;u.bloodHealRound=0;
   u.exited = u.entered = u.interacted = false;
   if (u.hot) {
     recover(s, u, 5);
     u.hot--;
   }
   if (u.id === 4) for (const h of s.holes) h.done = true;
-  u.moves = roster[u.id].mov;
+  u.moves = unitStats(u).mov;
   u.guard = u.hit = u.counter = u.exposed = false;
 }
 function advance(s: State) {
@@ -256,10 +271,10 @@ const visible = (s: State, side: number, t: Unit) =>
   alive(s).some(
     (u) =>
       u.side === side &&
-      distance(u.pos, t.pos) <= roster[u.id].vis + Number(mountain(s,u.pos)) &&
+      distance(u.pos, t.pos) <= unitStats(u).vis + Number(mountain(s,u.pos)) &&
       (!forest(s,t.pos) || distance(u.pos, t.pos) <= 1),
   );
-function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
+function canHit(s: State, u: Unit, t: Unit, range = unitStats(u).rng) {
   return (
     u.side !== t.side &&
     !u.protection &&
@@ -272,24 +287,23 @@ function canHit(s: State, u: Unit, t: Unit, range = roster[u.id].rng) {
 }
 function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attack") {
   const from=u.pos,to=t.pos,oldHp=t.hp,actorSeen=seenSides(s,u),targetSeen=seenSides(s,t);
-  const a = roster[u.id],
-    b = roster[t.id],
+  const a = unitStats(u),
+    b = unitStats(t),
     magic = [1, 3, 7, 11, 12].includes(u.id);
   const env = terrainDefense(tile(s,t.pos).terrain);
   const raw = damage(
-    magic ? a.matk : a.atk * (u.rage ? 1.2 : 1),
+    attackStat(u,magic),
     u.hp,
     a.hp,
     (magic ? b.mdef : b.def) + 3 * Number(t.guard),
     0,
     0,
     env,
-    mult*heightMultiplier(s.mapId,tile(s,u.pos).terrain,tile(s,t.pos).terrain),
+    mult*(u.tauntWeak?0.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tile(s,u.pos).terrain,tile(s,t.pos).terrain),
   );
-  t.hp = Math.max(
-    0,
-    t.hp - Math.max(1, Math.floor(raw * (0.95 + 0.1 * Math.random()))),
-  );
+  const rolled=raw===0?0:Math.max(1,Math.floor(raw*(0.95+0.1*Math.random())));
+  const absorbed=Math.min(t.shield,rolled);t.shield-=absorbed;
+  t.hp=Math.max(0,t.hp-(rolled-absorbed));
   for(const side of [1,2]){
     const a=actorSeen[side-1],b=targetSeen[side-1];
     if(a||b)report(s,side,{kind:"strike",strike:kind,...(a?{actor:u.id,from}:{}),
@@ -301,11 +315,12 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
       u.extended = true;
     }
     kill(s,t);
+    if(u.id===5&&hasNode(u,0,6)&&t.id!==8&&u.bloodHealRound!==s.round){u.bloodHealRound=s.round;recover(s,u,Math.floor(a.hp*.15));}
   }
 }
 function kill(s:State,t:Unit){
     if (t.id === 0) clearTaunt(s);
-    Object.assign(t, effects(), { cd: t.cd });
+    Object.assign(t, effects(), { cd: t.cd,shield:0,shieldTurns:0,weak:0,healCut:0,tauntWeak:false,tauntVulnerable:false });
     t.pos = -1;
     t.deaths++;
     t.ready = s.round + 1 + (t.id === 8 ? 2 : Math.min(t.deaths + 1, 5));
@@ -333,7 +348,7 @@ function interact(s:State,u:Unit,k:number){
       if(before||after)report(s,side,{kind:"portal",actor:u.id,...(before?{from}:{}),...(after?{to}: {})});
     }
   }else if(f.kind==="spring"){
-    if((f.readyRound??1)>s.round||u.hp>=roster[u.id].hp)throw Error("圣泉不可用");
+    if((f.readyRound??1)>s.round||u.hp>=unitStats(u).hp)throw Error("圣泉不可用");
     f.readyRound=s.round+2;recover(s,u,12);
     for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"spring",actor:u.id,to:k});
   }else throw Error("机关不可用");
@@ -358,8 +373,8 @@ export const help = [
 function recover(s:State,t: Unit, amount: number) {
   const old=t.hp;
   t.hp = Math.min(
-    roster[t.id].hp,
-    t.hp + Math.floor(amount * (t.rage ? 0.8 : 1)),
+    unitStats(t).hp,
+    t.hp + Math.floor(amount * (1-(t.rage?.2:0)+(t.id===5&&hasNode(t,1,6)?.2:0))*(t.healCut?.5:1)),
   );
   if(t.hp>old)for(const side of [1,2])if(seenBy(s,t,side))
     report(s,side,{kind:"heal",target:t.id,to:t.pos,amount:t.hp-old});
@@ -394,7 +409,7 @@ function eject(s: State, origin: number) {
   }
 }
 function clearTaunt(s: State) {
-  for (const x of s.units) x.taunt = false;
+  for (const x of s.units) {x.taunt=false;x.tauntWeak=false;x.tauntVulnerable=false;}
 }
 function respond(s: State, u: Unit, t: Unit) {
   if (t.hp && !t.counter && [0, 4, 5, 10].includes(t.id) && canHit(s, t, u)) {
@@ -402,10 +417,10 @@ function respond(s: State, u: Unit, t: Unit) {
     strike(s, t, u, rules.counter.percent / 100,"counter");
   }
 }
-function displace(s: State, u: Unit, t: Unit, push: boolean) {
+function displace(s: State, u: Unit, t: Unit, push: boolean,steps=2) {
   if (t.protection || tile(s,t.pos).spawn) return;
   const from=t.pos,was=seenSides(s,t);
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < steps; i++) {
     const n = distance(u.pos, t.pos);
     if (!push && n === 1) break;
     const next = adjacent[t.pos]
@@ -436,7 +451,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   const fail = () => {
     throw Error("无效技能目标");
   };
-  if (id === 8 || u.cd > 0 || u.ap < cost || (push && id !== 3)) return fail();
+  if (id === 8 || unitLevel(u)<2 || u.cd > 0 || u.ap < cost || (push && id !== 3)) return fail();
   const t = at(s, k),
     range = tile(s,k) ? distance(u.pos, k) : Infinity;
   // Invalid actions discard their cloned state and journal. The opponent sees
@@ -449,11 +464,11 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     if (!Number.isInteger(k) || k < 1 || k >= (1<<roster.length) || (k & (1<<8))) return fail();
     const chosen = s.units.filter((x) => k & (1 << x.id));
     if (
-      !chosen.length || chosen.length > 3 ||
+      !chosen.length || chosen.length > (hasNode(u,0,8)?4:3) ||
       chosen.some((x) => !enemy.includes(x) || distance(u.pos, x.pos) > 3)
     )
       return fail();
-    for (const x of chosen) x.taunt = true;
+    for (const x of chosen) {x.taunt=true;x.tauntWeak=hasNode(u,0,6);x.tauntVulnerable=hasNode(u,0,8);}
   } else if (id === 1 || id === 6 || id === 9 || id === 11) {
     if (
       !t ||
@@ -481,7 +496,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
         )
         .sort(
           (a, b) =>
-            a.hp / roster[a.id].hp - b.hp / roster[b.id].hp || a.id - b.id,
+            a.hp / unitStats(a).hp - b.hp / unitStats(b).hp || a.id - b.id,
         )[0];
       if (ally) recover(s,ally, 6);
     }
@@ -525,7 +540,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     u.rage = 2;
     u.extended = false;
   } else if (id === 10) {
-    if(u.guard&&u.hp===roster[id].hp)return fail();
+    if(u.guard&&u.hp===unitStats(u).hp)return fail();
     u.guard=true;recover(s,u,8);
   } else if (id === 7 || id===12) {
     if (
@@ -539,7 +554,33 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
     if(id===7)t.hot=2;else recover(s,t,12);
   }
   u.ap -= cost;
-  u.cd = cds[id];
+  u.cd = id===0&&hasNode(u,0,4)?2:cds[id];
+}
+function castBranch(s:State,u:Unit,k:number,level:number){
+ const n=activeBranch(u,level);
+ if(!n||u.branchCd[level]||u.ap<n.ap!||u.under)throw Error("路线技能未解锁或冷却");
+ if(n.target==="self"){
+   if(k!==u.pos)throw Error("请选择自身");
+   if(u.id===2&&level===4)u.moves+=2;
+   else if(u.id===5&&level===4)recover(s,u,Math.floor(unitStats(u).hp*.2));
+   else if(u.id===5&&level===8){if(u.hp<=1)throw Error("生命不足");u.hp-=Math.max(1,Math.floor(u.hp*.2));u.shield=Math.max(u.shield,Math.floor(unitStats(u).hp*.2));u.shieldTurns=2;}
+   else throw Error("未实现技能");
+ }else{
+   const t=at(s,k);
+   if(!t||t.id===8||u.hit||tile(s,u.pos).spawn||!canHit(s,u,t,n.range)||u.taunt&&t.id!==0||u.id===2&&level===4&&u.moved)throw Error("路线技能目标无效");
+   u.hit=true;u.exposed=forest(s,u.pos);
+   const mult=u.id===0?1.3:level===4?1.5:t.hp<unitStats(t).hp/2?(u.id===5?2.5:2.3):2;
+   strike(s,u,t,mult,"skill");
+   if(t.hp){
+     if(u.id===0){t.weak=Math.max(t.weak,1);displace(s,u,t,true,1);wolf(s);}
+     else if(level===4&&hasNode(u,0,6))t.weak=Math.max(t.weak,2);
+     else if(level===8&&u.id===2)t.healCut=2;
+   }
+   if(u.id===5&&level===8&&!t.hp)u.ap=Math.min(8+n.ap!,u.ap+2);
+   respond(s,u,t);
+ }
+ for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false});
+ u.ap-=n.ap!;u.branchCd[level]=n.cd!;
 }
 function burrow(s: State, u: Unit, k: number, action: string) {
   const from=u.pos,was=seenSides(s,u);
@@ -577,7 +618,7 @@ export function view(s: State, side: number) {
     alive(s).some(
       (u) =>
         u.side === side &&
-        distance(u.pos, k) <= roster[u.id].vis + Number(mountain(s,u.pos)) &&
+        distance(u.pos, k) <= unitStats(u).vis + Number(mountain(s,u.pos)) &&
         (!forest(s,k) || distance(u.pos, k) <= 1),
     )
       ? [k]
@@ -628,6 +669,7 @@ export function play(original: State, side: number, action: string, k: number) {
   )
     throw Error("嘲讽中");
   if(action==="interact")interact(s,u,k);
+  else if (/^branch[468]$/.test(action)) castBranch(s,u,k,Number(action.slice(-1)));
   else if (action === "skill" || action === "push") cast(s, u, k, action === "push");
   else if (["enterHole", "exitHole", "removeHole"].includes(action))
     burrow(s, u, k, action);
@@ -656,7 +698,7 @@ export function play(original: State, side: number, action: string, k: number) {
     if (u.hp) {
       const from=u.pos,was=seenSides(s,u);
       u.ap -= cell.ap;
-      u.moves--;
+      u.moves--;u.moved=true;
       u.pos = k;
       moveReport(s,u,from,was);
       trapEntry(s,u);
@@ -674,8 +716,8 @@ export function play(original: State, side: number, action: string, k: number) {
     const hole = s.holes.find((h) => h.pos === k);
     if (u.taunt && t?.id !== 0) throw Error("嘲讽中");
     if(wallAt(s,k)){
-      if(u.protection||distance(u.pos,k)>roster[u.id].rng||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
-      const f=getFeature(s,k)!,a=roster[u.id],old=f.hp!;
+      if(u.protection||distance(u.pos,k)>unitStats(u).rng||ray(u.pos,k).some(z=>blockedRay(s,z)||at(s,z)?.side===3-side))throw Error("不能攻击石墙");
+      const f=getFeature(s,k)!,a=unitStats(u),old=f.hp!;
       f.hp=Math.max(0,old-damage([1,3,7,11,12].includes(u.id)?a.matk:a.atk*(u.rage?1.2:1),u.hp,a.hp,5));
       u.exposed=forest(s,u.pos);
       for(const side of [1,2]){
@@ -687,14 +729,14 @@ export function play(original: State, side: number, action: string, k: number) {
       if (
         u.protection ||
         u.side === s.units[4].side ||
-        distance(u.pos, k) > roster[u.id].rng ||
+        distance(u.pos, k) > unitStats(u).rng ||
         !view(s, side).holes.includes(hole) ||
         ray(u.pos, k).some(
           (z) => blockedRay(s,z) || at(s, z)?.side === s.units[4].side,
         )
       )
         throw Error("不能攻击洞口");
-      const a = roster[u.id],oldHp=hole.hp;
+      const a = unitStats(u),oldHp=hole.hp;
       hole.hp -= damage(
         [1, 3, 7, 11, 12].includes(u.id) ? a.matk : a.atk * (u.rage ? 1.2 : 1),
         u.hp,
@@ -713,6 +755,7 @@ export function play(original: State, side: number, action: string, k: number) {
     } else {
       if (!t || !canHit(s, u, t)) throw Error("目标不可攻击");
       strike(s, u, t, 1);
+      if(u.id===2&&t.id!==8&&hasNode(u,1,6))u.moves++;
       respond(s, u, t);
     }
     u.ap -= 2;
@@ -754,8 +797,9 @@ export function play(original: State, side: number, action: string, k: number) {
   if (!u.ap || u.pos < 0) {
     if (u.under === 1) eject(s, u.pos);
     else if (u.under === 2) u.under = 1;
-    u.taunt = false;
-    for (const key of ["slow", "rage", "mark"] as const) if (u[key]) u[key]--;
+    if(u.shieldTurns&&!--u.shieldTurns)u.shield=0;
+    u.taunt = false;u.tauntWeak=false;u.tauntVulnerable=false;
+    for (const key of ["slow", "rage", "mark","weak","healCut"] as const) if (u[key]) u[key]--;
     u.protection = false;
     u.ap = 0;
     advance(s);

@@ -1,4 +1,4 @@
-import { distance, fresh, play, view, roster } from "./hex.js";
+import { distance, fresh, play, view, roster,unitStats,unitLevel } from "./hex.js";
 import { map } from "./catalog.js";
 import {mapDef,getFeature,wallAt,extendedTiles} from "./mapFeatures.js";
 import {interactHint,attackHint} from "./battleMapMath.js";
@@ -32,7 +32,7 @@ export function botStep(s: Battle) {
   const f=getFeature(sensed,a.pos);
   const foes=seen.filter(x=>x.side!==side&&!x.protection&&!x.under);
   const closerToFoe=(to:number)=>foes.length>0&&Math.min(...foes.map(x=>distance(to,x.pos)))+1<Math.min(...foes.map(x=>distance(a.pos,x.pos)));
-  if(interactHint(sensed,a.pos)&&((f?.kind==="spring"&&a.hp<=roster[a.id].hp-10)||(f?.kind==="portal"&&(distance(f.link!,63)<distance(a.pos,63)||closerToFoe(f.link!))))){
+  if(interactHint(sensed,a.pos)&&((f?.kind==="spring"&&a.hp<=unitStats(a).hp-10)||(f?.kind==="portal"&&(distance(f.link!,63)<distance(a.pos,63)||closerToFoe(f.link!))))){
     try{return play(s,side,"interact",a.pos)}catch{/* occupied in fog */}
   }
   const foesInSight = seen
@@ -41,7 +41,7 @@ export function botStep(s: Battle) {
         x.side !== side && !x.protection && !tiles[x.pos].spawn && x.id !== 8,
     )
     .sort((x, y) => x.hp - y.hp);
-  if (!a.cd && a.id !== 8) {
+  if (!a.cd && a.id !== 8 && unitLevel(a)>=2) {
     const choices: [string, number][] = [];
     if (a.id === 0)
       choices.push([
@@ -62,12 +62,12 @@ export function botStep(s: Battle) {
     if (a.id === 3 && tiles[a.pos].zone) choices.push(["push", a.pos]);
     if (a.id === 5 && foesInSight.some((x) => distance(x.pos, a.pos) === 1))
       choices.push(["skill", a.pos]);
-    if(a.id===10&&!a.guard&&a.hp<roster[a.id].hp)choices.push(["skill",a.pos]);
+    if(a.id===10&&!a.guard&&a.hp<unitStats(a).hp)choices.push(["skill",a.pos]);
     if (a.id === 7 || a.id===12)
       for (const x of seen
         .filter(
           (x) =>
-            x.side === side && x.id !== 8 && x.hp < roster[x.id].hp && (a.id===12||!x.hot),
+            x.side === side && x.id !== 8 && x.hp < unitStats(x).hp && (a.id===12||!x.hot),
         )
         .sort((x, y) => x.hp - y.hp))
         choices.push(["skill", x.pos]);

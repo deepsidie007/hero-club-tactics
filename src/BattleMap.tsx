@@ -1,6 +1,6 @@
 import React, {useState,useRef,useEffect,useId,useMemo} from "react";
 import {map} from "./catalog";
-import {roster} from "./hex";
+import {roster,unitStats} from "./hex";
 import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
@@ -112,7 +112,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:
       {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
       {legalMove&&<TileRoute from={actor!.pos} to={routeTo}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
-        const p=centers[u.pos],hero=roster[u.id],hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
+        const p=centers[u.pos],hero=unitStats(u),hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
           lunge=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos&&event.to!==undefined&&centers[event.to],
           dest=lunge?centers[event!.to!]:null;
         return <g key={u.id} data-cell={u.pos} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
@@ -141,7 +141,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill}:{s:
     {hoverReady&&hoverTile&&<div className="map-hover-popup" role="tooltip" style={{left:Math.max(8,Math.min(hoverPoint.x+16,window.innerWidth-232)),top:Math.max(8,Math.min(hoverPoint.y+18,window.innerHeight-126))}}>
       <strong>{hoverUnit?roster[hoverUnit.id].name:hoverFeature?featureInfo[hoverFeature.kind].name:hoverTile.terrain}</strong>
       <small>{hoverTile.terrain} ({hoverTile.q}, {hoverTile.r}) · {hoverTile.ap?hoverTile.ap+" AP":"不可通行"}{hoverTile.zone?" · 祭坛":""}</small>
-      {hoverUnit&&<small>HP {hoverUnit.hp}/{roster[hoverUnit.id].hp} · {hoverUnit.side===s.side?"己方":"敌方"}</small>}
+      {hoverUnit&&<small>HP {hoverUnit.hp}/{unitStats(hoverUnit).hp} · {hoverUnit.side===s.side?"己方":"敌方"}</small>}
       {hoverFeature?.kind==="wall"&&<small>{hoverFeature.hp?hoverFeature.hp+" HP":"碎石 · 可通行"}</small>}
       {hoverDamage&&<small className="hover-damage">预计伤害 {hoverDamage.min}–{hoverDamage.max} HP</small>}
     </div>}
