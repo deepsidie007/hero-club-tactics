@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createRecruit,applyRecruit,advanceExpired,counts,canWin,initialBuild,feasible,type Side,type Recruit} from "../src/recruitment.js";
+import {createRecruit,applyRecruit,advanceExpired,counts,canWin,initialBuild,feasible,availableHeroes,type Side,type Recruit} from "../src/recruitment.js";
 const t=1000;
 const next=(s:Recruit,side:Side,b:any)=>applyRecruit(s,side,b,t);
 function complete(s:Recruit){
  while(s.phase==="draft"){
- const id=s.attempts.findIndex((a,i)=>a===0&&!s.signed.some(h=>h.id===i));
+ const id=availableHeroes(s).find(i=>s.attempts[i]===0)!;
  const nom=s.nominee;s=next(s,nom,{action:"nominate",hero:id});
  const winner=canWin(s,nom,30)?nom:(1-nom) as Side;
  s=next(s,winner,{action:"bid",hero:id,amount:30});s=next(s,(1-winner) as Side,{action:"pass",hero:id});

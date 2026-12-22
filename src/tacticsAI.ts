@@ -23,7 +23,8 @@ function targetWeight(v:BattleView,a:Unit,t:Unit,policy:Policy){
  const support=[1,6,7,9].includes(t.id)?1.8:0;
  const focus=allies.filter(x=>near(x.pos,t.pos)<=unitStats(x).rng&&!x.protection).length;
  const isolated=a.id===10&&!v.units.some(x=>x.side===t.side&&x.id!==t.id&&x.id!==8&&near(x.pos,t.pos)===1)?3:0;
- return (1-fraction(t))*9+support+focus*1.5+isolated+(policy==="objective"&&mapDef(v.mapId).tiles[t.pos].zone?2:0)-(t.id===8?5:0);
+ const antiHeal=a.id===10&&a.build?.route===1&&([6,7].includes(t.id)||t.hot||v.units.some(x=>x.side===t.side&&[6,7].includes(x.id)&&near(x.pos,t.pos)<=3))?4:0;
+ return (1-fraction(t))*9+support+focus*1.5+isolated+antiHeal+(policy==="objective"&&mapDef(v.mapId).tiles[t.pos].zone?2:0)-(t.id===8?5:0);
 }
 function safety(v:BattleView,a:Unit,p:number,foes:Unit[]){
  const tile=mapDef(v.mapId).tiles[p];
@@ -129,7 +130,12 @@ export function plan(v:BattleView,policy:Policy="objective"):Choice[]{
      const enemyCount=targets.filter(x=>affected.includes(x.pos)).length;
      const friendlyFire=a.id===11||a.id===3&&n.route===1;
      const alliesHit=friendlyFire?friends.filter(x=>affected.includes(x.pos)).length:0;
-     if(enemyCount&&enemyCount>alliesHit)candidate(k,20+lv*.55+enemyCount*7-alliesHit*11);
+     if(a.id===11&&n.route===1){
+      // Zone value is sustained occupancy and denial, not immediate AoE damage.
+      const zoneCells=affected.filter(k=>tiles[k].zone).length;
+      const future=targets.filter(x=>!affected.includes(x.pos)&&affected.some(k=>tiles[k].zone&&near(x.pos,k)<=1)).length;
+      if(enemyCount>alliesHit&&(enemyCount+future>=2||zoneCells>=2))candidate(k,16+enemyCount*5+future*2+zoneCells*2-alliesHit*10);
+     }else if(enemyCount&&enemyCount>alliesHit)candidate(k,20+lv*.55+enemyCount*7-alliesHit*11);
     }
    }
   }
@@ -147,7 +153,14 @@ export function plan(v:BattleView,policy:Policy="objective"):Choice[]{
    else if(a.id===1&&close&&fraction(a)<.8)candidate(a.pos,19);
    else if(a.id===3&&close>1)candidate(a.pos,18);
   }
-  if(n.target==="structure")for(const f of v.objects.filter(f=>f.owner===a.id&&f.hp&&(f.maxHP??0)-f.hp>=8))candidate(f.pos,11);
+  if(n.target==="structure")for(const f of v.objects.filter(f=>f.owner===a.id&&f.hp&&(f.maxHP??0)-f.hp>=8))candidate(f.pos,14+foes.filter(t=>near(t.pos,f.pos)<=2).length*2);
+  if(n.target==="pairCells"&&a.id===12&&policy==="objective"&&foes.length){
+   const candidates=tiles.flatMap((t,k)=>t.ap&&!t.spawn&&!t.zone&&near(a.pos,k)<=2&&!getFeature(v,k)&&!friends.some(x=>near(x.pos,k)<=1&&unitStats(x).rng===1)&&foes.some(x=>unitStats(x).rng===1&&near(x.pos,k)<=2)?[k]:[]);
+   for(const x of candidates)for(const y of candidates)if(x<y&&near(x,y)===1){
+    const pressure=foes.filter(t=>near(t.pos,x)<=1||near(t.pos,y)<=1).length;
+    if(pressure)candidate(packTargets(x,y),13+pressure*4);
+   }
+  }
  }
  if(!a.under&&!choices.some(c=>c.score>=24&&c.action!=="move"))choices.push(...walk(v,a,foes,policy));
  if(!a.under&&!a.guard&&a.id!==8&&a.ap>=2)add("guard",0,foes.some(t=>near(t.pos,a.pos)<=unitStats(t).rng+1)?7:2);

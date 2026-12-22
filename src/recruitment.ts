@@ -10,7 +10,7 @@ const other=(s:Side):Side=>s===0?1:0;
 export const initialBuild=(id:number):HeroBuild=>({level:1,route:null,points:blankPoints(),...(id===1?{wolf:blankPoints()}:{})});
 export function createRecruit(size:number,min:number,max:number,first:Side,now:number):Recruit{
  if(size<min*2||size>max*2)throw Error("英雄数量不能合法分配");
- return {size,min,max,draft:[600,600],cash:[500,500],signed:[],attempts:Array(size).fill(0),nominee:first,skips:0,auction:null,deadline:now+day,phase:"draft",log:[],offers:[],version:0};
+ return {size,min,max,draft:[600,600],cash:[500,500],signed:[],attempts:Array(size>8?size+1:size).fill(0),nominee:first,skips:0,auction:null,deadline:now+day,phase:"draft",log:[],offers:[],version:0};
 }
 export function feasible(counts:number[],balance:number[],remaining:number,min:number,max:number){
  for(let a=0;a<=remaining;a++){const b=remaining-a;if(counts[0]+a>=min&&counts[0]+a<=max&&counts[1]+b>=min&&counts[1]+b<=max&&balance[0]>=a*30&&balance[1]>=b*30)return true;}return false;
@@ -20,7 +20,8 @@ export const canWin=(s:Recruit,side:Side,price:number)=>{
  const n=counts(s),b=[...s.draft];n[side]++;b[side]-=price;
  return Number.isInteger(price)&&price>=30&&b[side]>=0&&feasible(n,b,s.size-s.signed.length-1,s.min,s.max);
 };
-export const availableHeroes=(s:Recruit)=>Array.from({length:s.size},(_,i)=>i).filter(i=>!s.signed.some(h=>h.id===i));
+export const recruitPool=(size:number)=>Array.from({length:size},(_,i)=>i<8?i:i+1);
+export const availableHeroes=(s:Recruit)=>recruitPool(s.size).filter(i=>!s.signed.some(h=>h.id===i));
 const eligible=(s:Recruit)=>{const remain=availableHeroes(s);const lowest=Math.min(...remain.map(i=>s.attempts[i]));return remain.filter(i=>s.attempts[i]===lowest)};
 function nominate(s:Recruit,id:number,now:number){
  if(!eligible(s).includes(id))throw Error("该英雄不可提名，需先完成本轮其余英雄");

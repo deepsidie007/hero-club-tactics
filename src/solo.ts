@@ -9,7 +9,7 @@ const tiles = extendedTiles;
 const neighbours = tiles.map((_, i) =>
   tiles.flatMap((_, k) => (distance(i, k) === 1 ? [k] : [])),
 );
-export const saveKey = "hct.solo.302.v1";
+export const saveKey = "hct.solo.314.candidate.v1";
 export function resume(): { battle: Battle|null; side: number } {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey) || "null");

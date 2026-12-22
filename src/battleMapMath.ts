@@ -5,7 +5,7 @@ import { distance, ray, roster, view, costs,ballCells,lineCells,unitStats,attack
 import {activeBranch,hasNode,attacks,unpackTargets} from "./growth.js";
 import {totalShield} from "./status310.js";
 import { damage } from "./rules.js";
-import {mapDef,extendedTiles,type MapId,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
+import {mapDef,extendedTiles,onBoard,type MapId,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
 
 // Axial game coordinates remain the authoritative tile identifiers.
 // Adapt the original OpenCiv odd-row projection, including negative rows.
@@ -22,7 +22,7 @@ function measure(points:typeof centers):MapBounds{
 }
 export const bounds=measure(centers);
 const largeBounds=measure(allCenters);
-export const boundsFor=(id:MapId)=>id==="frontier"?largeBounds:bounds;
+export const boundsFor=(id:MapId)=>measure(mapDef(id).tiles.flatMap((t,k)=>onBoard(id,k)?[allCenters[k]]:[]));
 export function viewportBounds(b:MapBounds,ratio:number):MapBounds{
  const w=Math.max(b.w,b.h*Math.max(.1,ratio)),h=Math.max(b.h,b.w/Math.max(.1,ratio));
  return {x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w,h};

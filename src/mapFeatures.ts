@@ -1,8 +1,8 @@
 import {map} from "./catalog.js";
-export type MapId="classic"|"river"|"ruins"|"grove"|"frontier";
+export type MapId="classic"|"river"|"ruins"|"grove"|"frontier"|"duel"|"duelGrove"|"arena5"|"arena5Grove";
 export type FeatureKind="wall"|"portal"|"trap"|"spring";
 export type Feature={kind:FeatureKind;pos:number;hp?:number;link?:number;readyRound?:number;owner?:number;turns?:number;maxHP?:number};
-type Tile=typeof map.tiles[number];
+type Tile={q:number;r:number;terrain:string;ap:number|null;zone:boolean;spawn:string|null};
 // Stable IDs: the original 127 tiles stay unchanged; the two outer rings append 90 tiles.
 const extra:Tile[]=[];
 for(let q=-8;q<=8;q++)for(let r=-8;r<=8;r++){
@@ -31,7 +31,23 @@ const frontierTiles=extendedTiles.map(t=>({...t}));
 for(const [q,r,terrain] of [[-6,0,"平原"],[-7,2,"平原"],[-6,5,"平原"],[-3,-4,"平原"],[-4,1,"平原"],[-5,3,"草丛"],[-4,4,"平原"]] as const)
  for(const k of pair(q,r))Object.assign(frontierTiles[k],{terrain,ap:1});
 const frontierFeatures=[...mirrored(-1,-2,"wall"),...mirrored(-3,2,"portal"),...mirrored(-1,2,"trap"),...mirrored(0,-3,"spring"),...mirrored(-7,2,"portal"),...mirrored(-6,5,"spring"),...mirrored(-3,-4,"trap"),...mirrored(-4,4,"wall")];
+// New competitive map candidates: preserve stable global cell IDs (skill target packing).
+const duelTiles=(forest:boolean)=>map.tiles.map(t=>{
+ const inside=Math.max(Math.abs(t.q),Math.abs(t.r),Math.abs(t.q+t.r))<=4;
+ const spawn=t.r===0&&Math.abs(t.q)===3?(t.q<0?"blue":"red"):null;
+ return {...t,spawn:inside?spawn:null,zone:false,terrain:!inside?"深水":forest&&Math.abs(t.q)===1&&Math.abs(t.r)===1?"森林":"平原",ap:inside?1:null};
+});
+const arenaTiles=(forest:boolean)=>frontierTiles.map(t=>{
+ const outer=(Math.abs(t.q)===6&&((t.q<0&&[0,2].includes(t.r))||(t.q>0&&[0,-2].includes(t.r))));
+ return {...t,...(outer?{spawn:t.q<0?"blue":"red",terrain:"平原",ap:1}:forest&&!t.spawn&&!t.zone&&t.ap===1&&Math.abs(t.r)===3?{terrain:"森林"}:{})};
+});
+export const isDuelMap=(id:MapId)=>id==="duel"||id==="duelGrove";
+export const onBoard=(id:MapId,k:number)=>{const t=extendedTiles[k];return !!t&&(!isDuelMap(id)||Math.max(Math.abs(t.q),Math.abs(t.r),Math.abs(t.q+t.r))<=4);};
 export const MAPS={
+ duel:{id:"duel",name:"试炼平原 · 1V1",description:"9格直径测试竞技场",tiles:duelTiles(false),features:[] as Feature[]},
+ duelGrove:{id:"duelGrove",name:"试炼密林 · 1V1",description:"9格直径测试竞技场",tiles:duelTiles(true),features:[] as Feature[]},
+ arena5:{id:"arena5",name:"苍原边境 · 5V5",description:"17格直径、五个出生位",tiles:arenaTiles(false),features:frontierFeatures},
+ arena5Grove:{id:"arena5Grove",name:"苍原密林 · 5V5",description:"17格直径、五个出生位",tiles:arenaTiles(true),features:frontierFeatures},
  classic:{id:"classic",name:"双河平原（旧版）",description:"原对局规则，保留旧存档",tiles:map.tiles,features:[] as Feature[]},
  river:{id:"river",name:"双河平原",description:"跨河桥梁、侧翼传送与祭坛争夺",tiles:overlay([[-1,-3,"草丛",1],[-3,-3,"草丛",1]]),features:[...mirrored(-1,-2,"wall"),...mirrored(-3,2,"portal"),...mirrored(-1,2,"trap"),...mirrored(0,-3,"spring")]},
  ruins:{id:"ruins",name:"断垣遗迹",description:"石墙阻断射线，高地与狭窄通道",tiles:overlay([[-2,-1,"山地",2],[-2,1,"平原",1],[-1,-3,"山地",2],[-3,-3,"山地",2],[-1,3,"草丛",1]]),features:[...mirrored(-1,-2,"wall"),...mirrored(-2,3,"wall"),...mirrored(-3,-1,"portal"),...mirrored(0,-2,"trap"),...mirrored(-3,2,"spring")]},
@@ -39,6 +55,7 @@ export const MAPS={
  frontier:{id:"frontier",name:"苍原边境 · 大型竞技场",description:"217 格 · 双层外围、侧翼伏击与跨图传送",tiles:frontierTiles,features:frontierFeatures},
 } satisfies Record<MapId,{id:string;name:string;description:string;tiles:Tile[];features:Feature[]}>;
 export const mapChoices = ["river","ruins","grove","frontier"] as const;
+export const seasonMaps:Record<1|3|5,MapId[]>={1:["duel","duelGrove"],3:["river","ruins","grove"],5:["arena5","arena5Grove"]};
 export const DEFAULT_MAP:MapId="river";
 export const isMapId=(id:unknown):id is MapId=>typeof id==="string"&&Object.hasOwn(MAPS,id);
 export const mapDef=(id:MapId|undefined)=>MAPS[id??"classic"]??MAPS.classic;

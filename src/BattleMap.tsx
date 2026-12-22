@@ -5,7 +5,7 @@ import {roster,unitStats} from "./hex";
 import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
-import {mapDef,getFeature,featureInfo,wallAt} from "./mapFeatures";
+import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
 const art="/art/openciv/";
 const tileArt:Record<string,string>={"草丛":"GRASS","平原":"PLAINS","森林":"GRASS","山地":"MOUNTAIN","桥梁":"OCEAN","深水":"OCEAN"};
@@ -67,7 +67,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
 
   return <div className="battle-map">
     <div className="map-controls immersive-map-controls">
-      <div className="camera-tools"><span className="map-count">{board.tiles.length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
+      <div className="camera-tools"><span className="map-count">{board.tiles.filter((_,k)=>onBoard(s.mapId,k)).length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
       {toolsOpen&&<div className="map-modes map-tool-popup"><strong>地图设置</strong>
       <div><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button></div>
       <div><button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
@@ -83,6 +83,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       onLostPointerCapture={()=>{drag.current=null}}>
       <defs><clipPath id={prefix+"hex"}><polygon points={hex}/></clipPath><pattern id={prefix+"bridge"} width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b28f59"/><rect width="7" height="1" fill="#5b4434"/></pattern></defs>
       {board.tiles.map((t,k)=>{
+        if(!onBoard(s.mapId,k))return null;
         const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),skill=showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
         const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
         return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=e.currentTarget.getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
@@ -137,7 +138,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
         const m=e.currentTarget.getScreenCTM();if(!m)return;
         const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());recenter(p.x,p.y);
       }}>
-        {board.tiles.map((t,k)=><polygon key={k} transform={`translate(${centers[k].x} ${centers[k].y})`} points={hex} fill={t.zone?"#d0a950":tileColor[t.terrain]} stroke="#17232a" strokeWidth="3"/>)}
+        {board.tiles.map((t,k)=>onBoard(s.mapId,k)&&<polygon key={k} transform={`translate(${centers[k].x} ${centers[k].y})`} points={hex} fill={t.zone?"#d0a950":tileColor[t.terrain]} stroke="#17232a" strokeWidth="3"/>)}
         {s.units.filter(u=>u.pos>=0&&!u.under).map(u=><circle key={u.id} cx={centers[u.pos].x} cy={centers[u.pos].y} r="17" fill={team[u.side]} stroke="#111c26" strokeWidth="4"/>)}
         <rect x={camera.x} y={camera.y} width={frame.w/camera.zoom} height={frame.h/camera.zoom} fill="none" stroke="#ffeab1" strokeWidth="6" pointerEvents="none"/>
       </svg></div>}

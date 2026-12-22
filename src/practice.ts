@@ -4,7 +4,7 @@ import {createDraft,lockDraft,draftView,savedBuilds} from "./draft.js";
 import { view, play } from "./hex.js";
 import {mapChoices,DEFAULT_MAP} from "./mapFeatures.js";
 
-export const practiceSchema = `CREATE TABLE IF NOT EXISTS practice_hex_302 (
+export const practiceSchema = `CREATE TABLE IF NOT EXISTS practice_hex_314_candidate (
  world_id uuid PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
  state jsonb NOT NULL
 )`;
@@ -48,13 +48,13 @@ export function practice(
           return r.status(409).json({ error: "等待第二位经理加入" });
         }
         await c.query(
-          "INSERT INTO practice_hex_302(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING",
+          "INSERT INTO practice_hex_314_candidate(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING",
           [id, createDraft("frontier")],
         );
       }
       let state = (
         await c.query(
-          "SELECT state FROM practice_hex_302 WHERE world_id=$1" +
+          "SELECT state FROM practice_hex_314_candidate WHERE world_id=$1" +
             (write ? " FOR UPDATE" : ""),
           [id],
         )
@@ -79,7 +79,7 @@ export function practice(
           }
         }
         await c.query(
-          "UPDATE practice_hex_302 SET state=$2 WHERE world_id=$1",
+          "UPDATE practice_hex_314_candidate SET state=$2 WHERE world_id=$1",
           [id, state],
         );
       }

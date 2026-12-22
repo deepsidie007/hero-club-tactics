@@ -129,7 +129,7 @@ export function Practice({ world, exit, api }: any) {
     }catch{error("浏览器未允许全屏，请使用浏览器的全屏功能。")}
   }
 
-  const path = "worlds/" + world.id + "/practice";
+  const path = "worlds/" + world.id + (world.seasonBattle?"/season/battle":"/practice");
   function update(next: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
@@ -153,7 +153,7 @@ export function Practice({ world, exit, api }: any) {
     lock(true);
     error("");
     try {
-      update(await api(path, { action, target,lineup, version: s?.version }));
+      update(await api(path, { action, target,lineup, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID()}: {}) }));
       pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
     } catch (e: any) {
       error(e.message);
@@ -233,6 +233,7 @@ export function Practice({ world, exit, api }: any) {
       else act("draftLock",undefined,line);
     }}/></main>
   }
+  if(s?.phase==="finished")return <main><h1>赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><button onClick={exit}>返回赛季中心</button></main>;
   if (!s)
     return (
       <main>
@@ -296,9 +297,9 @@ export function Practice({ world, exit, api }: any) {
         <button onClick={toggleFullscreen} title="切换浏览器全屏">{fullscreen?"退出全屏":"全屏"}</button>
       </nav>
       <header className="battle-score immersive-score">
-        <div className="score-side" style={{color:team[1]}}><small>蓝方</small><b>{s.score[0]}</b><small>/12</small></div>
-        <div className="score-map"><strong>{board.name.split(" · ")[0]}</strong><small>第 {s.round} 轮 · {solo?"单人练习":"双人对战"}</small></div>
-        <div className="score-side" style={{color:team[2]}}><small>红方</small><b>{s.score[1]}</b><small>/12</small></div>
+        <div className="score-side" style={{color:team[1]}}><small>蓝方</small><b>{s.mode===1?"—":s.score[0]}</b><small>{s.mode===1?"单挑":"/12"}</small></div>
+        <div className="score-map"><strong>{board.name.split(" · ")[0]}</strong><small>第 {s.round} 轮 · {world.seasonBattle?"测试赛事":solo?"单人练习":"双人对战"}</small></div>
+        <div className="score-side" style={{color:team[2]}}><small>红方</small><b>{s.mode===1?"—":s.score[1]}</b><small>{s.mode===1?"单挑":"/12"}</small></div>
       </header>
       <div className="initiative immersive-initiative" aria-label="本轮可见行动顺序">
         {(s.initiative||[]).map((i:number)=>{
@@ -311,7 +312,7 @@ export function Practice({ world, exit, api }: any) {
       </div>
       {popup&&<section className={"battle-popup "+popup+"-popup"} role="dialog" aria-label={popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}>
         <header className="popup-heading"><strong>{popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}</strong><button className="popup-close" aria-label="关闭弹窗" onClick={()=>setPopup(null)}>×</button></header>
-        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>轮末中央祭坛人数占优得 1 分，先到 12 分获胜。</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
+        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>{s.mode===1?"首位正式英雄阵亡判负；伴生狼不计。":"轮末中央祭坛人数占优得 1 分，先到 12 分获胜。"}</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
         {popup==="roster"&&<div className="popup-content roster-columns"><div><h3>己方首发</h3>{s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}<h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}</div><div><h3>可见敌方</h3>{s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}{!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}<p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p></div></div>}
         {popup==="log"&&<div className="popup-content"><BattleLog events={s.events}/></div>}
       </section>}
@@ -353,7 +354,7 @@ export function Practice({ world, exit, api }: any) {
           </div>
           <div className="dock-actions">
           {s.winner ? (
-            <><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
+            world.seasonBattle?<button onClick={exit}>返回赛季中心</button>:<><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
           ) : (
             <>
               <p className="target-info">

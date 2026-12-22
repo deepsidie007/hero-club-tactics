@@ -3,7 +3,7 @@ import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type
 import {statuses310,migrate310,totalShield,ward,absorb,slow,strongestSlow,type Zone} from "./status310.js";
 import { map, rules } from "./catalog.js";
 import { damage, heroes } from "./rules.js";
-import {DEFAULT_MAP,mapDef,extendedTiles,newFeatures,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
+import {DEFAULT_MAP,mapDef,extendedTiles,newFeatures,onBoard,wallAt,getFeature,conceal,terrainDefense,heightMultiplier,type MapId} from "./mapFeatures.js";
 import {appendEvent, type Journal, type EventData, type StrikeKind} from "./battleEvents.js";
 
 const cells = extendedTiles;
@@ -38,9 +38,9 @@ export const roster = [
 // 3x3 axial rhombus: player selects one of three pairs of hex axes.
 // Clip only cells outside the selected map, never change the intended orientation.
 export function ballCells(mapId:MapId,center:number,axis:number){
- const board=mapDef(mapId).tiles,c=board[center];if(!c||!Number.isInteger(axis)||axis<0||axis>2)return [];
+ const board=mapDef(mapId).tiles,c=board[center];if(!c||!onBoard(mapId,center)||!Number.isInteger(axis)||axis<0||axis>2)return [];
  const dirs=[[1,0],[0,1],[-1,1]],a=dirs[axis],b=dirs[(axis+1)%3];
- return board.flatMap((t,k)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(t.q===c.q+i*a[0]+j*b[0]&&t.r===c.r+i*a[1]+j*b[1])return [k];return [];});
+ return board.flatMap((t,k)=>{if(!onBoard(mapId,k))return [];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(t.q===c.q+i*a[0]+j*b[0]&&t.r===c.r+i*a[1]+j*b[1])return [k];return [];});
 }
 function inZone(z:Zone,pos:number){return z.cells?z.cells.includes(pos):distance(z.pos,pos)<=z.radius;}
 export function ray(a: number, b: number) {
@@ -82,7 +82,7 @@ export function attackStat(u:{id:number;build?:HeroBuild;weak?:number;rage?:numb
  const a=unitStats(u);return Math.max(0,(magic?a.matk:a.atk)-(u.weak?2:0))*(magic?1:u.rage?1.2:1);
 }
 
-export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
+export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup],options?:{mode:1|3|5;positions?:[number[],number[]]}) {
   const units = roster.map((h, id) => {
     const sides=lineups??[{starters:[2,0,7],bench:[4]},{starters:[5,3,6],bench:[1]}];
     const side=id===8?sides.findIndex(l=>l.starters.includes(1)||l.bench.includes(1))+1:sides.findIndex(l=>l.starters.includes(id)||l.bench.includes(id))+1;
@@ -93,7 +93,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
     return {
       id,build,branchCd:{} as Record<number,number>,weak:0,healCut:0,shield:0,shieldTurns:0,bloodHealRound:0,moved:false,tauntWeak:false,tauntVulnerable:false,
       side,
-      pos: slot < 0 ? -1 : spawn(side,mapId)[slot],
+      pos: slot < 0 ? -1 : (options?.positions?.[side-1]??spawn(side,mapId))[slot],
       hp: unitStats({id,build}).hp,
       ap: 0,
       moves: 0,
@@ -112,6 +112,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
   const s = {
     units,
     mapId,
+    mode:options?.mode??3 as 1|3|5,
     objects:newFeatures(mapId),
     round: 1,
     score: [0, 0],
@@ -131,7 +132,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup]) {
 type State = ReturnType<typeof fresh>;
 type Unit = State["units"][number];
 export function upgrade(s: State) {
-  s.mapId ??= "classic";
+  s.mapId ??= "classic";s.mode??=3;
   s.objects ??= newFeatures(s.mapId);
   s.holes ??= [];s.zones??=[];
   s.history ??= [[],[]];
@@ -210,7 +211,7 @@ function startRound(s: State) {
   for (const side of [1, 2]) {
     const positions = spawn(side,s.mapId).filter((k) => !at(s, k));
     let slots =
-      3 - deployed(s).filter((u) => u.side === side && u.id !== 8).length;
+      s.mode - deployed(s).filter((u) => u.side === side && u.id !== 8).length;
     for (const u of s.units
       .filter(
         (u) =>
@@ -261,6 +262,7 @@ function begin(s: State) {
   if(u.stun){u.stun--;u.ap=0;u.protection=false;tickEnd(u);for(const key of ["slow","rage","mark","weak","healCut"] as const)if(u[key])u[key]--;u.taunt=u.tauntWeak=u.tauntVulnerable=false;advance(s);}
 }
 function advance(s: State) {
+  if(s.winner)return;
   s.order.shift();
   while (s.order.length && s.units[s.order[0]].pos < 0) s.order.shift();
   if (s.order.length) {
@@ -275,7 +277,7 @@ function advance(s: State) {
             u.side === side && u.id !== 8 && !u.protection && tile(s,u.pos).zone,
         ).length,
     );
-    if (counts[0] !== counts[1]) {
+    if (s.mode!==1 && counts[0] !== counts[1]) {
       const i = counts[0] > counts[1] ? 0 : 1;
       s.score[i]++;
       for(const side of [1,2])report(s,side,{kind:"score",side:i+1,amount:s.score[i]});
@@ -286,7 +288,7 @@ function advance(s: State) {
     }
     s.round++;if(s.round===3)for(const u of s.units)u.wards=u.wards.filter(w=>w.source!=="gearOpen");
     startRound(s);
-  } while (!s.order.length);
+  } while (!s.order.length&&!s.winner);
 }
 const visible = (s: State, side: number, t: Unit) =>
   side === t.side ||
@@ -436,6 +438,7 @@ function kill(s:State,t:Unit){
     Object.assign(t, effects(),statuses310(), { cd: t.cd,shield:0,shieldTurns:0,weak:0,healCut:0,tauntWeak:false,tauntVulnerable:false });
     t.pos = -1;
     t.deaths++;
+    if(s.mode===1&&t.id!==8&&!s.winner)s.winner=3-t.side;
     t.ready = t.id===8?s.round+Math.max(1,(unitLevel(t)>=2?2:3)-(wolfGuard?1:0)):s.round+1+Math.min(t.deaths+1,5);
     if (t.id === 1) {
       const w=s.units[8],from=w.pos,was=seenSides(s,w);
@@ -575,7 +578,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   };
   if (id === 8 || unitLevel(u)<2 || u.cd > 0 || u.ap < cost || (push && id !== 3)) return fail();
   const t = at(s, k),
-    range = tile(s,k) ? distance(u.pos, k) : Infinity;
+    range = onBoard(s.mapId,k)&&tile(s,k) ? distance(u.pos, k) : Infinity;
   // Invalid actions discard their cloned state and journal. The opponent sees
   // only a visible caster; aim coordinates for non-damage abilities stay private.
   for(const side of [1,2])if(seenBy(s,u,side)){
@@ -674,6 +677,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
   u.cd = (id===0||id===3||id===9)&&hasNode(u,0,4)?2:cds[id];
 }
 function cellSight(s:State,u:Unit,k:number){
+ if(!onBoard(s.mapId,k))return false;
  return alive(s).some(v=>v.side===u.side&&distance(v.pos,k)<=unitStats(v).vis+Number(mountain(s,v.pos))&&(!forest(s,k)||distance(v.pos,k)<=1));
 }
 function sightLine(s:State,u:Unit,k:number){return !ray(u.pos,k).some(z=>blockedRay(s,z));}
@@ -682,7 +686,7 @@ function connected(s:State,extra:number[]){
  for(const side of [1,2]){
   const queue=spawn(side,s.mapId).filter(k=>!blocked.has(k)),seen=new Set(queue);
   let reaches=false;
-  for(let i=0;i<queue.length;i++){const k=queue[i];if(tiles[k].zone){reaches=true;break;}for(const n of adjacent[k])if(tiles[n]?.ap&&!blocked.has(n)&&!seen.has(n)&&(!tiles[n].spawn||tiles[n].spawn===home(side))){seen.add(n);queue.push(n);}}
+  for(let i=0;i<queue.length;i++){const k=queue[i];if(tiles[k].zone||s.mode===1&&tiles[k].q===0&&tiles[k].r===0){reaches=true;break;}for(const n of adjacent[k])if(tiles[n]?.ap&&!blocked.has(n)&&!seen.has(n)&&(!tiles[n].spawn||tiles[n].spawn===home(side))){seen.add(n);queue.push(n);}}
   if(!reaches)return false;
  }
  return true;
@@ -694,7 +698,7 @@ function buildWalls(s:State,u:Unit,ks:number[],hp:number,range:number){
 function stripShield(t:Unit,amount:number){for(const w of t.wards){const d=Math.min(w.amount,amount);w.amount-=d;amount-=d;}t.wards=t.wards.filter(w=>w.amount>0);t.shield=Math.max(0,t.shield-amount);}
 export function lineCells(mapId:MapId,center:number,axis:number){
  const board=mapDef(mapId).tiles,c=board[center],d=[[1,0],[0,1],[-1,1]][axis];if(!c||!d)return [];
- return [-1,0,1].map(i=>board.findIndex(t=>t.q===c.q+i*d[0]&&t.r===c.r+i*d[1])).filter(k=>k>=0);
+ return [-1,0,1].map(i=>board.findIndex(t=>t.q===c.q+i*d[0]&&t.r===c.r+i*d[1])).filter(k=>k>=0&&onBoard(mapId,k));
 }
 function newBranch(s:State,u:Unit,k:number,level:number){
  const n=activeBranch(u,level),fail=()=>{throw Error("第三批技能目标或冷却无效")};
@@ -738,7 +742,7 @@ function newBranch(s:State,u:Unit,k:number,level:number){
    for(const foe of alive(s).filter(a=>a.id!==8&&!a.protection&&!tile(s,a.pos).spawn&&fieldCells.includes(a.pos)).sort((a,b)=>a.id-b.id)){
     if(!u.hp)break;strike(s,u,foe,level===8?1.45:1,"skill",{snapshot:snap});if(level===8&&foe.hp){foe.burn=2;foe.burnDamage=3;}
    }
-  }else{u.branchCd[4]=u.branchCd[8]=n.cd!;s.zones.push({owner:u.id,side:u.side,kind:"fire",pos:n.target==="line"?unpackTargets(k)[0]:k,radius:1,cells:fieldCells,turns:2,value:level===8?5:3,granted:[],slow:hasNode(u,1,6)});}
+  }else{u.branchCd[4]=u.branchCd[8]=n.cd!;s.zones.push({owner:u.id,side:u.side,kind:"fire",pos:n.target==="line"?unpackTargets(k)[0]:k,radius:1,cells:fieldCells,turns:2,value:level===8?6:4,granted:[],slow:hasNode(u,1,6)});}
  }else if(u.id===12){
   if(n.route===0){if(level===6)structure!.hp=Math.min(structure!.maxHP!,structure!.hp!+10);else u.cd=n.cd!;}
   else if(shootWall){const old=structure!.hp!;structure!.hp=Math.max(0,old-damage(attackStat(u,false),u.hp,unitStats(u).hp,5,0,2,0,1.3*(hasNode(u,1,6)?1.5:1)));for(const side of [1,2])report(s,side,{kind:"wall",to:k,amount:old-structure!.hp,lethal:!structure!.hp});}
@@ -754,7 +758,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
  if(offensive&&(u.hit||u.protection||tile(s,u.pos).spawn||u.skip===s.round))return fail();
  if(u.root&&(u.id===0||u.id===3&&n.route===1||n.target==="burrow"))return fail();
  if(n.target==="self"&&k!==u.pos)return fail();
- if(n.target==="area"&&(!tile(s,k)||distance(u.pos,k)>n.range!||tile(s,u.pos).spawn))return fail();
+ if(n.target==="area"&&(!onBoard(s.mapId,k)||!tile(s,k)||distance(u.pos,k)>n.range!||tile(s,u.pos).spawn))return fail();
  if(n.target==="ball"){const [center,axis]=unpackTargets(k);if(!Number.isInteger(k)||k<0||!tile(s,center)||axis>2||distance(u.pos,center)>n.range!||!ballCells(s.mapId,center,axis).length||tile(s,u.pos).spawn)return fail();}
  if(u.id===3&&n.route===1&&(s.zones.some(z=>z.owner===u.id&&z.kind==="ball")||u.branchCd[4]||u.branchCd[8]))return fail();
  if(n.target==="ally"&&(!target||target.side!==u.side||target.id===8||distance(u.pos,k)>n.range!||ray(u.pos,k).some(z=>blockedRay(s,z))))return fail();
@@ -878,8 +882,8 @@ export function view(s: State, side: number) {
   );
   return {
     units,
-    mapId:s.mapId,
-    objects:s.objects,
+    mapId:s.mapId,mode:s.mode,
+    objects:s.objects.filter(f=>f.owner===undefined||s.units[f.owner]?.side===side||sight.includes(f.pos)||scan.includes(f.pos)),
     zones:s.zones.flatMap(z=>{const cells=mapDef(s.mapId).tiles.map((_,k)=>k).filter(k=>inZone(z,k)&&(z.side===side||sight.includes(k)||scan.includes(k)));return cells.length?[{kind:z.kind,cells,side:z.side,turns:z.turns}]:[]}),
     holes,
     scan,
@@ -899,7 +903,7 @@ export function play(original: State, side: number, action: string, k: number) {
   const s = upgrade(structuredClone(original)),
     u = s.units[s.order[0]];
   if (s.winner || !u || u.side !== side) throw Error("尚未轮到你");
-  const cell = Number.isInteger(k) ? tile(s,k) : null;
+  const cell = Number.isInteger(k)&&onBoard(s.mapId,k) ? tile(s,k) : null;
   if (u.under && action !== "exitHole" && action !== "end" && !/^branch[48]$/.test(action))
     throw Error("请先出洞");
   if (
