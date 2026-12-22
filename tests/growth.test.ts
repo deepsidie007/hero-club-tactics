@@ -18,7 +18,7 @@ test("confirmed gold curve, caps, no illegal allocations or third route",()=>{
  assert.equal(unitStats({id:0,build:b}).hp,105);assert.equal(unitStats({id:0,build:b}).def,13);
  b.points.def=2;assert.ok(!validBuild(0,b));b.points.def=0;b.points.hp=7;assert.ok(!validBuild(0,b));
  assert.ok(!validBuild(0,build(0,3,1)));assert.ok(!validBuild(0,build(0,9,1)));
- assert.ok(!validBuild(9,defaultBuild(9)));
+ assert.ok(validBuild(9,defaultBuild(9)));assert.ok(!validBuild(8,defaultBuild(8)));
 });
 test("wolf and owner share one point budget, independent caps",()=>{
  const b=build(1,8,0);b.points.hp=4;b.wolf!.atk=3;assert.ok(validBuild(1,b));

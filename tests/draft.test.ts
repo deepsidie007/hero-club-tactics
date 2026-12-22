@@ -19,16 +19,17 @@ test("valid draft is private and locks exactly three starters and two bench",()=
  assert.equal(battle.units[4].side,0);assert.equal(battle.units[8].pos,-1);
 });
 test("bot drafts only from own pool",()=>{for(let i=0;i<20;i++) for(const side of [1,2])assert.ok(validLineup(side,botLineup(side)))});
-test("new hero skills resolve through authoritative combat",()=>{
+test("candidate skills replace temporary placeholders",()=>{
  for(const id of [9,10,11,12]){
- const s=fresh("classic",[a,b]);for(const u of s.units)u.pos=-1;
- const u=s.units[id],t=s.units[id===12?5:id===11?0:11];
- u.pos=63;u.ap=8;u.hp-=15;u.protection=false;s.order=[id];s.round=2;
- const k=map.tiles.findIndex((x,i)=>distance(63,i)===1&&x.ap&&!x.spawn);t.pos=k;t.protection=false;t.hp-=20;
- const r=play(s,u.side,"skill",id===10?63:k);
- assert.ok(r.units[id].cd>0);
- if(id===10){assert.ok(r.units[id].guard);assert.ok(r.units[id].hp>u.hp)}
- else if(id===12)assert.ok(r.units[t.id].hp>t.hp);
- else{assert.ok(r.units[t.id].hp<t.hp);assert.ok(r.units[id].hit);if(id===11)assert.equal(r.units[t.id].slow,2);}
+ const s=fresh("classic",[a,b]);for(const u of s.units){u.pos=-1;u.side=0;u.protection=false;}
+ const u=s.units[id],foe=s.units[0];u.side=1;u.pos=id===12?0:63;u.ap=8;u.moves=3;s.order=[id];s.round=2;
+ const k=id===12?1:map.tiles.findIndex((x,i)=>distance(u.pos,i)===1&&x.ap&&!x.spawn);
+ const target=id===9?u.pos:k;
+ if(id===11){foe.side=2;foe.pos=k;}
+ const r=play(s,1,"skill",target);assert.ok(r.units[id].cd>0);
+ if(id===9)assert.equal(r.units[id].wards[0].amount,12);
+ if(id===10)assert.equal(r.units[id].pos,k);
+ if(id===11){assert.ok(r.units[0].hp<foe.hp);assert.equal(r.units[0].burn,2);}
+ if(id===12)assert.equal(r.objects.find(f=>f.owner===12)?.hp,18);
  }
 });

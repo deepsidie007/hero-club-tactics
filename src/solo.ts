@@ -1,7 +1,7 @@
 import { distance, fresh, play, view, roster,unitStats,unitLevel } from "./hex.js";
 import { map } from "./catalog.js";
 import {mapDef,getFeature,wallAt,extendedTiles} from "./mapFeatures.js";
-import {interactHint,attackHint,branchHint} from "./battleMapMath.js";
+import {interactHint,attackHint,branchHint,skillHint} from "./battleMapMath.js";
 import {activeBranch,attacks,packTargets} from "./growth.js";
 type Battle = ReturnType<typeof fresh>;
 const tiles = extendedTiles;
@@ -40,6 +40,10 @@ export function botStep(s: Battle) {
    else if(n.target==="area")choices=enemies.map(t=>t.pos);
    else if(n.target==="ball")choices=enemies.flatMap(t=>[0,1,2].map(axis=>packTargets(t.pos,axis)));
    else if(n.target==="ally")choices=wounded.map(t=>t.pos);
+   else if(n.target==="line")choices=enemies.flatMap(t=>[0,1,2].map(axis=>packTargets(t.pos,axis)));
+   else if(n.target==="structure")choices=sensed.objects.filter(f=>f.owner===a.id&&f.hp).map(f=>f.pos);
+   else if(n.target==="pairCells"&&enemies.length){const near=tiles.flatMap((t,k)=>distance(a.pos,k)<=2&&t.ap&&!t.zone&&!t.spawn?[k]:[]);choices=near.flatMap(x=>near.filter(y=>distance(x,y)===1).map(y=>packTargets(x,y)));}
+
    else if(n.target==="self"){
     const near=enemies.some(t=>distance(a.pos,t.pos)<=(n.range??2));
     if(attacks(n)?near:a.id===2?!!enemies.length&&a.moves<unitStats(a).mov:a.id===3?near:a.id===5&&lv===8?a.hp>unitStats(a).hp*.6&&near:a.id===5||a.id===8?a.hp<unitStats(a).hp*.65:wounded.length>0||near)choices=[a.pos];
@@ -68,7 +72,7 @@ export function botStep(s: Battle) {
           .filter((x) => distance(a.pos, x.pos) <= 3)
           .reduce((mask, x) => mask | (1 << x.id), 0),
       ]);
-    if ([1,6,9,11].includes(a.id))
+    if ([1,6,11].includes(a.id))
       for (const x of foesInSight) choices.push(["skill", x.pos]);
     if (a.id === 2 && !foesInSight.length) {
       const target = tiles
@@ -80,12 +84,14 @@ export function botStep(s: Battle) {
     if (a.id === 3 && tiles[a.pos].zone) choices.push(["push", a.pos]);
     if (a.id === 5 && foesInSight.some((x) => distance(x.pos, a.pos) === 1))
       choices.push(["skill", a.pos]);
-    if(a.id===10&&!a.guard&&a.hp<unitStats(a).hp)choices.push(["skill",a.pos]);
-    if (a.id === 7 || a.id===12)
+    if(a.id===9&&foesInSight.length)for(const x of seen.filter(x=>x.side===side&&x.id!==8&&!x.wards.some(w=>w.magicOnly)))choices.push(["skill",x.pos]);
+    if(a.id===10&&!tiles[a.pos].zone){for(const k of tiles.flatMap((_,k)=>skillHint(sensed,k)&&distance(k,63)<distance(a.pos,63)?[k]:[]).sort((x,y)=>distance(x,63)-distance(y,63)))choices.push(["skill",k]);}
+    if(a.id===12&&foesInSight.length){for(const k of tiles.flatMap((_,k)=>skillHint(sensed,k)&&distance(k,63)>distance(a.pos,63)&&foesInSight.some(f=>distance(f.pos,k)<=2)?[k]:[]))choices.push(["skill",k]);}
+    if (a.id === 7)
       for (const x of seen
         .filter(
           (x) =>
-            x.side === side && x.id !== 8 && x.hp < unitStats(x).hp && (a.id===12||!x.hot),
+            x.side === side && x.id !== 8 && x.hp < unitStats(x).hp && !x.hot,
         )
         .sort((x, y) => x.hp - y.hp))
         choices.push(["skill", x.pos]);

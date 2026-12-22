@@ -55,10 +55,10 @@ const skills = [
       { name: "生命潮汐师", skills: ["水幕庇护", "潮汐共鸣", "生命潮汐"] },
     ],
   },
-  {core:"烈焰箭",routes:[{name:"火羽",skills:["余烬","爆裂","炎雨"]},{name:"猎手",skills:["追猎","远射","穿云"]}]},
-  {core:"磐石守护",routes:[{name:"铁壁",skills:["岩甲","坚守","石阵"]},{name:"战锤",skills:["震荡","碎岩","裂山"]}]},
-  {core:"霜矛",routes:[{name:"寒霜",skills:["冰晶","冻土","雪暴"]},{name:"控场",skills:["冷锋","冰幕","霜域"]}]},
-  {core:"晨曦祷言",routes:[{name:"圣光",skills:["微光","祈愿","曙光"]},{name:"庇护",skills:["护符","祝福","光盾"]}]},
+  {core:"御魔镜盾",routes:[{name:"御魔守护者",skills:["镜盾精通","折光守护","万镜领域"]},{name:"破魔审判者",skills:["破镜斩","魔力瓦解","破咒裁决"]}]},
+  {core:"影步",routes:[{name:"暗影猎杀者",skills:["孤影突刺","弱点洞察","暗夜处决"]},{name:"断脉刺客",skills:["断脉","经脉封锁","封命之刃"]}]},
+  {core:"炎火弹",routes:[{name:"烈焰毁灭者",skills:["余烬","炎爆术","天火降临"]},{name:"焚地掌控者",skills:["燃烧领域","灼热大地","烈焰封路"]}]},
+  {core:"机械路障",routes:[{name:"阵地工程师",skills:["高级工事","紧急修复","战场封锁"]},{name:"破阵炮手",skills:["穿甲弩炮","破械专家","绞索重炮"]}]},
 ];
 export function damage(
   attack: number,
@@ -210,9 +210,9 @@ export const heroes = [
     spd: 80,
     vis: 3,
   },
-  {id:"flame",name:"烬羽",hp:68,atk:10,matk:0,def:5,mdef:6,mov:3,rng:3,spd:100,vis:3},
-  {id:"stone",name:"磐卫",hp:105,atk:7,matk:0,def:14,mdef:8,mov:2,rng:1,spd:50,vis:2},
-  {id:"frost",name:"霜语",hp:72,atk:0,matk:10,def:5,mdef:9,mov:3,rng:3,spd:78,vis:3},
-  {id:"dawn",name:"晨曦",hp:83,atk:2,matk:7,def:7,mdef:10,mov:3,rng:2,spd:88,vis:3},
+  {id:"mirror",name:"镜卫·玄镜",hp:82,atk:8,matk:0,def:8,mdef:11,mov:3,rng:1,spd:65,vis:3},
+  {id:"night",name:"夜刃·无影",hp:70,atk:9,matk:0,def:5,mdef:5,mov:4,rng:1,spd:105,vis:3},
+  {id:"flame",name:"烬羽·赤瞳",hp:73,atk:0,matk:8,def:5,mdef:6,mov:3,rng:3,spd:78,vis:3},
+  {id:"mechanic",name:"机枢·墨工",hp:78,atk:7,matk:0,def:7,mdef:6,mov:3,rng:3,spd:82,vis:3},
 ].map((hero, i) => ({ ...hero, ...skills[i] }));
 

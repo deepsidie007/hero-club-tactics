@@ -1,7 +1,7 @@
 import {map} from "./catalog.js";
 export type MapId="classic"|"river"|"ruins"|"grove"|"frontier";
 export type FeatureKind="wall"|"portal"|"trap"|"spring";
-export type Feature={kind:FeatureKind;pos:number;hp?:number;link?:number;readyRound?:number};
+export type Feature={kind:FeatureKind;pos:number;hp?:number;link?:number;readyRound?:number;owner?:number;turns?:number;maxHP?:number};
 type Tile=typeof map.tiles[number];
 // Stable IDs: the original 127 tiles stay unchanged; the two outer rings append 90 tiles.
 const extra:Tile[]=[];

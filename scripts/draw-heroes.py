@@ -122,3 +122,9 @@ d.line([(10,25),(20,23),(29,24),(36,22)],fill="#f4e8c7",width=3)
 for x in [17,21,25,29]:d.line([(x,25),(x-1,29)],fill="#303847",width=2)
 d.rectangle((40,19,42,21),fill="#75ffdf");d.line([(7,26),(3,17),(7,17),(11,23)],fill="#d8d6bb",width=2)
 im.save(OUT/"wolf.png")
+
+# Candidate batch original pixel silhouettes
+draw_hero(0,"mirror","#29486c","#789db5","#d7f4ff","#d4c2f7")
+draw_hero(5,"night","#2b2341","#634680","#b394df","#81dbd1")
+draw_hero(3,"flame","#662d24","#b64a24","#ff9750","#ffe088")
+draw_hero(2,"mechanic","#473d32","#997340","#e4b96f","#8bd1c2")

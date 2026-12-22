@@ -22,7 +22,7 @@ export function lockDraft(d:Draft,side:number,lineup:unknown){
 export function draftView(d:Draft,side:number){return {phase:d.phase,mapId:d.mapId,version:d.version,side,pool:pools[side],lineup:d.picks[side-1],savedBuilds:d.saved?.[side-1]??{},opponentReady:!!d.picks[2-side]}}
 export function botLineup(side:number,level=2):Lineup{
   const ids=[...pools[side]];for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-  return {starters:ids.slice(0,3),bench:ids.slice(3,5),...(level>2?{builds:Object.fromEntries(ids.slice(0,5).filter(id=>id<8).map(id=>[id,{...defaultBuild(id),level:Math.min(8,level),route:level>=4?(Math.random()<.5?0:1):null}]))}:{})};
+  return {starters:ids.slice(0,3),bench:ids.slice(3,5),...(level>2?{builds:Object.fromEntries(ids.slice(0,5).filter(id=>id!==8).map(id=>[id,{...defaultBuild(id),level:Math.min(8,level),route:level>=4?(Math.random()<.5?0:1):null}]))}:{})};
 }
 
 export function savedBuilds(s:ReturnType<typeof fresh>):Draft["saved"]{return [1,2].map(side=>({...s.practiceBuilds?.[side-1],...Object.fromEntries(s.units.filter(u=>u.side===side&&validBuild(u.id,u.build)).map(u=>[u.id,u.build]))})) as Draft["saved"]}

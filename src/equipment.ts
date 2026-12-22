@@ -5,7 +5,7 @@ export type Loadout={items:Partial<Record<typeof slots[number],Gear>>;medkit?:bo
 export const blankLoadout=():Loadout=>({items:{}});
 export const templates=equipment.slice(1);
 export const template=(name:string)=>templates.find(r=>r[1]===name);
-export const isMagic=(id:number)=>[1,3,7,11,12].includes(id);
+export const isMagic=(id:number)=>[1,3,7,11].includes(id);
 const zero=()=>({hp:0,atk:0,matk:0,def:0,mdef:0,spd:0,vis:0,mov:0,phys:0,magic:0,percent:0,crit:0,tenacity:0});
 type Bonus=ReturnType<typeof zero>;
 const statKeys:Record<string,keyof Bonus>={HP:"hp",ATK:"atk",MATK:"matk",DEF:"def",MDEF:"mdef",SPD:"spd",VIS:"vis",MOV:"mov",物穿:"phys",法穿:"magic",暴击率:"crit",百分穿透:"percent",韧性:"tenacity"};
@@ -49,7 +49,7 @@ export function gearSummary(id:number,l:Loadout|undefined):GearSummary{
  return {bonus:b,score,cost,sell,sets,effects:[...effects],issues};
 }
 export function validLoadout(id:number,l:unknown):l is Loadout{
- if(!l||typeof l!=="object"||Array.isArray(l)||id<0||id>=8)return false;
+ if(!l||typeof l!=="object"||Array.isArray(l)||id<0||id===8||id>12)return false;
  const x=l as Loadout;if(Object.keys(x).some(k=>!["items","medkit"].includes(k))||!x.items||typeof x.items!=="object"||Array.isArray(x.items)||x.medkit!==undefined&&typeof x.medkit!=="boolean")return false;
  for(const [slot,g] of Object.entries(x.items)){
   if(!slots.includes(slot as any)||!g||typeof g!=="object"||Array.isArray(g)||Object.keys(g).some(k=>!["name","unlocked","level","mod"].includes(k))||typeof g.name!=="string"||template(g.name)?.[0]!==slot||!Number.isInteger(g.unlocked)||g.unlocked<0||g.unlocked>3||!Number.isInteger(g.level)||g.level<0||g.level>g.unlocked||g.mod!==undefined&&(g.unlocked!==3||!["def","mdef"].includes(g.mod)))return false;
