@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=(profile,mode,seed,kite=false)=>JSON.parse(readFileSync('docs/v319-'+profile+'-'+mode+'-'+seed+(kite?'-kite':'')+'.json','utf8'));
+const runs=[read('baseline','all',319000),read('light','duel',319000),read('focused','all',319000)];
+const holds=['baseline','focused'].flatMap(p=>[read(p,'duel',319701),read(p,'duel',319701,true)]);
+const key=c=>[c.a,c.b,c.format,c.tier,c.map,c.seed].join('|');
+assert.deepEqual(runs[0].cases.map(key),runs[2].cases.map(key));assert.deepEqual(runs[0].cases.filter(c=>c.format===1&&c.tier===0).map(key),runs[1].cases.map(key));for(const r of holds)assert.deepEqual(r.cases.map(key),holds[0].cases.map(key));
+const labels={baseline:'V3.0.18 原版',light:'A · 轻度属性实验',focused:'B · 重点属性实验'};
+function rates(r,tier){return r.heroes.map(h=>({id:h.id,...Object.fromEntries(Object.entries(h.duel.find(d=>d.tier===tier)).filter(([k])=>k!=='tier'))}));}
+function profile(r){const ids=r.heroes.map(h=>h.id),tiers=r.tiers.map(tier=>{const m=r.cases.filter(c=>c.format===1&&c.tier===tier);return {tier,rates:rates(r,tier),matrix:ids.flatMap(a=>ids.filter(b=>b!==a).map(b=>{const matches=m.filter(c=>[...c.a,...c.b].includes(a)&&[...c.a,...c.b].includes(b));return {a,b,wins:matches.filter(c=>c.winner===(c.a.includes(a)?1:2)).length,losses:matches.filter(c=>c.winner&&c.winner!==(c.a.includes(a)?1:2)).length,unfinished:matches.filter(c=>!c.winner).length}}))}});
+ const teams=[3,5].flatMap(format=>r.tiers.flatMap(tier=>{const m=r.cases.filter(c=>c.format===format&&c.tier===tier);if(!m.length)return [];return [{format,tier,total:m.length,settled:m.filter(c=>c.winner).length,meanRound:m.reduce((sum,c)=>sum+c.round,0)/m.length,heroes:ids.map(id=>{const played=m.filter(c=>c.a.includes(id)||c.b.includes(id));const mean=k=>played.length?played.reduce((s,c)=>s+(c.contributions.find(h=>h.id===id)?.[k]??0),0)/played.length:0;return {id,games:played.length,wins:played.filter(c=>c.winner===(c.a.includes(id)?1:2)).length,unfinished:played.filter(c=>!c.winner).length,damage:mean('damage'),healing:mean('healing'),scoring:mean('scoringRounds')}})}]}));
+ const boneGames=r.cases.filter(c=>c.format===1&&c.tier===0&&(c.a.includes(1)||c.b.includes(1))),sumDamage=id=>boneGames.reduce((sum,c)=>sum+(c.contributions.find(h=>h.id===id)?.damage??0),0);
+ return {wolf:{games:boneGames.length,damage:sumDamage(8),ownerDamage:sumDamage(1),deaths:boneGames.reduce((sum,c)=>sum+(c.contributions.find(h=>h.id===8)?.deaths??0),0)},id:r.profile,label:labels[r.profile],changes:r.changes,tiers,teams,total:r.cases.length,settled:r.cases.filter(c=>c.winner).length};
+}
+const report={version:'3.0.19',initialProfile:'focused',profiles:runs.map(profile),holdout:holds.map(r=>({profile:r.profile,policy:r.policy??'standard',total:r.cases.length,settled:r.cases.filter(c=>c.winner).length,rates:rates(r,0)})),note:'同种子、镜像阵营、无装备；Lv.2 空点，Lv.8 两条路线分别测、优先分配进攻点。单挑诊断250操作，团队45轮或1800操作，未决保留；不改变实际赛制。30%–70% 仅作为单挑调查参考，不要求所有角色胜率相同。候选 A/B 未通过平衡验收，不应用于生产。'};
+writeFileSync('public/balance319.json',JSON.stringify(report));
+const compact=(r)=>({profile:r.profile,policy:r.policy??'standard',seedBase:r.seedBase,tiers:r.tiers,columns:['a','b','format','tier','map','seed','winner','round','actions','score'],cases:r.cases.map(c=>[c.a,c.b,c.format,c.tier,c.map,c.seed,c.winner,c.round,c.actions,c.score])});
+writeFileSync('docs/v319-runs.json',JSON.stringify([...runs,...holds].map(compact)));
+console.log(JSON.stringify({profiles:report.profiles.map(p=>({id:p.id,total:p.total,settled:p.settled,rates:p.tiers.map(t=>({tier:t.tier,rates:t.rates.filter(r=>[1,2,5,12].includes(r.id))})),teams:p.teams.map(({heroes,...x})=>x)})),holdout:report.holdout.map(h=>({...h,rates:h.rates.filter(r=>[1,2,5,12].includes(r.id))}))},null,2));
