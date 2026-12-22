@@ -12,3 +12,5 @@ function board(id:number,targetId:number){
 test("pursuit leaves altar to reach a visible enemy rather than ending in place",()=>{const {s,a,t}=board(10,7);const n=tacticalStep(s,"pursuit");assert.ok(distance(n.units[10].pos,t.pos)<distance(a.pos,t.pos));assert.ok(n.units[10].ap>=0);});
 test("pursuit chooses a visible target without any full state input",()=>{const {s}=board(11,5);const v=view(s,1);const p=plan(v,"pursuit");assert.ok(p.some(c=>c.action==="attack"||c.action==="skill"));assert.ok(p.every(c=>Number.isFinite(c.score)));});
 test("fire mage does not pick an AoE when it would hit as many allies as foes",()=>{const {s,t}=board(11,5);const friend=s.units[9];Object.assign(friend,{side:1,pos:pos(1,1)});const p=plan(view(s,1),"objective");assert.ok(!p.some(c=>c.action==="branch8"));});
+
+test("duel without altar has finite movement choices and can approach an unseen foe",()=>{const s=fresh("duel",[{starters:[5],bench:[]},{starters:[10],bench:[]}],{mode:1});const side=s.units[s.order[0]].side;const choices=plan(view(s,side),"pursuit");assert.ok(choices.some(c=>c.action==="move"));assert.ok(choices.every(c=>Number.isFinite(c.score)));});

@@ -34,7 +34,9 @@ function safety(v:BattleView,a:Unit,p:number,foes:Unit[]){
 }
 function positionValue(v:BattleView,a:Unit,p:number,foes:Unit[],policy:Policy){
  const tiles=mapDef(v.mapId).tiles, h=unitStats(a), friends=v.units.filter(x=>x.side===a.side&&x.id!==a.id&&!x.under&&x.id!==8);
- const zoneDist=Math.min(...tiles.flatMap((t,i)=>t.zone?[near(p,i)]:[]));
+ // Duels have no altar: use the centre only as an exploration target, not a scoring zone.
+ const goals=tiles.flatMap((t,i)=>t.zone?[i]:[]);
+ const zoneDist=goals.length?Math.min(...goals.map(i=>near(p,i))):near(p,tiles.findIndex(t=>t.q===0&&t.r===0));
  let val=policy==="objective"?(tiles[p].zone?8:-zoneDist*1.7):tiles[p].zone?1:-zoneDist*.25;
  if(a.id===8)val=tiles[p].zone?0:-zoneDist*.35;
  if(!foes.length)return (tiles[p].zone?8:-zoneDist*2.2)-safety(v,a,p,foes);
