@@ -1,3 +1,4 @@
+import MatchReport from "./MatchReport";
 import {gearOf,gearActions,skillCost,isSpell,slots} from "./equipment";
 import DraftScreen from "./DraftScreen";
 import {botLineup} from "./draft";
@@ -233,7 +234,7 @@ export function Practice({ world, exit, api }: any) {
       else act("draftLock",undefined,line);
     }}/></main>
   }
-  if(s?.phase==="finished")return <main><h1>赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><button onClick={exit}>返回赛季中心</button></main>;
+  if(s?.phase==="finished")return <main><h1>赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><MatchReport report={s.report}/><button onClick={exit}>返回赛季中心</button></main>;
   if (!s)
     return (
       <main>
@@ -354,7 +355,7 @@ export function Practice({ world, exit, api }: any) {
           </div>
           <div className="dock-actions">
           {s.winner ? (
-            world.seasonBattle?<button onClick={exit}>返回赛季中心</button>:<><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
+            world.seasonBattle?<button onClick={exit}>返回赛季中心</button>:<><MatchReport report={s.report}/><select aria-label="选择下一局地图" value={mapIndex} onChange={e=>setMapIndex(Number(e.target.value))}>{mapChoices.map((id,i)=><option key={id} value={i}>{mapDef(id).name}</option>)}</select><button onClick={() => act("again",mapIndex)}>再开一局</button></>
           ) : (
             <>
               <p className="target-info">

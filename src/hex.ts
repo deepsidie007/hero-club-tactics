@@ -1,3 +1,4 @@
+import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport} from "./matchStats.js";
 import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "./equipment.js";
 import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type HeroBuild,validBuild} from "./growth.js";
 import {statuses310,migrate310,totalShield,ward,absorb,slow,strongestSlow,type Zone} from "./status310.js";
@@ -122,6 +123,7 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup],options
     holes: [] as { pos: number; hp: number; done: boolean }[],
     scan: { pos: -1, until: 0 },
     history: [[],[]] as Journal,
+    metrics:newMetrics(),
     zones:[] as Zone[],
     practiceBuilds: [lineups?.[0].builds??{},lineups?.[1].builds??{}] as [Record<number,HeroBuild>,Record<number,HeroBuild>],
   };
@@ -136,6 +138,7 @@ export function upgrade(s: State) {
   s.objects ??= newFeatures(s.mapId);
   s.holes ??= [];s.zones??=[];
   s.history ??= [[],[]];
+  s.metrics??=newMetrics(s.version);
   s.scan ??= { pos: -1, until: 0 };
   for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState()))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
   return s;
@@ -240,8 +243,8 @@ function begin(s: State) {
   u.gearAim=false;u.gearFree=false;u.gearEscape=hasGear(u,"脱战步")&&alive(s).some(v=>v.side!==u.side&&distance(v.pos,u.pos)===1);
   u.wards=u.wards.filter(w=>!w.start);u.wolfFragile=false;u.guardedWolf=false;
   u.rootShares=0;u.hunt=false;u.movedCount=0;u.movePenalty=0;
-  if(u.bleed){u.bleed--;directDamage(s,u,3);if(!u.hp){advance(s);return;}}
-  if(u.burn){u.burn--;directDamage(s,u,u.burnDamage);if(!u.burn)u.burnDamage=0;if(!u.hp){advance(s);return;}}
+  if(u.bleed){u.bleed--;directDamage(s,u,3,s.units[5]);if(!u.hp){advance(s);return;}}
+  if(u.burn){u.burn--;directDamage(s,u,u.burnDamage,s.units[11]);if(!u.burn)u.burnDamage=0;if(!u.hp){advance(s);return;}}
   if(u.id===3)detonateBall(s,u);
   if(!u.hp){advance(s);return;}
   s.zones=s.zones.filter(z=>z.owner!==u.id||--z.turns>0);
@@ -253,7 +256,7 @@ function begin(s: State) {
   u.moved=false;u.bloodHealRound=0;
   u.exited = u.entered = u.interacted = false;
   if (u.hot) {
-    recover(s, u, u.hotAmount);
+    recover(s, u, u.hotAmount,s.units[7]);
     u.hot--;
   }
   if (u.id === 4) for (const h of s.holes) h.done = true;
@@ -270,13 +273,9 @@ function advance(s: State) {
     return;
   }
   do {
-    const counts = [1, 2].map(
-      (side) =>
-        alive(s).filter(
-          (u) =>
-            u.side === side && u.id !== 8 && !u.protection && tile(s,u.pos).zone,
-        ).length,
-    );
+    const occupants=alive(s).filter(u=>u.id!==8&&!u.protection&&tile(s,u.pos).zone);
+    const counts=[1,2].map(side=>occupants.filter(u=>u.side===side).length);
+    if(s.mode!==1)metricAltar(s.metrics,occupants,counts[0]===counts[1]?0:counts[0]>counts[1]?1:2);
     if (s.mode!==1 && counts[0] !== counts[1]) {
       const i = counts[0] > counts[1] ? 0 : 1;
       s.score[i]++;
@@ -325,7 +324,7 @@ function fireStep(s:State,u:Unit){
  for(const z of activeZones(s,u,"fire")){z.hits??={};z.lastRound??={};
   if((z.hits[u.id]??0)>=2||z.lastRound[u.id]===s.round)continue;
   z.hits[u.id]=(z.hits[u.id]??0)+1;z.lastRound[u.id]=s.round;
-  directDamage(s,u,z.value);if(!u.hp)return;if(z.slow)slow(u,"fire",1,1);
+  directDamage(s,u,z.value,s.units[z.owner]);if(!u.hp)return;if(z.slow)slow(u,"fire",1,1);
  }
 }
 function zoneStep(s:State,u:Unit){
@@ -349,9 +348,10 @@ function beforeGear(t:Unit,d:number){
 function afterGear(t:Unit,old:number){
  if(t.hp>0&&old>unitStats(t).hp/2&&t.hp<=unitStats(t).hp/2&&hasGear(t,"应急盾")&&unused(t,"应急盾")){useGear(t,"应急盾");ward(t,"gearEmergency",5,1,true);}
 }
-function directDamage(s:State,t:Unit,d:number){
+function directDamage(s:State,t:Unit,d:number,source?:Unit){
  if(!t.hp||t.pos<0)return;
  const old=t.hp,pos=t.pos,seen=seenSides(s,t);beforeGear(t,d);t.hp=Math.max(0,t.hp-absorb(t,d));afterGear(t,old);
+ metricDamage(s.metrics,t,old-t.hp,source,!t.hp);
  for(const side of [1,2])if(seen[side-1])report(s,side,{kind:"strike",strike:"skill",target:t.id,to:pos,amount:old-t.hp,lethal:!t.hp});
  if(!t.hp)kill(s,t);
 }
@@ -382,10 +382,11 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
   beforeGear(t,rolled);let rem=absorb(t,rolled,magic);
   const leaf=s.units[6];
   if(rem>0&&t.id!==6&&t.id!==8&&leaf.hp>=unitStats(leaf).hp*.2&&leaf.pos>=0&&!leaf.under&&leaf.side===t.side&&hasNode(leaf,1,6)&&leaf.rootShares<2&&distance(leaf.pos,t.pos)===1){
-   const share=Math.floor(rem*.3);if(share>0){rem-=share;leaf.rootShares++;directDamage(s,leaf,share);}
+   const share=Math.floor(rem*.3);if(share>0){rem-=share;leaf.rootShares++;directDamage(s,leaf,share,u);}
   }
   t.hp=Math.max(0,t.hp-rem);afterGear(t,oldHp);
   const dealt=oldHp-t.hp;
+  metricDamage(s.metrics,t,dealt,u,!t.hp);
   if(basic&&u.hp>0&&dealt>0){
    if(u.gearLifestealRound!==s.round){u.gearLifestealRound=s.round;u.gearLifesteal=0;}
    let healing=hasGear(u,"汲取")?Math.min(3,Math.floor(dealt*.2)):0;
@@ -411,9 +412,9 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
     kill(s,t);
     if(u.id===5&&hasNode(u,0,6)&&t.id!==8&&u.bloodHealRound!==s.round){u.bloodHealRound=s.round;recover(s,u,Math.floor(a.hp*.15));}
   }
-  if(chase){useGear(u,"追猎",s.round);directDamage(s,t,2);}
-  if(reflect&&u.hp&&u.pos>=0)directDamage(s,u,2);
-  if(!opts.delayed&&thorn&&u.hp&&u.pos>=0&&melee(u)&&distance(from,to)===1&&(kind==="attack"||kind==="skill"))directDamage(s,u,2);
+  if(chase){useGear(u,"追猎",s.round);directDamage(s,t,2,u);}
+  if(reflect&&u.hp&&u.pos>=0)directDamage(s,u,2,t);
+  if(!opts.delayed&&thorn&&u.hp&&u.pos>=0&&melee(u)&&distance(from,to)===1&&(kind==="attack"||kind==="skill"))directDamage(s,u,2,t);
 }
 function detonateBall(s:State,u:Unit){
  const field=s.zones.find(z=>z.owner===u.id&&z.kind==="ball");if(!field)return;
@@ -437,7 +438,7 @@ function kill(s:State,t:Unit){
     s.zones=s.zones.filter(z=>z.owner!==t.id);s.objects=s.objects.filter(f=>f.owner!==t.id);
     Object.assign(t, effects(),statuses310(), { cd: t.cd,shield:0,shieldTurns:0,weak:0,healCut:0,tauntWeak:false,tauntVulnerable:false });
     t.pos = -1;
-    t.deaths++;
+    t.deaths++;metricDeath(s.metrics,t);
     if(s.mode===1&&t.id!==8&&!s.winner)s.winner=3-t.side;
     t.ready = t.id===8?s.round+Math.max(1,(unitLevel(t)>=2?2:3)-(wolfGuard?1:0)):s.round+1+Math.min(t.deaths+1,5);
     if (t.id === 1) {
@@ -448,7 +449,7 @@ function kill(s:State,t:Unit){
 function trapEntry(s:State,u:Unit){
   if(u.pos<0||u.hp<=0||u.under||getFeature(s,u.pos)?.kind!=="trap")return;
   const k=u.pos,old=u.hp,seen=seenSides(s,u);
-  u.hp=Math.max(0,u.hp-8);afterGear(u,old);
+  u.hp=Math.max(0,u.hp-8);afterGear(u,old);metricDamage(s.metrics,u,old-u.hp);
   for(const side of [1,2])if(seen[side-1])report(s,side,{kind:"trap",target:u.id,to:k,amount:old-u.hp,lethal:!u.hp});
   if(!u.hp)kill(s,u);
 }
@@ -466,7 +467,7 @@ function interact(s:State,u:Unit,k:number){
     }
   }else if(f.kind==="spring"){
     if((f.readyRound??1)>s.round||u.hp>=unitStats(u).hp)throw Error("圣泉不可用");
-    f.readyRound=s.round+2;recover(s,u,12);
+    f.readyRound=s.round+2;recover(s,u,12,null);
     for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"spring",actor:u.id,to:k});
   }else throw Error("机关不可用");
   u.ap-=2;u.interacted=true;
@@ -487,13 +488,14 @@ export const help = [
   "瞬移2格内可见合法空地，不扣MOV，落地触发陷阱。","110%法攻，灼烧两次各2点。",
   "相邻空格建造18HP路障，阻碍移动与视线，持续2次自身行动。",
 ];
-function recover(s:State,t: Unit, amount: number) {
+function recover(s:State,t: Unit, amount: number,source:Unit|null=t) {
   if(t.hp<=0)return;
   const old=t.hp;
   t.hp = Math.min(
     unitStats(t).hp,
     t.hp + Math.floor(amount * (1-(t.rage?.2:0)+(t.id===5&&hasNode(t,1,6)?.2:0))*(1-Math.max(t.healCut?.5:0,t.wound))+1e-9),
   );
+  metricHeal(s.metrics,t,t.hp-old,source??undefined);
   if(t.hp>old)for(const side of [1,2])if(seenBy(s,t,side))
     report(s,side,{kind:"heal",target:t.id,to:t.pos,amount:t.hp-old});
 }
@@ -560,8 +562,8 @@ function displace(s: State, u: Unit, t: Unit, push: boolean,steps=2) {
 function allies(s:State,u:Unit,r:number,origin=u.pos){return alive(s).filter(x=>x.side===u.side&&x.id!==8&&distance(origin,x.pos)<=r).sort((a,b)=>a.hp/unitStats(a).hp-b.hp/unitStats(b).hp||distance(origin,a.pos)-distance(origin,b.pos)||a.id-b.id);}
 function leafHeal(s:State,u:Unit,core:boolean){
  const amount=unitStats(u).matk*(core?1:.5),others=allies(s,u,1).filter(x=>x!==u);
- recover(s,u,amount*(core&&hasNode(u,0,6)&&!others.length?1.5:1));if(others[0])recover(s,others[0],amount);
- if(core&&hasNode(u,0,6)&&others[1])recover(s,others[1],amount*.5);
+ recover(s,u,amount*(core&&hasNode(u,0,6)&&!others.length?1.5:1));if(others[0])recover(s,others[0],amount,u);
+ if(core&&hasNode(u,0,6)&&others[1])recover(s,others[1],amount*.5,u);
 }
 function cast(s: State, u: Unit, k: number, push: boolean) {
   const id = u.id,
@@ -813,7 +815,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
   else{const t=target!;strike(s,u,t,level===4?1.5:t.hp<unitStats(t).hp/2?2.5:2,"skill");if(level===4&&t.hp)t.bleed=2;if(level===8&&!t.hp)u.ap=Math.min(8,u.ap+2);respond(s,u,t);}
  }else if(u.id===6){
   const m=unitStats(u).matk;
-  if(n.route===0){for(const t of allies(s,u,2)){recover(s,t,m*1.8);t.slows=[];t.extraMoveAP=0;}}
+  if(n.route===0){for(const t of allies(s,u,2)){recover(s,t,m*1.8,u);t.slows=[];t.extraMoveAP=0;}}
   else if(level===4)ward(u,"thorn",Math.floor(m*1.5),2);
   else{field("wood",u.pos,2,Math.floor(m));for(const t of allies(s,u,2))zoneStep(s,t);}
  }else if(u.id===7){
@@ -823,7 +825,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
    else if(level===6)field("ice",k,1);
    else for(const t of area(k,2)){if(!u.hp)break;if(!t.hp||t.pos<0)continue;const cold=t.slows.some(x=>x.source==="cold");strike(s,u,t,1.2,"skill",{snapshot});if(t.hp){slow(t,"tide",2,1);if(cold)t.extraMoveAP=2;}}
   }else if(level===4)ward(target!,"water",Math.floor(m*1.5),2);
-  else for(const t of allies(s,u,2)){recover(s,t,m*1.6);ward(t,"water",Math.floor(m*.8),1);}
+  else for(const t of allies(s,u,2)){recover(s,t,m*1.6,u);ward(t,"water",Math.floor(m*.8),1);}
  }else return fail();
 }
 function burrow(s: State, u: Unit, k: number, action: string) {
@@ -893,6 +895,7 @@ export function view(s: State, side: number) {
     score: s.score,
     version: s.version,
     winner: s.winner,
+    report:finishedReport(s),
     actor: actor && units.includes(actor) ? actor.id : null,
     turn: actor?.side,
     initiative:s.order.filter(id=>units.includes(s.units[id])),
@@ -1061,6 +1064,7 @@ export function play(original: State, side: number, action: string, k: number) {
     u.ap = 0;
     advance(s);
   }
+  metricAct(s.metrics,u);
   s.version++;
   return s;
 }

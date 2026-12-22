@@ -1,14 +1,15 @@
+import {finishedReport,type MatchReport} from "./matchStats.js";
 import {careerView} from "./career.js";
 import {createRecruit,applyRecruit,advanceExpired,recruitPool,counts,type Side,type Recruit} from "./recruitment.js";
 import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.17-candidate";
+export const version="3.0.18-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];
-export type Fixture={id:number;format:Format;extra:boolean;result?:Outcome;score?:number[];participants?:Pair<number[]>;reward?:Pair<number>};
+export type Fixture={id:number;format:Format;extra:boolean;result?:Outcome;score?:number[];participants?:Pair<number[]>;reward?:Pair<number>;report?:MatchReport};
 type Battle=ReturnType<typeof fresh>;
 type Preparation={fixture:number;phase:"ban"|"lineup"|"deploy"|"battle";bans:Pair<MapId|null>;mapId:MapId|null;lineups:Pair<Lineup|null>;deploy:Pair<number[]|null>;battle:Battle|null;played:Pair<number[]>};
 type Archive={number:number;fixtures:Fixture[];points:Pair<number>;wins:Pair<number>;champion:Outcome;cash:Pair<number>;draft:Pair<number>;recruit:Recruit};
@@ -32,7 +33,7 @@ function credit(s:Season,side:Side,amount:number,fixture:number,reason:string){
 export function settle(s:Season,result:Outcome,score:number[],participants:Pair<number[]>){
  const f=active(s);if(!f||!s.current||s.current.fixture!==f.id||f.result!==undefined)fail("赛事已结算或未开赛");
  if(![0,1,2].includes(result))fail("赛果无效");
- f.result=result;f.score=[...score];f.participants=structuredClone(participants);f.reward=[0,0];
+ f.result=result;f.score=[...score];f.participants=structuredClone(participants);f.reward=[0,0];f.report=s.current.battle?finishedReport(s.current.battle):undefined;
  if(!f.extra){
   for(const side of [0,1] as const){const idx=result===0?1:result===side+1?0:2;const n=prize[f.format][idx];s.points[side]+=points[f.format][idx];if(idx===0)s.wins[side]++;credit(s,side,n,f.id,"比赛奖励");s.fragments[side]++;f.reward[side]=n;
    for(const h of owned(s,side))if(participants[side].includes(h.id))h.played++;

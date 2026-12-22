@@ -36,12 +36,23 @@ function positionValue(v:BattleView,a:Unit,p:number,foes:Unit[],policy:Policy){
  const tiles=mapDef(v.mapId).tiles, h=unitStats(a), friends=v.units.filter(x=>x.side===a.side&&x.id!==a.id&&!x.under&&x.id!==8);
  // Duels have no altar: use the centre only as an exploration target, not a scoring zone.
  const goals=tiles.flatMap((t,i)=>t.zone?[i]:[]);
- const zoneDist=goals.length?Math.min(...goals.map(i=>near(p,i))):near(p,tiles.findIndex(t=>t.q===0&&t.r===0));
- let val=policy==="objective"?(tiles[p].zone?8:-zoneDist*1.7):tiles[p].zone?1:-zoneDist*.25;
+ const openGoals=goals.filter(i=>i===p||!friends.some(f=>f.pos===i));
+ const zoneDist=goals.length?Math.min(...(openGoals.length?openGoals:goals).map(i=>near(p,i))):near(p,tiles.findIndex(t=>t.q===0&&t.r===0));
+ const alliedZone=friends.filter(f=>!f.protection&&tiles[f.pos].zone).length;
+ const enemyZone=foes.filter(f=>f.id!==8&&tiles[f.pos].zone).length;
+ const pressure=policy==="objective"&&goals.length>0;
+ const needZone=alliedZone<=enemyZone;
+ let val=pressure?(tiles[p].zone?(needZone?16:9):-zoneDist*(needZone?3.3:2.2)):0;
  if(a.id===8)val=tiles[p].zone?0:-zoneDist*.35;
- if(!foes.length)return (tiles[p].zone?8:-zoneDist*2.2)-safety(v,a,p,foes);
+ if(!foes.length){
+  if(pressure&&a.id!==8)return val-safety(v,a,p,foes);
+  // Sweep towards a visible-map exploration destination, including when the centre is occupied.
+  const unseen=tiles.flatMap((t,i)=>t.ap&&!t.spawn&&!v.units.some(x=>x.pos===i)&&near(a.pos,i)<=unitStats(a).vis+3&&near(a.pos,i)>unitStats(a).vis?[i]:[]);
+  const target=unseen.sort((x,y)=>near(x,goals[0]??tiles.findIndex(t=>t.q===0&&t.r===0))-near(y,goals[0]??tiles.findIndex(t=>t.q===0&&t.r===0))||x-y)[0];
+  return (target===undefined?-zoneDist*2.2:-near(p,target)*2.5)-safety(v,a,p,foes);
+ }
  const reachable=foes.map(t=>{const d=near(p,t.pos),line=canSeeLine(v,p,t),rng=aimRange(a,h.rng);return {t,d,line,score:targetWeight(v,a,t,policy)};});
- const best=Math.max(...reachable.map(({d,line,score})=>d<=h.rng&&line?12+score*.4:-(Math.max(0,d-h.rng)*2.3+(!line?3:0))+score*.15));
+ const best=Math.max(...reachable.map(({d,line,score})=>d<=aimRange(a,h.rng)&&line?14+score*.5:-(Math.max(0,d-aimRange(a,h.rng))*3.1+(!line?5:0))+score*.3));
  val+=best;
  if(h.rng>1){const melee=foes.filter(t=>unitStats(t).rng===1);if(melee.some(t=>near(p,t.pos)===1))val-=4;}
  if([0,9].includes(a.id)&&friends.some(t=>near(p,t.pos)<=1))val+=1.2;
@@ -73,8 +84,8 @@ function walk(v:BattleView,a:Unit,foes:Unit[],policy:Policy):Choice[]{
   let score=best-current;
   if(foes.some(t=>unitStats(t).rng===1&&near(t.pos,a.pos)===1&&near(t.pos,first)>1))score-=2.5;
   if(getFeature(v,first)?.kind==="trap")score-=3;
-  if(a.hit&&policy==="objective"&&tiles[a.pos].zone&&!tiles[first].zone)score-=6;
-  if(score>.35)out.push({action:"move",k:first,score:6+score});
+  if(a.hit&&policy==="objective"&&tiles[a.pos].zone&&!tiles[first].zone)score-=8;
+  if(score>.15)out.push({action:"move",k:first,score:9+score});
  }
  return out;
 }
@@ -102,7 +113,10 @@ export function plan(v:BattleView,policy:Policy="objective"):Choice[]{
   if(!a.cd&&unitLevel(a)>=2&&a.id!==8){
    if(a.id===0){const mask=targets.filter(t=>skillHint(v,t.pos)).slice(0,3).reduce((m,t)=>m|(1<<t.id),0);if(mask)add("skill",mask,11+2*targets.filter(t=>mask&(1<<t.id)).length);}
    if([1,6,11].includes(a.id))for(const t of targets)if(skillHint(v,t.pos))add("skill",t.pos,25+targetWeight(v,a,t,policy));
-   if(a.id===2&&!foes.length&&!a.moved){const k=tiles.findIndex(t=>t.zone);if(skillHint(v,k))add("skill",k,8);}
+   if(a.id===2&&!a.moved){
+    const k=tiles.flatMap((t,i)=>skillHint(v,i)?[i]:[]).sort((x,y)=>targets.filter(t=>near(t.pos,y)<=1).length-targets.filter(t=>near(t.pos,x)<=1).length||Number(tiles[y].zone)-Number(tiles[x].zone)||near(a.pos,y)-near(a.pos,x)||x-y)[0];
+    if(k!==undefined&&(!foes.length||targets.some(t=>near(t.pos,k)<=1&&!t.mark)))add("skill",k,foes.length?20:12);
+   }
    if(a.id===3){for(const t of targets)if(skillHint(v,t.pos)&&near(a.pos,t.pos)>1&&policy==="pursuit")add("skill",t.pos,15);
     if(targets.some(t=>near(a.pos,t.pos)===1&&tiles[t.pos].zone)&&tiles[a.pos].zone&&policy==="objective")add("push",a.pos,20);}
    if(a.id===5&&!a.hit&&targets.some(t=>near(a.pos,t.pos)===1)&&skillHint(v,a.pos))add("skill",a.pos,34);
@@ -164,15 +178,23 @@ export function plan(v:BattleView,policy:Policy="objective"):Choice[]{
    }
   }
  }
- if(!a.under&&!choices.some(c=>c.score>=24&&c.action!=="move"))choices.push(...walk(v,a,foes,policy));
- if(!a.under&&!a.guard&&a.id!==8&&a.ap>=2)add("guard",0,foes.some(t=>near(t.pos,a.pos)<=unitStats(t).rng+1)?7:2);
+ if(!a.under&&!choices.some(c=>c.score>=27&&c.action!=="move"))choices.push(...walk(v,a,foes,policy));
+ if(!a.under&&!a.guard&&a.id!==8&&a.ap>=2&&foes.some(t=>near(t.pos,a.pos)<=unitStats(t).rng+unitStats(t).mov))add("guard",0,7);
  add("end",0,0);
  return choices.sort((x,y)=>y.score-x.score||x.action.localeCompare(y.action)||x.k-y.k);
 }
-export function tacticalStep(s:Battle,policy:Policy="objective"){
+export function tacticalStep(s:Battle,policy:Policy=s.mode===1?"pursuit":"objective"){
  if(s.winner)return s;
  const side=s.units[s.order[0]].side;
- const choices=plan(view(s,side),policy);
+ const visible=view(s,side);
+ const recent=visible.events.filter(e=>e.kind==="score").at(-1)?.round??0;
+ const actor=visible.units.find(u=>u.id===visible.actor);
+ const tiles=mapDef(visible.mapId).tiles;
+ const ours=visible.units.filter(u=>u.side===side&&u.id!==8&&!u.under&&!u.protection&&tiles[u.pos].zone).length;
+ const theirs=visible.units.filter(u=>u.side!==side&&u.id!==8&&!u.under&&!u.protection&&tiles[u.pos].zone).length;
+ // Break a public scoring drought with reserve/flank pressure, without exposing hidden information.
+ const flank=policy==="objective"&&s.mode!==1&&visible.round-recent>=4&&actor&&(!tiles[actor.pos].zone||ours>theirs+1)&&ours>=theirs;
+ const choices=plan(visible,flank?"pursuit":policy);
  for(const c of choices)try{return play(s,side,c.action,c.k)}catch{/* fog or validation changed; try next ranked legal action */}
  return play(s,side,"end",0);
 }

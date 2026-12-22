@@ -92,7 +92,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   const v=seasonView(s,side,kind==="season"||kind==="recruit");
   let result:any={...v,clubs,formalLocked:!formal,formal};
   if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?h:{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal,formal,locked:!!s.current};}
-  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,version:1000000+s.version};}}
+  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,version:1000000+s.version};}}
   await c.query("COMMIT");return r.json(result);
  }catch(e){await c.query("ROLLBACK");if(e instanceof Reject)return r.status(422).json({error:e.message});throw e;}finally{c.release();}
  };

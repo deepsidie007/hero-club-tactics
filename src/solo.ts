@@ -164,4 +164,4 @@ export function legacyBotStep(s: Battle) {
   return play(s, side, "end", 0);
 }
 
-export function botStep(s:Battle){return tacticalStep(s,"objective");}
+export function botStep(s:Battle){return tacticalStep(s);}

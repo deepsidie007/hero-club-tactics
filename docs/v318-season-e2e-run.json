@@ -1,0 +1,147 @@
+{
+    "fixtures": [
+        {
+            "id": 1,
+            "format": 5,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 159,
+            "map": "arena5Grove"
+        },
+        {
+            "id": 2,
+            "format": 5,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 159,
+            "map": "arena5Grove"
+        },
+        {
+            "id": 3,
+            "format": 5,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 159,
+            "map": "arena5Grove"
+        },
+        {
+            "id": 4,
+            "format": 3,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 83,
+            "map": "grove"
+        },
+        {
+            "id": 5,
+            "format": 3,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 83,
+            "map": "ruins"
+        },
+        {
+            "id": 6,
+            "format": 3,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 83,
+            "map": "ruins"
+        },
+        {
+            "id": 7,
+            "format": 1,
+            "extra": false,
+            "winner": 2,
+            "score": [
+                0,
+                0
+            ],
+            "actions": 47,
+            "map": "duelGrove"
+        },
+        {
+            "id": 8,
+            "format": 3,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 83,
+            "map": "grove"
+        },
+        {
+            "id": 9,
+            "format": 5,
+            "extra": false,
+            "winner": 1,
+            "score": [
+                12,
+                0
+            ],
+            "actions": 159,
+            "map": "arena5Grove"
+        },
+        {
+            "id": 10,
+            "format": 1,
+            "extra": false,
+            "winner": 2,
+            "score": [
+                0,
+                0
+            ],
+            "actions": 49,
+            "map": "duelGrove"
+        }
+    ],
+    "champion": 1,
+    "rewards": [
+        {
+            "kind": "\u6838\u5fc3",
+            "count": 2
+        },
+        {
+            "kind": "\u6bd4\u8d5b\u5956\u52b1",
+            "count": 20
+        },
+        {
+            "kind": "\u788e\u7247",
+            "count": 20
+        },
+        {
+            "kind": "\u8d5b\u5b63\u5956\u91d1",
+            "count": 2
+        },
+        {
+            "kind": "\u8d5b\u5b63\u843d\u540e\u8865\u8d34",
+            "count": 1
+        }
+    ]
+}
