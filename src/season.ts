@@ -25,7 +25,7 @@ const owned=(s:Season,side:Side)=>s.recruit!.signed.filter(h=>h.owner===side);
 const tuple=<T>(a:T,b:T):Pair<T>=>[a,b];
 export function eligibleRoster(r:Recruit|null){return !!r&&r.phase==="management"&&r.size===12&&r.signed.length===12&&new Set(r.signed.map(h=>h.id)).size===12&&recruitPool(12).every(id=>r.signed.some(h=>h.id===id))&&counts(r).every(n=>n>=5&&n<=7);}
 function credit(s:Season,side:Side,amount:number,fixture:number,reason:string){
- s.recruit!.cash[side]+=amount;s.systemIncome[side]+=amount;s.ledger.push({season:s.number,fixture,side,amount,reason});
+ s.recruit!.cash[side]=Math.round((s.recruit!.cash[side]+amount)*100)/100;s.systemIncome[side]=Math.round((s.systemIncome[side]+amount)*100)/100;s.ledger.push({season:s.number,fixture,side,amount,reason});
 }
 // Called only from trusted battle result or unit tests, never from HTTP client.
 export function settle(s:Season,result:Outcome,score:number[],participants:Pair<number[]>){

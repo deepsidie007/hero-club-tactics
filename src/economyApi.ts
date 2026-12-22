@@ -57,9 +57,20 @@ async function settle(c:C,x:Context,a:any){
 async function expire(c:C,x:Context){
  for(const a of (await c.query("SELECT * FROM economy_auctions WHERE world_id=$1 AND state='open' AND closes_at<=now() ORDER BY id",[x.world])).rows)await settle(c,x,a);
 }
+export async function prepareFormalEconomy(c:C,world:string,clubs:Context["clubs"]){
+ const x:Context={world,club:clubs[0].id,clubs,period:1};await init(c,x);await expire(c,x);
+}
+export async function rotateFormalShop(c:C,world:string,clubs:Context["clubs"],relic:boolean){
+ const x:Context={world,club:clubs[0].id,clubs,period:Number((await one(c,"UPDATE economy_worlds SET period=period+1 WHERE world_id=$1 RETURNING period",[world])).period)};
+ const names=[...rotation(world,x.period,"精工"),...rotation(world,x.period,"特性")];
+ for(const n of names)await c.query("INSERT INTO economy_stock(world_id,period,name,remaining) VALUES($1,$2,$3,1)",[world,x.period,n]);
+ await openAuction(c,x,auctionChoice(world,x.period,names));
+ if(relic){const occupied=(await c.query("SELECT name FROM economy_items WHERE world_id=$1 AND relic AND state<>'destroyed'",[world])).rows.map(r=>r.name);const n=orderPool(world,"遗物",x.period).find(n=>!occupied.includes(n));if(n)await openAuction(c,x,n,await issue(c,x,n,null));}
+}
 async function own(c:C,x:Context,id:unknown){
  if(!uuid(id))return reject("装备编号无效");
  const a=await one(c,"SELECT * FROM economy_items WHERE id=$1 AND world_id=$2 AND owner_id=$3 AND state='owned'",[id,x.world,x.club]);if(!a)return reject("装备不属于本俱乐部");
+ if(await one(c,"SELECT item_id FROM formal_gear_315 WHERE item_id=$1",[id]))return reject("装备已绑定英雄，请先卸下");
  if(await one(c,"SELECT id FROM economy_listings WHERE item_id=$1 AND state='open'",[id]))return reject("装备已挂牌，先取消交易");
  return a;
 }
@@ -129,9 +140,9 @@ async function snapshot(c:C,x:Context){
  const balance=await getBalance(c,x.club),frozen=await held(c,x.club);
  const wallet=await one(c,"SELECT draft FROM wallets WHERE club_id=$1",[x.club]),materials=await one(c,"SELECT fragments,cores FROM economy_materials WHERE club_id=$1",[x.club]);
  const stock=(await c.query("SELECT name,remaining FROM economy_stock WHERE world_id=$1 AND period=$2",[x.world,x.period])).rows;
- const items=(await c.query("SELECT i.id,i.name,i.unlocked,i.upgrade_paid,i.mod, l.id AS listing FROM economy_items i LEFT JOIN economy_listings l ON l.item_id=i.id AND l.state='open' WHERE i.world_id=$1 AND i.owner_id=$2 AND i.state='owned' ORDER BY i.name,i.id",[x.world,x.club])).rows.map(r=>({...r,upgrade_paid:Number(r.upgrade_paid)}));
+ const items=(await c.query("SELECT i.id,i.name,i.unlocked,i.upgrade_paid,i.mod, l.id AS listing,g.hero AS equipped_hero,g.level AS equipped_level,g.slot AS equipped_slot FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id LEFT JOIN economy_listings l ON l.item_id=i.id AND l.state='open' WHERE i.world_id=$1 AND i.owner_id=$2 AND i.state='owned' ORDER BY i.name,i.id",[x.world,x.club])).rows.map(r=>({...r,upgrade_paid:Number(r.upgrade_paid)}));
  const listings=(await c.query("SELECT l.id,l.seller_id,l.price,i.name,i.unlocked,i.mod FROM economy_listings l JOIN economy_items i ON i.id=l.item_id WHERE l.world_id=$1 AND l.state='open' ORDER BY l.id",[x.world])).rows.map(r=>({...r,price:Number(r.price)}));
- const auctions=(await c.query("SELECT id,name,base,high,leader_id,passed,closes_at,state FROM economy_auctions WHERE world_id=$1 AND period=$2 ORDER BY name",[x.world,x.period])).rows.map(r=>({...r,base:Number(r.base),high:Number(r.high)}));
+ const auctions=(await c.query("SELECT id,name,base,high,leader_id,passed,closes_at,state FROM economy_auctions WHERE world_id=$1 AND (period=$2 OR state='open') ORDER BY name",[x.world,x.period])).rows.map(r=>({...r,base:Number(r.base),high:Number(r.high)}));
  const occupied=(await c.query("SELECT name FROM economy_items WHERE world_id=$1 AND relic AND state<>'destroyed'",[x.world])).rows.map(r=>r.name);
  const ledger=(await c.query("SELECT id,action,detail,amount,balance,created_at FROM economy_ledger WHERE club_id=$1 ORDER BY id DESC LIMIT 100",[x.club])).rows.map(r=>({...r,amount:Number(r.amount),balance:Number(r.balance)}));
  return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,ledger};

@@ -129,7 +129,7 @@ export function Practice({ world, exit, api }: any) {
     }catch{error("浏览器未允许全屏，请使用浏览器的全屏功能。")}
   }
 
-  const path = "worlds/" + world.id + (world.seasonBattle?"/season/battle":"/practice");
+  const path = "worlds/" + world.id + (world.seasonBattle?(world.formalSeason?"/formal-season/battle":"/season/battle"):"/practice");
   function update(next: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
@@ -153,7 +153,7 @@ export function Practice({ world, exit, api }: any) {
     lock(true);
     error("");
     try {
-      update(await api(path, { action, target,lineup, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID()}: {}) }));
+      update(await api(path, { action, target,lineup, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID(),...(world.formalSeason?{seasonNumber:s?.seasonNumber,fixtureId:s?.fixtureId}:{})}: {}) }));
       pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
     } catch (e: any) {
       error(e.message);
@@ -298,7 +298,7 @@ export function Practice({ world, exit, api }: any) {
       </nav>
       <header className="battle-score immersive-score">
         <div className="score-side" style={{color:team[1]}}><small>蓝方</small><b>{s.mode===1?"—":s.score[0]}</b><small>{s.mode===1?"单挑":"/12"}</small></div>
-        <div className="score-map"><strong>{board.name.split(" · ")[0]}</strong><small>第 {s.round} 轮 · {world.seasonBattle?"测试赛事":solo?"单人练习":"双人对战"}</small></div>
+        <div className="score-map"><strong>{board.name.split(" · ")[0]}</strong><small>第 {s.round} 轮 · {world.seasonBattle?(world.formalSeason?"正式赛事":"测试赛事"):solo?"单人练习":"双人对战"}</small></div>
         <div className="score-side" style={{color:team[2]}}><small>红方</small><b>{s.mode===1?"—":s.score[1]}</b><small>{s.mode===1?"单挑":"/12"}</small></div>
       </header>
       <div className="initiative immersive-initiative" aria-label="本轮可见行动顺序">

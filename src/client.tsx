@@ -80,7 +80,7 @@ function App() {
     );
   return (
     <main>
-      <small>HERO CLUB TACTICS · V3.0.14</small>
+      <small>HERO CLUB TACTICS · V3.0.15</small>
       <h1>双俱乐部英雄战棋</h1>
       <article className="solo">
         <div>
@@ -235,7 +235,7 @@ function App() {
                   运营资金 {w.operating} G · 选秀资金 {w.draft} G
                 </p>
                 <button onClick={()=>open({...w,economy:true})}>进入俱乐部 · 装备经营</button>
-                <button onClick={()=>open({...w,season:true})}>赛事中心 · 12英雄测试</button>
+                <button onClick={()=>open({...w,season:true})}>赛事中心 · 12英雄测试</button><button onClick={()=>open({...w,season:true,formalSeason:true})}>正式赛事 · 验收候选</button>
                 <button onClick={()=>open({...w,recruit:true})}>英雄选秀 · 独立测试</button>
                 {w.players === 2 ? (
                   <button onClick={() => open(w)}>进入双河平原 · 练习战</button>

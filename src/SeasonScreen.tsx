@@ -6,7 +6,7 @@ import RecruitScreen from "./RecruitScreen";
 import BattleMap from "./BattleMap";
 import {Practice} from "./Practice";
 export default function SeasonScreen({world,api,exit}:{world:any;api:(path:string,body?:object)=>Promise<any>;exit:()=>void}){
- const path="worlds/"+world.id+"/season";
+ const formal=world.formalSeason===true;const path="worlds/"+world.id+(formal?"/formal-season":"/season");
  const [d,D]=useState<any>(null),[err,E]=useState(""),[busy,B]=useState(false),[page,P]=useState("season"),[starters,S]=useState<number[]>([]),[bench,H]=useState<number[]>([]),[positions,Q]=useState<number[]>([]);
  const [replay,F]=useState<any>(null),[selected,K]=useState(-1),[showSkill,show]=useState(false);
  const lock=useRef(false),seq=useRef(0);
@@ -20,11 +20,11 @@ export default function SeasonScreen({world,api,exit}:{world:any;api:(path:strin
  if(page==="battle")return <Practice world={{...world,seasonBattle:true}} api={api} exit={()=>P("season")}/>;
  const p=d?.current,f=d?.fixtures.find((x:any)=>x.result===undefined),format=f?.format??3,club=(i:number)=>d?.clubs[i]?.name??"等待好友";
  const choose=(id:number,where:"starter"|"bench")=>{if(where==="starter"){H(v=>v.filter(n=>n!==id));S(v=>v.includes(id)?v.filter(n=>n!==id):v.length<format?[...v,id]:v);}else{S(v=>v.filter(n=>n!==id));H(v=>v.includes(id)?v.filter(n=>n!==id):v.length<2?[...v,id]:v);}};
- return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>V3.0.14 · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
- <article><b>12英雄独立赛季测试</b><p>采用正式赛制，测试资金、材料、履历和录像与正式资产完全隔离。暂无自动判平时限。</p><button onClick={()=>P("recruit")}>12人选秀及培养</button></article>
+ return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.15 正式候选":"V3.0.14"} · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
+ <article><b>{formal?"正式赛事 · 验收候选":"12英雄独立赛季测试"}</b><p>{formal?"双方确认后使用真实资产。断线可恢复，不自动判负。":"采用正式赛制，测试资金、材料、履历和录像与正式资产完全隔离。暂无自动判平时限。"}</p><button onClick={()=>P("recruit")}>12人选秀及培养</button></article>
  {err&&<p role="alert">{err} <button onClick={refresh}>刷新</button></p>}
- {!d?<p>读取赛事数据…</p>:<>
- <section className="recruit-wallets">{[0,1].map(i=><article key={i}><small>{club(i)} {i===d.side?"· 我的俱乐部":""}</small><h2>{d.points[i]} 积分</h2><p>{d.wins[i]} 胜场</p></article>)}<article><small>我的测试资产</small><h2>{d.cash??"—"} G</h2><p>{d.fragments} 碎片 · {d.cores} 核心</p></article></section>
+ {!d?<p>{err?"赛事暂未开放或读取失败":"读取赛事数据…"}</p>:<>
+ <section className="recruit-wallets">{[0,1].map(i=><article key={i}><small>{club(i)} {i===d.side?"· 我的俱乐部":""}</small><h2>{d.points[i]} 积分</h2><p>{d.wins[i]} 胜场</p></article>)}<article><small>{formal?"我的正式资产":"我的测试资产"}</small><h2>{d.cash??"—"} G</h2><p>{d.fragments} 碎片 · {d.cores} 核心</p></article></section>
  {!d.fixtures.length||d.champion!==null?<article><h2>{d.champion===null?"赛季开幕":d.champion===0?"赛季并列冠军":club(d.champion-1)+" 夺冠"}</h2><p>{d.eligible?"双方确认后公布随机赛程。":"先完成12名唯一英雄签约，每队5–7名。"}</p><button disabled={busy||!d.eligible||d.openReady[d.side]} onClick={()=>act("openSeason")}>{d.openReady[d.side]?"等待对方确认":"确认开启"+(d.champion===null?"赛季":"下一赛季")}</button></article>:null}
  {f&&!p&&<article><h2>下一场 · {f.format}V{f.format}{f.extra?" 加赛":""}</h2><button disabled={busy} onClick={()=>act("prepare")}>进入赛前准备</button></article>}
  {p&&f&&<article><h2>第 {f.id} 场 · {format}V{format} {f.extra?"加赛":""}</h2>

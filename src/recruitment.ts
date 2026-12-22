@@ -56,7 +56,7 @@ export function train(s:Recruit,h:Signed,b:HeroBuild){
  if(attributes.some(k=>b.points[k]<old.points[k]||(b.wolf?.[k]??0)<(old.wolf?.[k]??0)))fee+=30;
  if(old.route!==null&&b.route!==old.route)fee+=50;
  if(s.cash[h.owner]<fee)throw Error("测试经营资金不足");
- s.cash[h.owner]-=fee;h.build={...b,...(old.equipment?{equipment:old.equipment}:{})};s.log.push("培养 #"+h.id+" · "+fee+"G");
+ s.cash[h.owner]=Math.round((s.cash[h.owner]-fee)*100)/100;h.build={...b,...(old.equipment?{equipment:old.equipment}:{})};s.log.push("培养 #"+h.id+" · "+fee+"G");
 }
 export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recruit{
  const s=structuredClone(original);if(s.phase==="draft"){
@@ -74,7 +74,7 @@ export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recrui
   else if(b.action==="cancel"||b.action==="accept"){
    const o=s.offers.find(o=>o.id===b.offerId&&o.state==="open");if(!o||o.deadline<=now)throw Error("报价已结束");
    if(b.action==="cancel"){if(o.seller!==side)throw Error("仅报价人可取消");o.state="cancelled";}
-   else{const h=s.signed.find(h=>h.id===o.hero&&h.owner===o.seller);if(!h||h.played<3||o.seller===side||b.confirm!==true||s.cash[side]<o.price||counts(s)[o.seller]-1<s.min||counts(s)[side]+1>s.max)throw Error("成交条件不满足");s.cash[side]-=o.price;s.cash[o.seller]+=o.price;h.owner=side;h.played=0;h.history.push({side,price:o.price,at:now});o.state="sold";s.log.push("转会 #"+h.id+" · "+o.price+"G");}
+   else{const h=s.signed.find(h=>h.id===o.hero&&h.owner===o.seller);if(!h||h.played<3||o.seller===side||b.confirm!==true||s.cash[side]<o.price||counts(s)[o.seller]-1<s.min||counts(s)[side]+1>s.max)throw Error("成交条件不满足");s.cash[side]=Math.round((s.cash[side]-o.price)*100)/100;s.cash[o.seller]=Math.round((s.cash[o.seller]+o.price)*100)/100;h.owner=side;h.played=0;h.history.push({side,price:o.price,at:now});o.state="sold";s.log.push("转会 #"+h.id+" · "+o.price+"G");}
   }else throw Error("操作无效");
  }
  s.version++;return s;
