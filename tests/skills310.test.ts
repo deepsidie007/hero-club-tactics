@@ -81,7 +81,7 @@ test("tide heal snapshot and second target scales with MATK",()=>{
  const group=play(out,1,"branch8",a.pos);assert.equal(group.units[7].hp,27);assert.equal(totalShield(group.units[7]),8);
 });
 test("AI can choose expanded branches and stays within AP",()=>{
- const {s,a,t}=board(5,0);const out=botStep(s);assert.ok(out.version>s.version);assert.ok(out.units[5].ap<=8);assert.ok(out.units[t.id].hp<t.hp);
+ const {s,a,t}=board(5,0);let out=botStep(s);assert.ok(out.version>s.version);assert.ok(out.units[5].ap<=8);if(out.units[t.id].hp===t.hp){assert.ok(out.units[5].rage);out=botStep(out);}assert.ok(out.units[t.id].hp<t.hp);assert.ok(out.units[5].ap<=8);
 });
 test("lv8 AI practice stress test: 4 maps, branch operations and end turn never exceed AP or HP",()=>{
  for(const mapId of ["river","frontier","ruins","grove"] as const){

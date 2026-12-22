@@ -1,3 +1,4 @@
+import {tacticalStep} from "./tacticsAI.js";
 import { distance, fresh, play, view, roster,unitStats,unitLevel } from "./hex.js";
 import { map } from "./catalog.js";
 import {mapDef,getFeature,wallAt,extendedTiles} from "./mapFeatures.js";
@@ -24,7 +25,7 @@ export function resume(): { battle: Battle|null; side: number } {
   return { battle: null, side: 1 };
 }
 // Plan from the same fog-filtered board as a player. Only the engine resolves actions.
-export function botStep(s: Battle) {
+export function legacyBotStep(s: Battle) {
   if (s.winner) return s;
   const a = s.units[s.order[0]],
     side = a.side,
@@ -163,3 +164,4 @@ export function botStep(s: Battle) {
   return play(s, side, "end", 0);
 }
 
+export function botStep(s:Battle){return tacticalStep(s,"objective");}

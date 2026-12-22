@@ -1,0 +1,648 @@
+{
+  "note": "Lv8 route B, same allocation, map, RNG start and side; no companion in pairings",
+  "equipment": {
+    "items": {
+      "武器": {
+        "name": "铁锋",
+        "unlocked": 0,
+        "level": 0
+      },
+      "头盔": {
+        "name": "斥候帽",
+        "unlocked": 0,
+        "level": 0
+      },
+      "胸甲": {
+        "name": "生命战甲",
+        "unlocked": 0,
+        "level": 0
+      },
+      "鞋": {
+        "name": "疾风之靴",
+        "unlocked": 0,
+        "level": 0
+      },
+      "戒指": {
+        "name": "赤玉戒",
+        "unlocked": 0,
+        "level": 0
+      },
+      "饰品": {
+        "name": "生命护符",
+        "unlocked": 0,
+        "level": 0
+      }
+    }
+  },
+  "score": 90,
+  "duels": [
+    {
+      "profile": "裸装",
+      "a": 9,
+      "b": 0,
+      "map": "river",
+      "seed": 7000,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 9,
+      "b": 0,
+      "map": "river",
+      "seed": 7000,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 0,
+      "b": 9,
+      "map": "river",
+      "seed": 7000,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        1,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 0,
+      "b": 9,
+      "map": "river",
+      "seed": 7000,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        1,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 9,
+      "b": 0,
+      "map": "ruins",
+      "seed": 7001,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 9,
+      "b": 0,
+      "map": "ruins",
+      "seed": 7001,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 0,
+      "b": 9,
+      "map": "ruins",
+      "seed": 7001,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        1,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 0,
+      "b": 9,
+      "map": "ruins",
+      "seed": 7001,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        1,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 10,
+      "b": 5,
+      "map": "river",
+      "seed": 7100,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 10,
+      "b": 5,
+      "map": "river",
+      "seed": 7100,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 5,
+      "b": 10,
+      "map": "river",
+      "seed": 7100,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 5,
+      "b": 10,
+      "map": "river",
+      "seed": 7100,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 10,
+      "b": 5,
+      "map": "ruins",
+      "seed": 7101,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 10,
+      "b": 5,
+      "map": "ruins",
+      "seed": 7101,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 5,
+      "b": 10,
+      "map": "ruins",
+      "seed": 7101,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 5,
+      "b": 10,
+      "map": "ruins",
+      "seed": 7101,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 11,
+      "b": 3,
+      "map": "river",
+      "seed": 7200,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 67,
+      "score": [
+        1,
+        1
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 11,
+      "b": 3,
+      "map": "river",
+      "seed": 7200,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 72,
+      "score": [
+        1,
+        1
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 3,
+      "b": 11,
+      "map": "river",
+      "seed": 7200,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 60,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 3,
+      "b": 11,
+      "map": "river",
+      "seed": 7200,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        1,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 11,
+      "b": 3,
+      "map": "ruins",
+      "seed": 7201,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 62,
+      "score": [
+        1,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 11,
+      "b": 3,
+      "map": "ruins",
+      "seed": 7201,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        1,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 3,
+      "b": 11,
+      "map": "ruins",
+      "seed": 7201,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 62,
+      "score": [
+        0,
+        1
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 3,
+      "b": 11,
+      "map": "ruins",
+      "seed": 7201,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        1
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 12,
+      "b": 2,
+      "map": "river",
+      "seed": 7300,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 107,
+      "score": [
+        0,
+        0
+      ],
+      "round": 17,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 12,
+      "b": 2,
+      "map": "river",
+      "seed": 7300,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 123,
+      "score": [
+        0,
+        1
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 2,
+      "b": 12,
+      "map": "river",
+      "seed": 7300,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 107,
+      "score": [
+        0,
+        0
+      ],
+      "round": 17,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 2,
+      "b": 12,
+      "map": "river",
+      "seed": 7300,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 123,
+      "score": [
+        1,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 12,
+      "b": 2,
+      "map": "ruins",
+      "seed": 7301,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 121,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 12,
+      "b": 2,
+      "map": "ruins",
+      "seed": 7301,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 121,
+      "score": [
+        0,
+        1
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "裸装",
+      "a": 2,
+      "b": 12,
+      "map": "ruins",
+      "seed": 7301,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 121,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "90分装备",
+      "a": 2,
+      "b": 12,
+      "map": "ruins",
+      "seed": 7301,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 121,
+      "score": [
+        1,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    }
+  ]
+}
