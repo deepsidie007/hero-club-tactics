@@ -1,3 +1,4 @@
+import {lockedByOffer} from "./trade.js";
 // Formal assets are isolated from trial tables. Every function requires the world row lock and the same DB transaction.
 import type pg from "pg";
 import {slots,template,validLoadout,type Loadout} from "./equipment.js";
@@ -35,7 +36,7 @@ export function validateWalletDelta(b:Balances,s:Season){
 }
 export async function equipOwned(c:C,world:string,clubs:Club[],s:Season,side:Side,hero:unknown,chosen:unknown){
  const h=s.recruit?.signed.find(x=>x.id===hero&&x.owner===side);
- if(!h||s.current||s.recruit!.phase!=="management"||s.recruit!.offers.some(o=>o.hero===hero&&o.state==="open"))throw Error("英雄不属于本俱乐部或装备已锁定");
+ if(!h||s.current||s.recruit!.phase!=="management"||lockedByOffer(s.recruit!,h.id))throw Error("英雄不属于本俱乐部或装备已锁定");
  if(!chosen||typeof chosen!=="object"||Array.isArray(chosen))throw Error("装备槽位无效");
  const entries=Object.entries(chosen);const loadout:Loadout={items:{}};const used=new Set<string>();const rows:{slot:string;id:string;level:number}[]=[];
  for(const [slot,value] of entries){
@@ -77,7 +78,7 @@ export async function persistAssets(c:C,world:string,clubs:Club[],before:Season,
    const amount=cents(e.amount);await c.query("INSERT INTO formal_reward_315 VALUES($1,$2,$3,$4,$5,$6)",[world,e.season,e.fixture,club,e.reason,amount]);balance+=amount;
    await c.query("INSERT INTO economy_ledger(world_id,club_id,action,detail,amount,balance) VALUES($1,$2,$3,$4,$5,$6)",[world,club,e.reason,"赛季"+e.season+" · 第"+e.fixture+"场",amount,balance]);
   }
-  const remainder=b.cash[i]+delta-balance;if(remainder){balance+=remainder;await c.query("INSERT INTO economy_ledger(world_id,club_id,action,detail,amount,balance) VALUES($1,$2,$3,$4,$5,$6)",[world,club,"英雄经营",reason,remainder,balance]);}
+  const remainder=b.cash[i]+delta-balance;if(remainder){balance+=remainder;const trade=reason==="accept"?after.recruit.offers.find(o=>o.state==="sold"&&before.recruit?.offers.find(p=>p.id===o.id)?.state==="open"):undefined;await c.query("INSERT INTO economy_ledger(world_id,club_id,action,detail,amount,balance) VALUES($1,$2,$3,$4,$5,$6)",[world,club,trade?"英雄转会":"英雄经营",trade?"报价 "+trade.id+" · 英雄 #"+trade.hero+(trade.requestedHero===undefined?"":" ↔ #"+trade.requestedHero):reason,remainder,balance]);}
   if(delta||draft!==b.draft[i])await c.query("UPDATE wallets SET operating=$2,draft=$3 WHERE club_id=$1",[club,money(b.cash[i]+delta),draft]);
   const fr=after.fragments[i]-b.fragments[i],cr=after.cores[i]-b.cores[i];
   if(fr||cr){

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {templates} from "../src/equipment.js";
-import {itemRule,money,cents,upgradeCost,sellValue,rotation,orderPool,auctionChoice,bidAllowed,fingerprint} from "../src/economy.js";
+import {itemRule,money,cents,upgradeCost,sellValue,rotation,orderPool,auctionChoice,availableRelic,bidAllowed,fingerprint} from "../src/economy.js";
 test("72 authoritative templates preserve economy prices, exact cents and recipe counts",()=>{
  assert.equal(templates.length,72);
  for(const r of templates){
@@ -39,3 +39,5 @@ test("idempotency fingerprint independent of request UUID/key order but not pric
  assert.equal(fingerprint({requestId:"a",action:"bid",amount:"70"}),fingerprint({amount:"70",action:"bid",requestId:"b"}));
  assert.notEqual(fingerprint({action:"bid",amount:"70"}),fingerprint({action:"bid",amount:"71"}));
 });
+
+test("rare auction rotation reuses an unsold original, skips open and owned relics, and permits destroyed templates",()=>{const pool=orderPool("world","遗物",2);const occupied=pool.map((name,i)=>({name,id:"item"+i,state:"owned",auction_open:false}));assert.equal(availableRelic("world",2,occupied),null);occupied[0].state="system";occupied[0].auction_open=true;occupied[1].state="system";assert.deepEqual(availableRelic("world",2,occupied),{name:pool[1],id:"item1"});occupied[0].state="destroyed";assert.deepEqual(availableRelic("world",2,occupied),{name:pool[0],id:undefined});});

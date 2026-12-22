@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import {roster} from "./hex";
 import {mapDef,seasonMaps} from "./mapFeatures";
 import {heroImage} from "./BattleEffects";
+import {ClubHonors} from "./CareerPanel";
 import RecruitScreen from "./RecruitScreen";
 import BattleMap from "./BattleMap";
 import {Practice} from "./Practice";
@@ -20,7 +21,7 @@ export default function SeasonScreen({world,api,exit}:{world:any;api:(path:strin
  if(page==="battle")return <Practice world={{...world,seasonBattle:true}} api={api} exit={()=>P("season")}/>;
  const p=d?.current,f=d?.fixtures.find((x:any)=>x.result===undefined),format=f?.format??3,club=(i:number)=>d?.clubs[i]?.name??"等待好友";
  const choose=(id:number,where:"starter"|"bench")=>{if(where==="starter"){H(v=>v.filter(n=>n!==id));S(v=>v.includes(id)?v.filter(n=>n!==id):v.length<format?[...v,id]:v);}else{S(v=>v.filter(n=>n!==id));H(v=>v.includes(id)?v.filter(n=>n!==id):v.length<2?[...v,id]:v);}};
- return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.15 正式候选":"V3.0.14"} · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
+ return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.16 正式候选":"V3.0.16 测试"} · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
  <article><b>{formal?"正式赛事 · 验收候选":"12英雄独立赛季测试"}</b><p>{formal?"双方确认后使用真实资产。断线可恢复，不自动判负。":"采用正式赛制，测试资金、材料、履历和录像与正式资产完全隔离。暂无自动判平时限。"}</p><button onClick={()=>P("recruit")}>12人选秀及培养</button></article>
  {err&&<p role="alert">{err} <button onClick={refresh}>刷新</button></p>}
  {!d?<p>{err?"赛事暂未开放或读取失败":"读取赛事数据…"}</p>:<>
@@ -33,6 +34,7 @@ export default function SeasonScreen({world,api,exit}:{world:any;api:(path:strin
  {p.phase==="deploy"&&<><h3>双方阵容公开 · 秘密部署</h3>{p.revealed.map((l:any,i:number)=><p key={i}>{club(i)}：{l.starters.map((id:number)=>roster[id].name).join("、")}</p>)}{p.lineup.starters.map((id:number,i:number)=><label key={id}>{roster[id].name} <select disabled={!!p.deploy||busy} value={p.deploy?.[i]??positions[i]??""} onChange={e=>Q(v=>{const x=[...v];x[i]=Number(e.target.value);return x;})}><option value="">选择出生格</option>{mapDef(p.mapId).tiles.flatMap((t,k)=>t.spawn===(d.side===0?"blue":"red")?[<option key={k} value={k} disabled={positions.includes(k)&&positions[i]!==k}>({t.q}, {t.r})</option>]:[])}</select></label>)}<button disabled={busy||!!p.deploy||positions.length!==format||positions.filter(Number.isInteger).length!==format||new Set(positions).size!==format} onClick={()=>act("deploy",{positions})}>{p.deploy?"等待对方":"确认部署"}</button></>}
  {p.phase==="battle"&&<button onClick={()=>P("battle")}>进入全屏真人战场</button>}</article>}
  <article><h2>赛程 · {d.fixtures.filter((x:any)=>x.result!==undefined&&!x.extra).length}/10</h2>{!d.fixtures.length?<p>开季后公布赛程。</p>:<div className="season-fixtures">{d.fixtures.map((x:any)=><div key={x.id} className="season-fixture"><b>{x.extra?"加赛":String(x.id).padStart(2,"0")}</b><span>{x.format}V{x.format}</span><span>{x.result===undefined?(x.id===f?.id?"待进行":"未开始"):x.result===0?"平局":club(x.result-1)+" 胜"}</span><small>{x.score?.join(" : ")??"—"}{x.result!==undefined&&<button disabled={busy} onClick={()=>replayAt(d.number,x.id,0)}>录像</button>}</small></div>)}</div>}</article>
+ <ClubHonors data={d}/>
  <article><h2>历史赛季</h2>{d.archive.length?d.archive.map((x:any)=><p key={x.number}>第{x.number}季 · {x.points.join(" : ")} · {x.champion===0?"并列冠军":club(x.champion-1)+" 冠军"} {x.fixtures.map((f:any)=><button key={f.id} disabled={busy} onClick={()=>replayAt(x.number,f.id,0)}>第{f.id}场</button>)}</p>):<p>暂无归档。</p>}</article>
  <article><h2>奖励流水</h2>{d.ledger.slice(-20).reverse().map((x:any,i:number)=><p key={i}>第{x.season??d.number}季 · 第{x.fixture}场 · {x.reason} +{x.amount} G</p>)}</article>
  </>}

@@ -1,9 +1,10 @@
+import {careerView} from "./career.js";
 import {createRecruit,applyRecruit,advanceExpired,recruitPool,counts,type Side,type Recruit} from "./recruitment.js";
 import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.14-candidate";
+export const version="3.0.16-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];
@@ -97,7 +98,7 @@ export function applySeason(original:Season,side:Side,b:any,now:number,random:(n
  }
  s.version++;return s;
 }
-export function seasonView(s:Season,side:Side){
+export function seasonView(s:Season,side:Side,includeCareer=true){
  const p=s.current,r=s.recruit;
- return {version:s.version,number:s.number,side,ready:s.ready,openReady:s.openReady,fixtures:s.fixtures,points:s.points,wins:s.wins,champion:s.champion,fragments:s.fragments[side],cores:s.cores[side],cash:r?.cash[side],eligible:eligibleRoster(r),owned:r?owned(s,side):[],archive:s.archive.map(({number,fixtures,points,wins,champion})=>({number,fixtures,points,wins,champion})),ledger:s.ledger.filter(x=>x.side===side),current:p?{fixture:p.fixture,phase:p.phase,mapId:p.mapId,ban:p.bans[side],banReady:p.bans.map(Boolean),lineup:p.lineups[side],lineupReady:p.lineups.map(Boolean),revealed:p.phase==="deploy"||p.phase==="battle"?p.lineups:null,deploy:p.deploy[side],deployReady:p.deploy.map(Boolean),battle:p.battle?view(p.battle,side+1):null}:null,formalLocked:true};
+ return {version:s.version,number:s.number,side,career:includeCareer?careerView(s):undefined,ready:s.ready,openReady:s.openReady,fixtures:s.fixtures,points:s.points,wins:s.wins,champion:s.champion,fragments:s.fragments[side],cores:s.cores[side],cash:r?.cash[side],eligible:eligibleRoster(r),owned:r?owned(s,side):[],archive:s.archive.map(({number,fixtures,points,wins,champion})=>({number,fixtures,points,wins,champion})),ledger:s.ledger.filter(x=>x.side===side),current:p?{fixture:p.fixture,phase:p.phase,mapId:p.mapId,ban:p.bans[side],banReady:p.bans.map(Boolean),lineup:p.lineups[side],lineupReady:p.lineups.map(Boolean),revealed:p.phase==="deploy"||p.phase==="battle"?p.lineups:null,deploy:p.deploy[side],deployReady:p.deploy.map(Boolean),battle:p.battle?view(p.battle,side+1):null}:null,formalLocked:true};
 }

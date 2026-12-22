@@ -2,7 +2,7 @@ import {randomUUID} from "node:crypto";
 import type {Request,Response} from "express";
 import type pg from "pg";
 import {templates} from "./equipment.js";
-import {itemRule,cents,money,rotation,auctionChoice,orderPool,upgradeCost,sellValue,bidAllowed,fingerprint} from "./economy.js";
+import {itemRule,cents,money,rotation,auctionChoice,orderPool,availableRelic,upgradeCost,sellValue,bidAllowed,fingerprint} from "./economy.js";
 type C=pg.PoolClient;
 type Context={world:string;club:string;clubs:{id:string;name:string;slot:number}[];period:number};
 class Rejected extends Error{}
@@ -65,7 +65,7 @@ export async function rotateFormalShop(c:C,world:string,clubs:Context["clubs"],r
  const names=[...rotation(world,x.period,"精工"),...rotation(world,x.period,"特性")];
  for(const n of names)await c.query("INSERT INTO economy_stock(world_id,period,name,remaining) VALUES($1,$2,$3,1)",[world,x.period,n]);
  await openAuction(c,x,auctionChoice(world,x.period,names));
- if(relic){const occupied=(await c.query("SELECT name FROM economy_items WHERE world_id=$1 AND relic AND state<>'destroyed'",[world])).rows.map(r=>r.name);const n=orderPool(world,"遗物",x.period).find(n=>!occupied.includes(n));if(n)await openAuction(c,x,n,await issue(c,x,n,null));}
+ if(relic){const items=(await c.query("SELECT i.name,i.id,i.state,EXISTS(SELECT 1 FROM economy_auctions a WHERE a.item_id=i.id AND a.state='open') AS auction_open FROM economy_items i WHERE i.world_id=$1 AND i.relic AND i.state<>'destroyed'",[world])).rows;const choice=availableRelic(world,x.period,items);if(choice)await openAuction(c,x,choice.name,choice.id??await issue(c,x,choice.name,null));}
 }
 async function own(c:C,x:Context,id:unknown){
  if(!uuid(id))return reject("装备编号无效");

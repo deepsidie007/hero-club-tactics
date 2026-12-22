@@ -23,3 +23,8 @@ export function bidAllowed(amount:number,base:number,current:number,available:nu
  return Number.isSafeInteger(amount)&&amount>0&&amount>= (current?current+100:base)&&amount<=available;
 }
 export const fingerprint=(body:Record<string,unknown>)=>hash(JSON.stringify(Object.keys(body).filter(k=>k!=="requestId").sort().map(k=>[k,body[k]])));
+
+// Reuse a system-owned relic instance; never issue another while it exists or is being auctioned.
+export function availableRelic(world:string,period:number,items:{name:string;id:string;state:string;auction_open:boolean}[]){
+ for(const name of orderPool(world,"遗物",period)){const item=items.find(i=>i.name===name&&i.state!=="destroyed");if(!item)return {name,id:undefined};if(item.state==="system"&&!item.auction_open)return {name,id:item.id};}return null;
+}

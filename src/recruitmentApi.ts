@@ -39,7 +39,7 @@ return async(q:Request,r:Response)=>{
  }else{
  if(!state)throw new Rejected("等待双方确认试验");
  if(b.version!==state.version)throw new Rejected("状态已更新，请刷新后再操作");
- try{state=applyRecruit(state,side,{...b,...(b.action==="offer"?{offerId:randomUUID()}:{})},now);}catch(e){throw new Rejected(e instanceof Error?e.message:"操作无效");}
+ try{state=applyRecruit(state,side,{...b,...(b.action==="offer"?{offerId:randomUUID()}:b.action==="counter"?{newOfferId:randomUUID()}:{})},now);}catch(e){throw new Rejected(e instanceof Error?e.message:"操作无效");}
  }
  await c.query("UPDATE recruitment_trials SET ready=$2,state=$3 WHERE world_id=$1",[world,ready,state?JSON.stringify(state):null]);
  await c.query("INSERT INTO recruitment_requests(club_id,request_id,fingerprint) VALUES($1,$2,$3)",[club.id,b.requestId,fp]);

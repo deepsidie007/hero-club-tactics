@@ -1,9 +1,10 @@
+import {applyTrade,lockedByOffer} from "./trade.js";
 import {blankPoints,validBuild,growthCosts,type HeroBuild,type Attribute,attributes} from "./growth.js";
 import {validLoadout} from "./equipment.js";
 export type Side=0|1;
-export type Signed={id:number;owner:Side;price:number;build:HeroBuild;played:number;history:{side:Side;price:number;at:number}[]};
+export type Signed={id:number;owner:Side;price:number;build:HeroBuild;played:number;history:{side:Side;price:number;at:number;tradeId?:string;exchangeHero?:number;cash?:number;cashPayer?:Side}[]};
 export type Auction={hero:number;leader:Side|null;high:number;passed:Side[];deadline:number};
-export type Offer={id:string;hero:number;seller:Side;price:number;deadline:number;state:"open"|"sold"|"cancelled"|"expired"};
+export type Offer={id:string;hero:number;seller:Side;price:number;deadline:number;state:"open"|"sold"|"cancelled"|"expired"|"countered"|"rejected";requestedHero?:number;proposer?:Side;cashPayer?:Side;createdAt?:number;closedAt?:number;parentId?:string};
 export type Recruit={size:number;min:number;max:number;draft:[number,number];cash:[number,number];signed:Signed[];attempts:number[];nominee:Side;skips:number;auction:Auction|null;deadline:number;phase:"draft"|"management";log:string[];offers:Offer[];version:number};
 const day=86400000;
 const other=(s:Side):Side=>s===0?1:0;
@@ -44,7 +45,7 @@ export function advanceExpired(s:Recruit,now:number){
   if(s.auction&&s.auction.deadline<=now){finish(s,now);changed=true;}
   else if(!s.auction&&s.deadline<=now){skip(s,now);changed=true;}
  }
- for(const o of s.offers)if(o.state==="open"&&o.deadline<=now){o.state="expired";changed=true;}
+ for(const o of s.offers)if(o.state==="open"&&o.deadline<=now){o.state="expired";o.closedAt=now;changed=true;}
  if(changed)s.version++;
  return changed;
 }
@@ -68,14 +69,10 @@ export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recrui
   }else throw Error("选秀尚未完成");
  }else{
   const h=s.signed.find(h=>h.id===b.hero&&h.owner===side);
-  if(b.action==="train"){if(!h)throw Error("英雄不属于本俱乐部");if(s.offers.some(o=>o.hero===h.id&&o.state==="open"))throw Error("报价中的英雄已锁定");train(s,h,b.build);}
-  else if(b.action==="equip"){if(!h||!validLoadout(h.id,b.loadout)||s.offers.some(o=>o.hero===h.id&&o.state==="open"))throw Error("配装不合法或英雄已锁定");h.build.equipment=b.loadout;}
-  else if(b.action==="offer"){if(!h||h.played<3)throw Error("新签英雄须参加3场正式比赛后才可转会");if(counts(s)[side]-1<s.min||counts(s)[other(side)]+1>s.max)throw Error("交易后阵容人数不合法");if(!Number.isInteger(b.price)||b.price<=0||!Number.isInteger(b.hours)||b.hours<=0||b.hours>24*365||s.offers.filter(o=>o.seller===side&&o.state==="open").length>=3||s.offers.some(o=>o.hero===h.id&&o.state==="open"))throw Error("报价不合法");s.offers.push({id:b.offerId,hero:h.id,seller:side,price:b.price,deadline:now+b.hours*3600000,state:"open"});}
-  else if(b.action==="cancel"||b.action==="accept"){
-   const o=s.offers.find(o=>o.id===b.offerId&&o.state==="open");if(!o||o.deadline<=now)throw Error("报价已结束");
-   if(b.action==="cancel"){if(o.seller!==side)throw Error("仅报价人可取消");o.state="cancelled";}
-   else{const h=s.signed.find(h=>h.id===o.hero&&h.owner===o.seller);if(!h||h.played<3||o.seller===side||b.confirm!==true||s.cash[side]<o.price||counts(s)[o.seller]-1<s.min||counts(s)[side]+1>s.max)throw Error("成交条件不满足");s.cash[side]=Math.round((s.cash[side]-o.price)*100)/100;s.cash[o.seller]=Math.round((s.cash[o.seller]+o.price)*100)/100;h.owner=side;h.played=0;h.history.push({side,price:o.price,at:now});o.state="sold";s.log.push("转会 #"+h.id+" · "+o.price+"G");}
-  }else throw Error("操作无效");
+  if(b.action==="train"){if(!h)throw Error("英雄不属于本俱乐部");if(lockedByOffer(s,h.id))throw Error("报价中的英雄已锁定");train(s,h,b.build);}
+  else if(b.action==="equip"){if(!h||!validLoadout(h.id,b.loadout)||lockedByOffer(s,h.id))throw Error("配装不合法或英雄已锁定");h.build.equipment=b.loadout;}
+  else if(["offer","cancel","accept","reject","counter"].includes(b.action))applyTrade(s,side,b,now);
+  else throw Error("操作无效");
  }
  s.version++;return s;
 }
