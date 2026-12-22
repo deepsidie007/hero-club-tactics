@@ -1,0 +1,9230 @@
+{
+  "profiles": [
+    {
+      "name": "Lv2_无装备",
+      "level": 2,
+      "route": null,
+      "equip": false,
+      "seed": 4101
+    },
+    {
+      "name": "Lv8_A_无装备",
+      "level": 8,
+      "route": 0,
+      "equip": false,
+      "seed": 8203
+    },
+    {
+      "name": "Lv8_B_制式混合",
+      "level": 8,
+      "route": 1,
+      "equip": true,
+      "seed": 9307
+    }
+  ],
+  "equipment": [
+    {
+      "loadout": {
+        "items": {
+          "武器": {
+            "name": "铁锋",
+            "unlocked": 0,
+            "level": 0
+          },
+          "头盔": {
+            "name": "斥候帽",
+            "unlocked": 0,
+            "level": 0
+          },
+          "胸甲": {
+            "name": "生命战甲",
+            "unlocked": 0,
+            "level": 0
+          },
+          "鞋": {
+            "name": "疾风之靴",
+            "unlocked": 0,
+            "level": 0
+          },
+          "戒指": {
+            "name": "赤玉戒",
+            "unlocked": 0,
+            "level": 0
+          },
+          "饰品": {
+            "name": "生命护符",
+            "unlocked": 0,
+            "level": 0
+          }
+        }
+      },
+      "score": 90
+    },
+    {
+      "loadout": {
+        "items": {
+          "武器": {
+            "name": "铁锋",
+            "unlocked": 0,
+            "level": 0
+          },
+          "头盔": {
+            "name": "静思",
+            "unlocked": 0,
+            "level": 0
+          },
+          "胸甲": {
+            "name": "双环甲",
+            "unlocked": 0,
+            "level": 0
+          },
+          "鞋": {
+            "name": "护踝",
+            "unlocked": 0,
+            "level": 0
+          },
+          "戒指": {
+            "name": "尖晶戒",
+            "unlocked": 0,
+            "level": 0
+          },
+          "饰品": {
+            "name": "生命护符",
+            "unlocked": 0,
+            "level": 0
+          }
+        }
+      },
+      "score": 76
+    }
+  ],
+  "aggregate": [
+    {
+      "profile": "Lv2_无装备",
+      "heroes": [
+        {
+          "id": 0,
+          "name": "铁城·岳沉",
+          "games": 22,
+          "wins": 10,
+          "losses": 12,
+          "unfinished": 0
+        },
+        {
+          "id": 1,
+          "name": "驭骸·闻骨",
+          "games": 22,
+          "wins": 21,
+          "losses": 1,
+          "unfinished": 0
+        },
+        {
+          "id": 2,
+          "name": "听风",
+          "games": 22,
+          "wins": 2,
+          "losses": 20,
+          "unfinished": 0
+        },
+        {
+          "id": 3,
+          "name": "星坠",
+          "games": 22,
+          "wins": 2,
+          "losses": 20,
+          "unfinished": 0
+        },
+        {
+          "id": 4,
+          "name": "岩牙",
+          "games": 22,
+          "wins": 14,
+          "losses": 8,
+          "unfinished": 0
+        },
+        {
+          "id": 5,
+          "name": "血怒",
+          "games": 22,
+          "wins": 21,
+          "losses": 1,
+          "unfinished": 0
+        },
+        {
+          "id": 6,
+          "name": "织叶",
+          "games": 22,
+          "wins": 18,
+          "losses": 4,
+          "unfinished": 0
+        },
+        {
+          "id": 7,
+          "name": "沧澜",
+          "games": 22,
+          "wins": 14,
+          "losses": 8,
+          "unfinished": 0
+        },
+        {
+          "id": 9,
+          "name": "镜卫·玄镜",
+          "games": 22,
+          "wins": 10,
+          "losses": 12,
+          "unfinished": 0
+        },
+        {
+          "id": 10,
+          "name": "夜刃·无影",
+          "games": 22,
+          "wins": 12,
+          "losses": 10,
+          "unfinished": 0
+        },
+        {
+          "id": 11,
+          "name": "烬羽·赤瞳",
+          "games": 22,
+          "wins": 6,
+          "losses": 16,
+          "unfinished": 0
+        },
+        {
+          "id": 12,
+          "name": "机枢·墨工",
+          "games": 22,
+          "wins": 2,
+          "losses": 20,
+          "unfinished": 0
+        }
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "heroes": [
+        {
+          "id": 0,
+          "name": "铁城·岳沉",
+          "games": 22,
+          "wins": 10,
+          "losses": 12,
+          "unfinished": 0
+        },
+        {
+          "id": 1,
+          "name": "驭骸·闻骨",
+          "games": 22,
+          "wins": 21,
+          "losses": 1,
+          "unfinished": 0
+        },
+        {
+          "id": 2,
+          "name": "听风",
+          "games": 22,
+          "wins": 12,
+          "losses": 10,
+          "unfinished": 0
+        },
+        {
+          "id": 3,
+          "name": "星坠",
+          "games": 22,
+          "wins": 0,
+          "losses": 22,
+          "unfinished": 0
+        },
+        {
+          "id": 4,
+          "name": "岩牙",
+          "games": 22,
+          "wins": 8,
+          "losses": 14,
+          "unfinished": 0
+        },
+        {
+          "id": 5,
+          "name": "血怒",
+          "games": 22,
+          "wins": 21,
+          "losses": 1,
+          "unfinished": 0
+        },
+        {
+          "id": 6,
+          "name": "织叶",
+          "games": 22,
+          "wins": 18,
+          "losses": 4,
+          "unfinished": 0
+        },
+        {
+          "id": 7,
+          "name": "沧澜",
+          "games": 22,
+          "wins": 12,
+          "losses": 10,
+          "unfinished": 0
+        },
+        {
+          "id": 9,
+          "name": "镜卫·玄镜",
+          "games": 22,
+          "wins": 4,
+          "losses": 18,
+          "unfinished": 0
+        },
+        {
+          "id": 10,
+          "name": "夜刃·无影",
+          "games": 22,
+          "wins": 14,
+          "losses": 8,
+          "unfinished": 0
+        },
+        {
+          "id": 11,
+          "name": "烬羽·赤瞳",
+          "games": 22,
+          "wins": 10,
+          "losses": 12,
+          "unfinished": 0
+        },
+        {
+          "id": 12,
+          "name": "机枢·墨工",
+          "games": 22,
+          "wins": 2,
+          "losses": 20,
+          "unfinished": 0
+        }
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "heroes": [
+        {
+          "id": 0,
+          "name": "铁城·岳沉",
+          "games": 22,
+          "wins": 12,
+          "losses": 10,
+          "unfinished": 0
+        },
+        {
+          "id": 1,
+          "name": "驭骸·闻骨",
+          "games": 22,
+          "wins": 18,
+          "losses": 3,
+          "unfinished": 1
+        },
+        {
+          "id": 2,
+          "name": "听风",
+          "games": 22,
+          "wins": 4,
+          "losses": 18,
+          "unfinished": 0
+        },
+        {
+          "id": 3,
+          "name": "星坠",
+          "games": 22,
+          "wins": 0,
+          "losses": 22,
+          "unfinished": 0
+        },
+        {
+          "id": 4,
+          "name": "岩牙",
+          "games": 22,
+          "wins": 17,
+          "losses": 5,
+          "unfinished": 0
+        },
+        {
+          "id": 5,
+          "name": "血怒",
+          "games": 22,
+          "wins": 22,
+          "losses": 0,
+          "unfinished": 0
+        },
+        {
+          "id": 6,
+          "name": "织叶",
+          "games": 22,
+          "wins": 14,
+          "losses": 8,
+          "unfinished": 0
+        },
+        {
+          "id": 7,
+          "name": "沧澜",
+          "games": 22,
+          "wins": 16,
+          "losses": 5,
+          "unfinished": 1
+        },
+        {
+          "id": 9,
+          "name": "镜卫·玄镜",
+          "games": 22,
+          "wins": 6,
+          "losses": 16,
+          "unfinished": 0
+        },
+        {
+          "id": 10,
+          "name": "夜刃·无影",
+          "games": 22,
+          "wins": 12,
+          "losses": 10,
+          "unfinished": 0
+        },
+        {
+          "id": 11,
+          "name": "烬羽·赤瞳",
+          "games": 22,
+          "wins": 2,
+          "losses": 20,
+          "unfinished": 0
+        },
+        {
+          "id": 12,
+          "name": "机枢·墨工",
+          "games": 22,
+          "wins": 8,
+          "losses": 14,
+          "unfinished": 0
+        }
+      ]
+    }
+  ],
+  "duels": [
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 1,
+      "map": "ruins",
+      "seed": 4118,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 0,
+      "map": "ruins",
+      "seed": 4118,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 2,
+      "map": "grove",
+      "seed": 4135,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 0,
+      "map": "grove",
+      "seed": 4135,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 3,
+      "map": "frontier",
+      "seed": 4152,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 117,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 0,
+      "map": "frontier",
+      "seed": 4152,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 117,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 4,
+      "map": "river",
+      "seed": 4169,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 0,
+      "map": "river",
+      "seed": 4169,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 5,
+      "map": "ruins",
+      "seed": 4186,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 0,
+      "map": "ruins",
+      "seed": 4186,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 6,
+      "map": "grove",
+      "seed": 4203,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 67,
+      "score": [
+        0,
+        10
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 0,
+      "map": "grove",
+      "seed": 4203,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 67,
+      "score": [
+        10,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 7,
+      "map": "frontier",
+      "seed": 4220,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 79,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 0,
+      "map": "frontier",
+      "seed": 4220,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 79,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 9,
+      "map": "river",
+      "seed": 4237,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 79,
+      "score": [
+        0,
+        12
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 0,
+      "map": "river",
+      "seed": 4237,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 79,
+      "score": [
+        12,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 10,
+      "map": "ruins",
+      "seed": 4254,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 70,
+      "score": [
+        0,
+        10
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 0,
+      "map": "ruins",
+      "seed": 4254,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 70,
+      "score": [
+        10,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 11,
+      "map": "grove",
+      "seed": 4271,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 94,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 0,
+      "map": "grove",
+      "seed": 4271,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 94,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 0,
+      "b": 12,
+      "map": "frontier",
+      "seed": 4288,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 81,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 0,
+      "map": "frontier",
+      "seed": 4288,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 81,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 2,
+      "map": "frontier",
+      "seed": 4234,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        2,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 1,
+      "map": "frontier",
+      "seed": 4234,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 53,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 3,
+      "map": "river",
+      "seed": 4251,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 1,
+      "map": "river",
+      "seed": 4251,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        3
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 4,
+      "map": "ruins",
+      "seed": 4268,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 72,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 1,
+      "map": "ruins",
+      "seed": 4268,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 74,
+      "score": [
+        4,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 5,
+      "map": "grove",
+      "seed": 4285,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 1,
+      "map": "grove",
+      "seed": 4285,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 78,
+      "score": [
+        4,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 6,
+      "map": "frontier",
+      "seed": 4302,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 102,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 1,
+      "map": "frontier",
+      "seed": 4302,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 7,
+      "map": "river",
+      "seed": 4319,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 90,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 1,
+      "map": "river",
+      "seed": 4319,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 105,
+      "score": [
+        0,
+        6
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 9,
+      "map": "ruins",
+      "seed": 4336,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 76,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 1,
+      "map": "ruins",
+      "seed": 4336,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 10,
+      "map": "grove",
+      "seed": 4353,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 1,
+      "map": "grove",
+      "seed": 4353,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 11,
+      "map": "frontier",
+      "seed": 4370,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 50,
+      "score": [
+        2,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 1,
+      "map": "frontier",
+      "seed": 4370,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        3
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 1,
+      "b": 12,
+      "map": "river",
+      "seed": 4387,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 50,
+      "score": [
+        2,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 1,
+      "map": "river",
+      "seed": 4387,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 49,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 3,
+      "map": "ruins",
+      "seed": 4350,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 96,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 2,
+      "map": "ruins",
+      "seed": 4350,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 96,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 4,
+      "map": "grove",
+      "seed": 4367,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 2,
+      "map": "grove",
+      "seed": 4367,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 5,
+      "map": "frontier",
+      "seed": 4384,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 44,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 2,
+      "map": "frontier",
+      "seed": 4384,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 44,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 6,
+      "map": "river",
+      "seed": 4401,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 61,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 2,
+      "map": "river",
+      "seed": 4401,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 61,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 7,
+      "map": "ruins",
+      "seed": 4418,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 2,
+      "map": "ruins",
+      "seed": 4418,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 9,
+      "map": "grove",
+      "seed": 4435,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 115,
+      "score": [
+        0,
+        0
+      ],
+      "round": 13,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 2,
+      "map": "grove",
+      "seed": 4435,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 115,
+      "score": [
+        0,
+        0
+      ],
+      "round": 13,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 10,
+      "map": "frontier",
+      "seed": 4452,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 78,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 2,
+      "map": "frontier",
+      "seed": 4452,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 78,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 11,
+      "map": "river",
+      "seed": 4469,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 80,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 2,
+      "map": "river",
+      "seed": 4469,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 80,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 2,
+      "b": 12,
+      "map": "ruins",
+      "seed": 4486,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 105,
+      "score": [
+        0,
+        0
+      ],
+      "round": 18,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 2,
+      "map": "ruins",
+      "seed": 4486,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 105,
+      "score": [
+        0,
+        0
+      ],
+      "round": 18,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 4,
+      "map": "frontier",
+      "seed": 4466,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 73,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 3,
+      "map": "frontier",
+      "seed": 4466,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 73,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 5,
+      "map": "river",
+      "seed": 4483,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 3,
+      "map": "river",
+      "seed": 4483,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 6,
+      "map": "ruins",
+      "seed": 4500,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 81,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 3,
+      "map": "ruins",
+      "seed": 4500,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 81,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 7,
+      "map": "grove",
+      "seed": 4517,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        5
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 3,
+      "map": "grove",
+      "seed": 4517,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        7,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 9,
+      "map": "frontier",
+      "seed": 4534,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 110,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 3,
+      "map": "frontier",
+      "seed": 4534,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 110,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 10,
+      "map": "river",
+      "seed": 4551,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 3,
+      "map": "river",
+      "seed": 4551,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 11,
+      "map": "ruins",
+      "seed": 4568,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 64,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 3,
+      "map": "ruins",
+      "seed": 4568,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 64,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 3,
+      "b": 12,
+      "map": "grove",
+      "seed": 4585,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 168,
+      "score": [
+        5,
+        0
+      ],
+      "round": 25,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 3,
+      "map": "grove",
+      "seed": 4585,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 168,
+      "score": [
+        0,
+        5
+      ],
+      "round": 25,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 5,
+      "map": "ruins",
+      "seed": 4582,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        6
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 4,
+      "map": "ruins",
+      "seed": 4582,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        6,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 6,
+      "map": "grove",
+      "seed": 4599,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 120,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 4,
+      "map": "grove",
+      "seed": 4599,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 120,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 7,
+      "map": "frontier",
+      "seed": 4616,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 165,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 4,
+      "map": "frontier",
+      "seed": 4616,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 165,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 9,
+      "map": "river",
+      "seed": 4633,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 4,
+      "map": "river",
+      "seed": 4633,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        1
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 10,
+      "map": "ruins",
+      "seed": 4650,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        6
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 4,
+      "map": "ruins",
+      "seed": 4650,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        6,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 11,
+      "map": "grove",
+      "seed": 4667,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 73,
+      "score": [
+        1,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 4,
+      "map": "grove",
+      "seed": 4667,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 73,
+      "score": [
+        0,
+        1
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 4,
+      "b": 12,
+      "map": "frontier",
+      "seed": 4684,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 4,
+      "map": "frontier",
+      "seed": 4684,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 6,
+      "map": "frontier",
+      "seed": 4698,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 5,
+      "map": "frontier",
+      "seed": 4698,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 7,
+      "map": "river",
+      "seed": 4715,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 5,
+      "map": "river",
+      "seed": 4715,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 9,
+      "map": "ruins",
+      "seed": 4732,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 5,
+      "map": "ruins",
+      "seed": 4732,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 10,
+      "map": "grove",
+      "seed": 4749,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 5,
+      "map": "grove",
+      "seed": 4749,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 11,
+      "map": "frontier",
+      "seed": 4766,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 31,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 5,
+      "map": "frontier",
+      "seed": 4766,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 31,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 5,
+      "b": 12,
+      "map": "river",
+      "seed": 4783,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 5,
+      "map": "river",
+      "seed": 4783,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 7,
+      "map": "ruins",
+      "seed": 4814,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 178,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 6,
+      "map": "ruins",
+      "seed": 4814,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 178,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 9,
+      "map": "grove",
+      "seed": 4831,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 6,
+      "map": "grove",
+      "seed": 4831,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 10,
+      "map": "frontier",
+      "seed": 4848,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 6,
+      "map": "frontier",
+      "seed": 4848,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 11,
+      "map": "river",
+      "seed": 4865,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 6,
+      "map": "river",
+      "seed": 4865,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 6,
+      "b": 12,
+      "map": "ruins",
+      "seed": 4882,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 79,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 6,
+      "map": "ruins",
+      "seed": 4882,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 79,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 9,
+      "map": "frontier",
+      "seed": 4930,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 197,
+      "score": [
+        0,
+        0
+      ],
+      "round": 22,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 7,
+      "map": "frontier",
+      "seed": 4930,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 197,
+      "score": [
+        0,
+        0
+      ],
+      "round": 22,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 10,
+      "map": "river",
+      "seed": 4947,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 84,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 7,
+      "map": "river",
+      "seed": 4947,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 84,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 11,
+      "map": "ruins",
+      "seed": 4964,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 7,
+      "map": "ruins",
+      "seed": 4964,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 7,
+      "b": 12,
+      "map": "grove",
+      "seed": 4981,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 7,
+      "map": "grove",
+      "seed": 4981,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 10,
+      "map": "ruins",
+      "seed": 5046,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        7
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 9,
+      "map": "ruins",
+      "seed": 5046,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        7,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 11,
+      "map": "grove",
+      "seed": 5063,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 124,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 9,
+      "map": "grove",
+      "seed": 5063,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 124,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 9,
+      "b": 12,
+      "map": "frontier",
+      "seed": 5080,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 169,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 9,
+      "map": "frontier",
+      "seed": 5080,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 169,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 11,
+      "map": "frontier",
+      "seed": 5162,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 46,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 10,
+      "map": "frontier",
+      "seed": 5162,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 46,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 10,
+      "b": 12,
+      "map": "river",
+      "seed": 5179,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 10,
+      "map": "river",
+      "seed": 5179,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 11,
+      "b": 12,
+      "map": "ruins",
+      "seed": 5278,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 86,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv2_无装备",
+      "a": 12,
+      "b": 11,
+      "map": "ruins",
+      "seed": 5278,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 86,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 1,
+      "map": "grove",
+      "seed": 8220,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 0,
+      "map": "grove",
+      "seed": 8220,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 2,
+      "map": "frontier",
+      "seed": 8237,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 106,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 0,
+      "map": "frontier",
+      "seed": 8237,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 106,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 3,
+      "map": "river",
+      "seed": 8254,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 87,
+      "score": [
+        0,
+        1
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 0,
+      "map": "river",
+      "seed": 8254,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 87,
+      "score": [
+        1,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 4,
+      "map": "ruins",
+      "seed": 8271,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 122,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 0,
+      "map": "ruins",
+      "seed": 8271,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 122,
+      "score": [
+        0,
+        0
+      ],
+      "round": 19,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 5,
+      "map": "grove",
+      "seed": 8288,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 23,
+      "score": [
+        0,
+        3
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 0,
+      "map": "grove",
+      "seed": 8288,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 23,
+      "score": [
+        3,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 6,
+      "map": "frontier",
+      "seed": 8305,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        10
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 0,
+      "map": "frontier",
+      "seed": 8305,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        10,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 7,
+      "map": "river",
+      "seed": 8322,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 0,
+      "map": "river",
+      "seed": 8322,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 9,
+      "map": "ruins",
+      "seed": 8339,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 0,
+      "map": "ruins",
+      "seed": 8339,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 10,
+      "map": "grove",
+      "seed": 8356,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 0,
+      "map": "grove",
+      "seed": 8356,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 11,
+      "map": "frontier",
+      "seed": 8373,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 104,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 0,
+      "map": "frontier",
+      "seed": 8373,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 104,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 0,
+      "b": 12,
+      "map": "river",
+      "seed": 8390,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 0,
+      "map": "river",
+      "seed": 8390,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 2,
+      "map": "river",
+      "seed": 8336,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        2,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 1,
+      "map": "river",
+      "seed": 8336,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 47,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 3,
+      "map": "ruins",
+      "seed": 8353,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 50,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 1,
+      "map": "ruins",
+      "seed": 8353,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 4,
+      "map": "grove",
+      "seed": 8370,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 1,
+      "map": "grove",
+      "seed": 8370,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 70,
+      "score": [
+        5,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 5,
+      "map": "frontier",
+      "seed": 8387,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        1
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 1,
+      "map": "frontier",
+      "seed": 8387,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        4,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 6,
+      "map": "river",
+      "seed": 8404,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 74,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 1,
+      "map": "river",
+      "seed": 8404,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 79,
+      "score": [
+        9,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 7,
+      "map": "ruins",
+      "seed": 8421,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 1,
+      "map": "ruins",
+      "seed": 8421,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 9,
+      "map": "grove",
+      "seed": 8438,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 1,
+      "map": "grove",
+      "seed": 8438,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 44,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 10,
+      "map": "frontier",
+      "seed": 8455,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 1,
+      "map": "frontier",
+      "seed": 8455,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 36,
+      "score": [
+        3,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 11,
+      "map": "river",
+      "seed": 8472,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 1,
+      "map": "river",
+      "seed": 8472,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 33,
+      "score": [
+        0,
+        2
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 1,
+      "b": 12,
+      "map": "ruins",
+      "seed": 8489,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 1,
+      "map": "ruins",
+      "seed": 8489,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        0,
+        2
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 3,
+      "map": "grove",
+      "seed": 8452,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 2,
+      "map": "grove",
+      "seed": 8452,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 4,
+      "map": "frontier",
+      "seed": 8469,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 95,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 2,
+      "map": "frontier",
+      "seed": 8469,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 95,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 5,
+      "map": "river",
+      "seed": 8486,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 33,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 2,
+      "map": "river",
+      "seed": 8486,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 33,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 6,
+      "map": "ruins",
+      "seed": 8503,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 2,
+      "map": "ruins",
+      "seed": 8503,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 7,
+      "map": "grove",
+      "seed": 8520,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 60,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 2,
+      "map": "grove",
+      "seed": 8520,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 60,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 9,
+      "map": "frontier",
+      "seed": 8537,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 72,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 2,
+      "map": "frontier",
+      "seed": 8537,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 72,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 10,
+      "map": "river",
+      "seed": 8554,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 96,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 2,
+      "map": "river",
+      "seed": 8554,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 96,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 11,
+      "map": "ruins",
+      "seed": 8571,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 2,
+      "map": "ruins",
+      "seed": 8571,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 2,
+      "b": 12,
+      "map": "grove",
+      "seed": 8588,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 45,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 2,
+      "map": "grove",
+      "seed": 8588,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 45,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 4,
+      "map": "river",
+      "seed": 8568,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 120,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 3,
+      "map": "river",
+      "seed": 8568,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 120,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 5,
+      "map": "ruins",
+      "seed": 8585,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 20,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 3,
+      "map": "ruins",
+      "seed": 8585,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 20,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 6,
+      "map": "grove",
+      "seed": 8602,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 3,
+      "map": "grove",
+      "seed": 8602,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        1
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 7,
+      "map": "frontier",
+      "seed": 8619,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 3,
+      "map": "frontier",
+      "seed": 8619,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 9,
+      "map": "river",
+      "seed": 8636,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 113,
+      "score": [
+        1,
+        0
+      ],
+      "round": 13,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 3,
+      "map": "river",
+      "seed": 8636,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 113,
+      "score": [
+        0,
+        1
+      ],
+      "round": 13,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 10,
+      "map": "ruins",
+      "seed": 8653,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 27,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 3,
+      "map": "ruins",
+      "seed": 8653,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 27,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 11,
+      "map": "grove",
+      "seed": 8670,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        1
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 3,
+      "map": "grove",
+      "seed": 8670,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 3,
+      "b": 12,
+      "map": "frontier",
+      "seed": 8687,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 209,
+      "score": [
+        7,
+        0
+      ],
+      "round": 31,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 3,
+      "map": "frontier",
+      "seed": 8687,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 212,
+      "score": [
+        0,
+        7
+      ],
+      "round": 31,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 5,
+      "map": "grove",
+      "seed": 8684,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        0,
+        3
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 4,
+      "map": "grove",
+      "seed": 8684,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        3,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 6,
+      "map": "frontier",
+      "seed": 8701,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 4,
+      "map": "frontier",
+      "seed": 8701,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 7,
+      "map": "river",
+      "seed": 8718,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 127,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 4,
+      "map": "river",
+      "seed": 8718,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 127,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 9,
+      "map": "ruins",
+      "seed": 8735,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 4,
+      "map": "ruins",
+      "seed": 8735,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 10,
+      "map": "grove",
+      "seed": 8752,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        6
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 4,
+      "map": "grove",
+      "seed": 8752,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        6,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 11,
+      "map": "frontier",
+      "seed": 8769,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 129,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 4,
+      "map": "frontier",
+      "seed": 8769,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 129,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 4,
+      "b": 12,
+      "map": "river",
+      "seed": 8786,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 4,
+      "map": "river",
+      "seed": 8786,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 6,
+      "map": "river",
+      "seed": 8800,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 34,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 5,
+      "map": "river",
+      "seed": 8800,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 34,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 7,
+      "map": "ruins",
+      "seed": 8817,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 20,
+      "score": [
+        2,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 5,
+      "map": "ruins",
+      "seed": 8817,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 20,
+      "score": [
+        0,
+        2
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 9,
+      "map": "grove",
+      "seed": 8834,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 15,
+      "score": [
+        2,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 5,
+      "map": "grove",
+      "seed": 8834,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 15,
+      "score": [
+        0,
+        2
+      ],
+      "round": 3,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 10,
+      "map": "frontier",
+      "seed": 8851,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 17,
+      "score": [
+        0,
+        2
+      ],
+      "round": 3,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 5,
+      "map": "frontier",
+      "seed": 8851,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 17,
+      "score": [
+        2,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 11,
+      "map": "river",
+      "seed": 8868,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 5,
+      "map": "river",
+      "seed": 8868,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 5,
+      "b": 12,
+      "map": "ruins",
+      "seed": 8885,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 5,
+      "map": "ruins",
+      "seed": 8885,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 21,
+      "score": [
+        0,
+        0
+      ],
+      "round": 3,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 7,
+      "map": "grove",
+      "seed": 8916,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 93,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 6,
+      "map": "grove",
+      "seed": 8916,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 93,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 9,
+      "map": "frontier",
+      "seed": 8933,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 45,
+      "score": [
+        7,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 6,
+      "map": "frontier",
+      "seed": 8933,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 45,
+      "score": [
+        0,
+        7
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 10,
+      "map": "river",
+      "seed": 8950,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        9
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 6,
+      "map": "river",
+      "seed": 8950,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        9,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 11,
+      "map": "ruins",
+      "seed": 8967,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 6,
+      "map": "ruins",
+      "seed": 8967,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 6,
+      "b": 12,
+      "map": "grove",
+      "seed": 8984,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 61,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 6,
+      "map": "grove",
+      "seed": 8984,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 61,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 9,
+      "map": "river",
+      "seed": 9032,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 241,
+      "score": [
+        0,
+        0
+      ],
+      "round": 29,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 7,
+      "map": "river",
+      "seed": 9032,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 241,
+      "score": [
+        0,
+        0
+      ],
+      "round": 29,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 10,
+      "map": "ruins",
+      "seed": 9049,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 34,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 7,
+      "map": "ruins",
+      "seed": 9049,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 34,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 11,
+      "map": "grove",
+      "seed": 9066,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 47,
+      "score": [
+        1,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 7,
+      "map": "grove",
+      "seed": 9066,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 47,
+      "score": [
+        0,
+        1
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 7,
+      "b": 12,
+      "map": "frontier",
+      "seed": 9083,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 7,
+      "map": "frontier",
+      "seed": 9083,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 10,
+      "map": "grove",
+      "seed": 9148,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 26,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 9,
+      "map": "grove",
+      "seed": 9148,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 26,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 11,
+      "map": "frontier",
+      "seed": 9165,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 185,
+      "score": [
+        0,
+        1
+      ],
+      "round": 22,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 9,
+      "map": "frontier",
+      "seed": 9165,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 185,
+      "score": [
+        1,
+        0
+      ],
+      "round": 22,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 9,
+      "b": 12,
+      "map": "river",
+      "seed": 9182,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 187,
+      "score": [
+        0,
+        0
+      ],
+      "round": 21,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 9,
+      "map": "river",
+      "seed": 9182,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 187,
+      "score": [
+        0,
+        0
+      ],
+      "round": 21,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 11,
+      "map": "river",
+      "seed": 9264,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 22,
+      "score": [
+        1,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 10,
+      "map": "river",
+      "seed": 9264,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 22,
+      "score": [
+        0,
+        1
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 10,
+      "b": 12,
+      "map": "ruins",
+      "seed": 9281,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 10,
+      "map": "ruins",
+      "seed": 9281,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 11,
+      "b": 12,
+      "map": "grove",
+      "seed": 9380,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": 12,
+      "b": 11,
+      "map": "grove",
+      "seed": 9380,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 54,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 1,
+      "map": "frontier",
+      "seed": 9324,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 70,
+      "score": [
+        2,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 0,
+      "map": "frontier",
+      "seed": 9324,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 60,
+      "score": [
+        0,
+        2
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 2,
+      "map": "river",
+      "seed": 9341,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 0,
+      "map": "river",
+      "seed": 9341,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 3,
+      "map": "ruins",
+      "seed": 9358,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        1,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 0,
+      "map": "ruins",
+      "seed": 9358,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 32,
+      "score": [
+        0,
+        1
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 4,
+      "map": "grove",
+      "seed": 9375,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 69,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 0,
+      "map": "grove",
+      "seed": 9375,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 69,
+      "score": [
+        0,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 5,
+      "map": "frontier",
+      "seed": 9392,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        1,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 0,
+      "map": "frontier",
+      "seed": 9392,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        0,
+        1
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 6,
+      "map": "river",
+      "seed": 9409,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 85,
+      "score": [
+        1,
+        0
+      ],
+      "round": 13,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 0,
+      "map": "river",
+      "seed": 9409,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 85,
+      "score": [
+        0,
+        1
+      ],
+      "round": 13,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 7,
+      "map": "ruins",
+      "seed": 9426,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 122,
+      "score": [
+        5,
+        1
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 0,
+      "map": "ruins",
+      "seed": 9426,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 105,
+      "score": [
+        2,
+        6
+      ],
+      "round": 13,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 9,
+      "map": "grove",
+      "seed": 9443,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        1,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 0,
+      "map": "grove",
+      "seed": 9443,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 10,
+      "map": "frontier",
+      "seed": 9460,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 33,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 0,
+      "map": "frontier",
+      "seed": 9460,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 33,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 11,
+      "map": "river",
+      "seed": 9477,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 36,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 0,
+      "map": "river",
+      "seed": 9477,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 36,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 0,
+      "b": 12,
+      "map": "ruins",
+      "seed": 9494,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 49,
+      "score": [
+        2,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 0,
+      "map": "ruins",
+      "seed": 9494,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 48,
+      "score": [
+        0,
+        2
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 2,
+      "map": "ruins",
+      "seed": 9440,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 1,
+      "map": "ruins",
+      "seed": 9440,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 67,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 3,
+      "map": "grove",
+      "seed": 9457,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        0,
+        2
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 1,
+      "map": "grove",
+      "seed": 9457,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        2,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 4,
+      "map": "frontier",
+      "seed": 9474,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 71,
+      "score": [
+        0,
+        1
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 1,
+      "map": "frontier",
+      "seed": 9474,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 87,
+      "score": [
+        9,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 5,
+      "map": "river",
+      "seed": 9491,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        1
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 1,
+      "map": "river",
+      "seed": 9491,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 112,
+      "score": [
+        3,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 6,
+      "map": "ruins",
+      "seed": 9508,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 145,
+      "score": [
+        2,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 1,
+      "map": "ruins",
+      "seed": 9508,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 84,
+      "score": [
+        7,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 7,
+      "map": "grove",
+      "seed": 9525,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 250,
+      "score": [
+        0,
+        4
+      ],
+      "round": 24,
+      "deaths": [
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 1,
+      "map": "grove",
+      "seed": 9525,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 130,
+      "score": [
+        0,
+        0
+      ],
+      "round": 14,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 9,
+      "map": "frontier",
+      "seed": 9542,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 85,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 1,
+      "map": "frontier",
+      "seed": 9542,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 71,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 10,
+      "map": "river",
+      "seed": 9559,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 83,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 1,
+      "map": "river",
+      "seed": 9559,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        4,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 11,
+      "map": "ruins",
+      "seed": 9576,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 1,
+      "map": "ruins",
+      "seed": 9576,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 53,
+      "score": [
+        1,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 1,
+      "b": 12,
+      "map": "grove",
+      "seed": 9593,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 75,
+      "score": [
+        2,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 1,
+      "map": "grove",
+      "seed": 9593,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 64,
+      "score": [
+        0,
+        1
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 3,
+      "map": "frontier",
+      "seed": 9556,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 2,
+      "map": "frontier",
+      "seed": 9556,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 4,
+      "map": "river",
+      "seed": 9573,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 2,
+      "map": "river",
+      "seed": 9573,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 5,
+      "map": "ruins",
+      "seed": 9590,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 47,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 2,
+      "map": "ruins",
+      "seed": 9590,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 47,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 6,
+      "map": "grove",
+      "seed": 9607,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 82,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 2,
+      "map": "grove",
+      "seed": 9607,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 82,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 7,
+      "map": "frontier",
+      "seed": 9624,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 2,
+      "map": "frontier",
+      "seed": 9624,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 51,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 9,
+      "map": "river",
+      "seed": 9641,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 90,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 2,
+      "map": "river",
+      "seed": 9641,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 90,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 10,
+      "map": "ruins",
+      "seed": 9658,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 2,
+      "map": "ruins",
+      "seed": 9658,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 59,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 11,
+      "map": "grove",
+      "seed": 9675,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 2,
+      "map": "grove",
+      "seed": 9675,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 2,
+      "b": 12,
+      "map": "frontier",
+      "seed": 9692,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 99,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 2,
+      "map": "frontier",
+      "seed": 9692,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 99,
+      "score": [
+        0,
+        0
+      ],
+      "round": 16,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 4,
+      "map": "ruins",
+      "seed": 9672,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 3,
+      "map": "ruins",
+      "seed": 9672,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        1,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 5,
+      "map": "grove",
+      "seed": 9689,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 3,
+      "map": "grove",
+      "seed": 9689,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 6,
+      "map": "frontier",
+      "seed": 9706,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 3,
+      "map": "frontier",
+      "seed": 9706,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 7,
+      "map": "river",
+      "seed": 9723,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        0,
+        1
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 3,
+      "map": "river",
+      "seed": 9723,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 57,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 9,
+      "map": "ruins",
+      "seed": 9740,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 3,
+      "map": "ruins",
+      "seed": 9740,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 10,
+      "map": "grove",
+      "seed": 9757,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 3,
+      "map": "grove",
+      "seed": 9757,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 37,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 11,
+      "map": "frontier",
+      "seed": 9774,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        2
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 3,
+      "map": "frontier",
+      "seed": 9774,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 78,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 3,
+      "b": 12,
+      "map": "river",
+      "seed": 9791,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 63,
+      "score": [
+        1,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 3,
+      "map": "river",
+      "seed": 9791,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 58,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 5,
+      "map": "frontier",
+      "seed": 9788,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 4,
+      "map": "frontier",
+      "seed": 9788,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 55,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 6,
+      "map": "river",
+      "seed": 9805,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 78,
+      "score": [
+        12,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 4,
+      "map": "river",
+      "seed": 9805,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 78,
+      "score": [
+        0,
+        12
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 7,
+      "map": "ruins",
+      "seed": 9822,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 116,
+      "score": [
+        1,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 4,
+      "map": "ruins",
+      "seed": 9822,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 116,
+      "score": [
+        0,
+        1
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 9,
+      "map": "grove",
+      "seed": 9839,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 30,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 4,
+      "map": "grove",
+      "seed": 9839,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 30,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 10,
+      "map": "frontier",
+      "seed": 9856,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 4,
+      "map": "frontier",
+      "seed": 9856,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 11,
+      "map": "river",
+      "seed": 9873,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 31,
+      "score": [
+        2,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 4,
+      "map": "river",
+      "seed": 9873,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 31,
+      "score": [
+        0,
+        2
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 4,
+      "b": 12,
+      "map": "ruins",
+      "seed": 9890,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        2,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 4,
+      "map": "ruins",
+      "seed": 9890,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 39,
+      "score": [
+        0,
+        2
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 6,
+      "map": "ruins",
+      "seed": 9904,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        9,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 5,
+      "map": "ruins",
+      "seed": 9904,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        9
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 7,
+      "map": "grove",
+      "seed": 9921,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        1,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 5,
+      "map": "grove",
+      "seed": 9921,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 77,
+      "score": [
+        0,
+        1
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 9,
+      "map": "frontier",
+      "seed": 9938,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 30,
+      "score": [
+        4,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 5,
+      "map": "frontier",
+      "seed": 9938,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 30,
+      "score": [
+        0,
+        4
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 10,
+      "map": "river",
+      "seed": 9955,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 5,
+      "map": "river",
+      "seed": 9955,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 11,
+      "map": "ruins",
+      "seed": 9972,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 5,
+      "map": "ruins",
+      "seed": 9972,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        0
+      ],
+      "round": 4,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 5,
+      "b": 12,
+      "map": "grove",
+      "seed": 9989,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 5,
+      "map": "grove",
+      "seed": 9989,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 40,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 7,
+      "map": "frontier",
+      "seed": 10020,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 164,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 6,
+      "map": "frontier",
+      "seed": 10020,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 164,
+      "score": [
+        0,
+        0
+      ],
+      "round": 20,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 9,
+      "map": "river",
+      "seed": 10037,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 53,
+      "score": [
+        8,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 6,
+      "map": "river",
+      "seed": 10037,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 53,
+      "score": [
+        0,
+        8
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 10,
+      "map": "ruins",
+      "seed": 10054,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        10
+      ],
+      "round": 11,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 6,
+      "map": "ruins",
+      "seed": 10054,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        10,
+        0
+      ],
+      "round": 11,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 11,
+      "map": "grove",
+      "seed": 10071,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 6,
+      "map": "grove",
+      "seed": 10071,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 68,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 6,
+      "b": 12,
+      "map": "frontier",
+      "seed": 10088,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 83,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 6,
+      "map": "frontier",
+      "seed": 10088,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 83,
+      "score": [
+        0,
+        0
+      ],
+      "round": 10,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 9,
+      "map": "ruins",
+      "seed": 10136,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 122,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 7,
+      "map": "ruins",
+      "seed": 10136,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 122,
+      "score": [
+        0,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 10,
+      "map": "grove",
+      "seed": 10153,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 7,
+      "map": "grove",
+      "seed": 10153,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 66,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 11,
+      "map": "frontier",
+      "seed": 10170,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 7,
+      "map": "frontier",
+      "seed": 10170,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 52,
+      "score": [
+        0,
+        0
+      ],
+      "round": 8,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 7,
+      "b": 12,
+      "map": "river",
+      "seed": 10187,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 7,
+      "map": "river",
+      "seed": 10187,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 56,
+      "score": [
+        0,
+        0
+      ],
+      "round": 9,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 10,
+      "map": "frontier",
+      "seed": 10252,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        5
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 9,
+      "map": "frontier",
+      "seed": 10252,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        5,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 11,
+      "map": "river",
+      "seed": 10269,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 50,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 9,
+      "map": "river",
+      "seed": 10269,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 49,
+      "score": [
+        0,
+        0
+      ],
+      "round": 6,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 9,
+      "b": 12,
+      "map": "ruins",
+      "seed": 10286,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 94,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 9,
+      "map": "ruins",
+      "seed": 10286,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 94,
+      "score": [
+        0,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 11,
+      "map": "ruins",
+      "seed": 10368,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 35,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 10,
+      "map": "ruins",
+      "seed": 10368,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 29,
+      "score": [
+        0,
+        1
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 10,
+      "b": 12,
+      "map": "grove",
+      "seed": 10385,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 36,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        0,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 10,
+      "map": "grove",
+      "seed": 10385,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 36,
+      "score": [
+        0,
+        0
+      ],
+      "round": 5,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 11,
+      "b": 12,
+      "map": "frontier",
+      "seed": 10484,
+      "winner": 2,
+      "reason": "first_defeat",
+      "steps": 41,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        1,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": 12,
+      "b": 11,
+      "map": "frontier",
+      "seed": 10484,
+      "winner": 1,
+      "reason": "first_defeat",
+      "steps": 42,
+      "score": [
+        0,
+        0
+      ],
+      "round": 7,
+      "deaths": [
+        0,
+        1
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        10,
+        11
+      ],
+      "b": [
+        0,
+        1,
+        2
+      ],
+      "map": "river",
+      "seed": 8203,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 381,
+      "score": [
+        5,
+        12
+      ],
+      "round": 19,
+      "deaths": [
+        6,
+        3
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        10,
+        11
+      ],
+      "b": [
+        0,
+        1,
+        2
+      ],
+      "map": "ruins",
+      "seed": 9203,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 389,
+      "score": [
+        5,
+        12
+      ],
+      "round": 20,
+      "deaths": [
+        6,
+        3
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        9,
+        10,
+        11
+      ],
+      "map": "river",
+      "seed": 8203,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 326,
+      "score": [
+        12,
+        2
+      ],
+      "round": 16,
+      "deaths": [
+        2,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        9,
+        10,
+        11
+      ],
+      "map": "ruins",
+      "seed": 9203,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 400,
+      "score": [
+        12,
+        7
+      ],
+      "round": 21,
+      "deaths": [
+        3,
+        8
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        12,
+        3,
+        11
+      ],
+      "b": [
+        4,
+        5,
+        6
+      ],
+      "map": "ruins",
+      "seed": 8220,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 380,
+      "score": [
+        5,
+        12
+      ],
+      "round": 21,
+      "deaths": [
+        8,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        12,
+        3,
+        11
+      ],
+      "b": [
+        4,
+        5,
+        6
+      ],
+      "map": "grove",
+      "seed": 9220,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        4,
+        10
+      ],
+      "round": 23,
+      "deaths": [
+        7,
+        2
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        4,
+        5,
+        6
+      ],
+      "b": [
+        12,
+        3,
+        11
+      ],
+      "map": "ruins",
+      "seed": 8220,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 391,
+      "score": [
+        12,
+        5
+      ],
+      "round": 22,
+      "deaths": [
+        1,
+        7
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        4,
+        5,
+        6
+      ],
+      "b": [
+        12,
+        3,
+        11
+      ],
+      "map": "grove",
+      "seed": 9220,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        10,
+        6
+      ],
+      "round": 23,
+      "deaths": [
+        2,
+        7
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        0,
+        7
+      ],
+      "b": [
+        10,
+        2,
+        5
+      ],
+      "map": "grove",
+      "seed": 8237,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 265,
+      "score": [
+        0,
+        12
+      ],
+      "round": 14,
+      "deaths": [
+        4,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        0,
+        7
+      ],
+      "b": [
+        10,
+        2,
+        5
+      ],
+      "map": "frontier",
+      "seed": 9237,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 399,
+      "score": [
+        4,
+        12
+      ],
+      "round": 22,
+      "deaths": [
+        5,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        10,
+        2,
+        5
+      ],
+      "b": [
+        9,
+        0,
+        7
+      ],
+      "map": "grove",
+      "seed": 8237,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        10,
+        9
+      ],
+      "round": 24,
+      "deaths": [
+        4,
+        5
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        10,
+        2,
+        5
+      ],
+      "b": [
+        9,
+        0,
+        7
+      ],
+      "map": "frontier",
+      "seed": 9237,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 338,
+      "score": [
+        12,
+        7
+      ],
+      "round": 19,
+      "deaths": [
+        3,
+        5
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        11,
+        12
+      ],
+      "b": [
+        1,
+        3,
+        4
+      ],
+      "map": "frontier",
+      "seed": 8254,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 346,
+      "score": [
+        1,
+        12
+      ],
+      "round": 17,
+      "deaths": [
+        5,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        11,
+        12
+      ],
+      "b": [
+        1,
+        3,
+        4
+      ],
+      "map": "river",
+      "seed": 9254,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 290,
+      "score": [
+        0,
+        12
+      ],
+      "round": 13,
+      "deaths": [
+        4,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        1,
+        3,
+        4
+      ],
+      "b": [
+        9,
+        11,
+        12
+      ],
+      "map": "frontier",
+      "seed": 8254,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 382,
+      "score": [
+        12,
+        3
+      ],
+      "round": 17,
+      "deaths": [
+        2,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        1,
+        3,
+        4
+      ],
+      "b": [
+        9,
+        11,
+        12
+      ],
+      "map": "river",
+      "seed": 9254,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 360,
+      "score": [
+        12,
+        0
+      ],
+      "round": 17,
+      "deaths": [
+        1,
+        5
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        10,
+        11,
+        12
+      ],
+      "b": [
+        0,
+        6,
+        7
+      ],
+      "map": "river",
+      "seed": 8271,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 318,
+      "score": [
+        3,
+        12
+      ],
+      "round": 16,
+      "deaths": [
+        6,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        10,
+        11,
+        12
+      ],
+      "b": [
+        0,
+        6,
+        7
+      ],
+      "map": "ruins",
+      "seed": 9271,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 260,
+      "score": [
+        1,
+        12
+      ],
+      "round": 13,
+      "deaths": [
+        5,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        0,
+        6,
+        7
+      ],
+      "b": [
+        10,
+        11,
+        12
+      ],
+      "map": "river",
+      "seed": 8271,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 292,
+      "score": [
+        12,
+        3
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        0,
+        6,
+        7
+      ],
+      "b": [
+        10,
+        11,
+        12
+      ],
+      "map": "ruins",
+      "seed": 9271,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 309,
+      "score": [
+        12,
+        2
+      ],
+      "round": 16,
+      "deaths": [
+        0,
+        7
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        10,
+        12
+      ],
+      "b": [
+        2,
+        5,
+        7
+      ],
+      "map": "ruins",
+      "seed": 8288,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 275,
+      "score": [
+        0,
+        12
+      ],
+      "round": 15,
+      "deaths": [
+        7,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        9,
+        10,
+        12
+      ],
+      "b": [
+        2,
+        5,
+        7
+      ],
+      "map": "grove",
+      "seed": 9288,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 280,
+      "score": [
+        0,
+        12
+      ],
+      "round": 14,
+      "deaths": [
+        5,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        2,
+        5,
+        7
+      ],
+      "b": [
+        9,
+        10,
+        12
+      ],
+      "map": "ruins",
+      "seed": 8288,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 236,
+      "score": [
+        12,
+        0
+      ],
+      "round": 12,
+      "deaths": [
+        0,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_A_无装备",
+      "a": [
+        2,
+        5,
+        7
+      ],
+      "b": [
+        9,
+        10,
+        12
+      ],
+      "map": "grove",
+      "seed": 9288,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 349,
+      "score": [
+        12,
+        1
+      ],
+      "round": 20,
+      "deaths": [
+        2,
+        7
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        10,
+        11
+      ],
+      "b": [
+        0,
+        1,
+        2
+      ],
+      "map": "river",
+      "seed": 9307,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 372,
+      "score": [
+        5,
+        12
+      ],
+      "round": 17,
+      "deaths": [
+        3,
+        3
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        10,
+        11
+      ],
+      "b": [
+        0,
+        1,
+        2
+      ],
+      "map": "ruins",
+      "seed": 10307,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        4,
+        9
+      ],
+      "round": 21,
+      "deaths": [
+        6,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        9,
+        10,
+        11
+      ],
+      "map": "river",
+      "seed": 9307,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 388,
+      "score": [
+        12,
+        2
+      ],
+      "round": 18,
+      "deaths": [
+        2,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        9,
+        10,
+        11
+      ],
+      "map": "ruins",
+      "seed": 10307,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        9,
+        2
+      ],
+      "round": 21,
+      "deaths": [
+        3,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        12,
+        3,
+        11
+      ],
+      "b": [
+        4,
+        5,
+        6
+      ],
+      "map": "ruins",
+      "seed": 9324,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 286,
+      "score": [
+        0,
+        12
+      ],
+      "round": 14,
+      "deaths": [
+        6,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        12,
+        3,
+        11
+      ],
+      "b": [
+        4,
+        5,
+        6
+      ],
+      "map": "grove",
+      "seed": 10324,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 265,
+      "score": [
+        0,
+        12
+      ],
+      "round": 13,
+      "deaths": [
+        4,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        4,
+        5,
+        6
+      ],
+      "b": [
+        12,
+        3,
+        11
+      ],
+      "map": "ruins",
+      "seed": 9324,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 267,
+      "score": [
+        12,
+        0
+      ],
+      "round": 13,
+      "deaths": [
+        0,
+        5
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        4,
+        5,
+        6
+      ],
+      "b": [
+        12,
+        3,
+        11
+      ],
+      "map": "grove",
+      "seed": 10324,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 331,
+      "score": [
+        12,
+        2
+      ],
+      "round": 17,
+      "deaths": [
+        0,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        0,
+        7
+      ],
+      "b": [
+        10,
+        2,
+        5
+      ],
+      "map": "grove",
+      "seed": 9341,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 312,
+      "score": [
+        12,
+        1
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        0,
+        7
+      ],
+      "b": [
+        10,
+        2,
+        5
+      ],
+      "map": "frontier",
+      "seed": 10341,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 393,
+      "score": [
+        12,
+        4
+      ],
+      "round": 20,
+      "deaths": [
+        2,
+        4
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        10,
+        2,
+        5
+      ],
+      "b": [
+        9,
+        0,
+        7
+      ],
+      "map": "grove",
+      "seed": 9341,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 391,
+      "score": [
+        3,
+        12
+      ],
+      "round": 20,
+      "deaths": [
+        5,
+        2
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        10,
+        2,
+        5
+      ],
+      "b": [
+        9,
+        0,
+        7
+      ],
+      "map": "frontier",
+      "seed": 10341,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 356,
+      "score": [
+        0,
+        12
+      ],
+      "round": 18,
+      "deaths": [
+        5,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        11,
+        12
+      ],
+      "b": [
+        1,
+        3,
+        4
+      ],
+      "map": "frontier",
+      "seed": 9358,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 302,
+      "score": [
+        0,
+        12
+      ],
+      "round": 13,
+      "deaths": [
+        5,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        11,
+        12
+      ],
+      "b": [
+        1,
+        3,
+        4
+      ],
+      "map": "river",
+      "seed": 10358,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 395,
+      "score": [
+        0,
+        12
+      ],
+      "round": 17,
+      "deaths": [
+        6,
+        1
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        1,
+        3,
+        4
+      ],
+      "b": [
+        9,
+        11,
+        12
+      ],
+      "map": "frontier",
+      "seed": 9358,
+      "winner": 0,
+      "reason": "limit",
+      "steps": 420,
+      "score": [
+        10,
+        3
+      ],
+      "round": 20,
+      "deaths": [
+        3,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        1,
+        3,
+        4
+      ],
+      "b": [
+        9,
+        11,
+        12
+      ],
+      "map": "river",
+      "seed": 10358,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 389,
+      "score": [
+        12,
+        4
+      ],
+      "round": 19,
+      "deaths": [
+        2,
+        7
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        10,
+        11,
+        12
+      ],
+      "b": [
+        0,
+        6,
+        7
+      ],
+      "map": "river",
+      "seed": 9375,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 299,
+      "score": [
+        2,
+        12
+      ],
+      "round": 15,
+      "deaths": [
+        6,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        10,
+        11,
+        12
+      ],
+      "b": [
+        0,
+        6,
+        7
+      ],
+      "map": "ruins",
+      "seed": 10375,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 286,
+      "score": [
+        2,
+        12
+      ],
+      "round": 15,
+      "deaths": [
+        6,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        0,
+        6,
+        7
+      ],
+      "b": [
+        10,
+        11,
+        12
+      ],
+      "map": "river",
+      "seed": 9375,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 299,
+      "score": [
+        12,
+        3
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        5
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        0,
+        6,
+        7
+      ],
+      "b": [
+        10,
+        11,
+        12
+      ],
+      "map": "ruins",
+      "seed": 10375,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 290,
+      "score": [
+        12,
+        2
+      ],
+      "round": 14,
+      "deaths": [
+        0,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        10,
+        12
+      ],
+      "b": [
+        2,
+        5,
+        7
+      ],
+      "map": "ruins",
+      "seed": 9392,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 278,
+      "score": [
+        2,
+        12
+      ],
+      "round": 15,
+      "deaths": [
+        5,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        9,
+        10,
+        12
+      ],
+      "b": [
+        2,
+        5,
+        7
+      ],
+      "map": "grove",
+      "seed": 10392,
+      "winner": 2,
+      "reason": "altar",
+      "steps": 251,
+      "score": [
+        0,
+        12
+      ],
+      "round": 13,
+      "deaths": [
+        4,
+        0
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        2,
+        5,
+        7
+      ],
+      "b": [
+        9,
+        10,
+        12
+      ],
+      "map": "ruins",
+      "seed": 9392,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 315,
+      "score": [
+        12,
+        2
+      ],
+      "round": 17,
+      "deaths": [
+        1,
+        6
+      ]
+    },
+    {
+      "profile": "Lv8_B_制式混合",
+      "a": [
+        2,
+        5,
+        7
+      ],
+      "b": [
+        9,
+        10,
+        12
+      ],
+      "map": "grove",
+      "seed": 10392,
+      "winner": 1,
+      "reason": "altar",
+      "steps": 279,
+      "score": [
+        12,
+        0
+      ],
+      "round": 15,
+      "deaths": [
+        0,
+        5
+      ]
+    }
+  ]
+}
