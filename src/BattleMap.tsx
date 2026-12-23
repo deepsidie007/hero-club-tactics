@@ -7,6 +7,7 @@ import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHi
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
 import {Sprite,TerrainArt,ObjectArt,facing} from "./pixelArt325";
+import {themeColor} from "./animation328";
 import {statusBadges,eventFocus,heavyImpact} from "./battleFeedback";
 import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
@@ -126,24 +127,33 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
       {legalMove&&<TileRoute from={actor!.pos} route={legalMove}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
-        const p=centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain),cast=event?.kind==="skill"&&event.actor===u.id&&event.from===u.pos,hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
-          lunge=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos&&event.to!==undefined&&centers[event.to],
-          dest=lunge?centers[event!.to!]:null;
-        const motionEvent=(s.events||[]).slice().reverse().find(e=>e.actor===u.id&&e.from!==undefined&&e.to!==undefined&&e.from!==e.to&&["move","strike","skill"].includes(e.kind)),motionFrom=motionEvent?.from===undefined?undefined:centers[motionEvent.from],motionTo=motionEvent?.to===undefined?undefined:centers[motionEvent.to];
-        const direction=motionFrom&&motionTo?facing(motionTo.x-motionFrom.x,motionTo.y-motionFrom.y):u.side===1?6:2;
-        const pose=hit?"hurt":lunge?"attack":cast?"cast":ambience?"idle":"still";
+        const p=centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain);
+        const cast=event?.kind==="skill"&&event.actor===u.id&&event.from===u.pos,
+          hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
+          attack=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos,
+          lunge=attack&&hero.rng<=1&&event?.to!==undefined&&!!centers[event.to],
+          dest=event?.to===undefined?undefined:centers[event.to],source=event?.from===undefined?undefined:centers[event.from],
+          moving=event?.kind==="move"&&event.actor===u.id&&!!source&&!!dest&&ambience&&speed>0&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        const motionEvent=(s.events||[]).slice().reverse().find(e=>(!event||e.revision<event.revision||e.revision===event.revision&&e.sequence<=event.sequence)&&e.actor===u.id&&e.from!==undefined&&e.to!==undefined&&e.from!==e.to&&["move","strike","skill"].includes(e.kind)),motionFrom=motionEvent?.from===undefined?undefined:centers[motionEvent.from],motionTo=motionEvent?.to===undefined?undefined:centers[motionEvent.to];
+        const fallback=motionFrom&&motionTo?facing(motionTo.x-motionFrom.x,motionTo.y-motionFrom.y):u.side===1?6:2;
+        const direction=hit&&source?facing(source.x-p.x,source.y-p.y,fallback):(moving||attack||cast)&&source&&dest?facing(dest.x-source.x,dest.y-source.y,fallback):fallback;
+        const pose=moving?"walk":hit?"hurt":attack?"attack":cast?"cast":ambience?"idle":"still";
+        const color=themeColor(u.id);
         return <g key={u.id} data-cell={u.pos} data-hero={u.id} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
+          <g key={moving?eventKey(event!):"settled"} data-moving-unit={moving?u.id:undefined}>
+          {moving&&source&&dest&&<animateTransform attributeName="transform" type="translate" from={`${source.x-p.x} ${source.y-p.y}`} to={`${dest.x-p.x} ${dest.y-p.y}`} dur={.26/Math.max(1,speed)+"s"} fill="freeze"/>}
           <ellipse cy="11" rx="20" ry="8" fill="#111c26" stroke={team[u.side]} strokeWidth="3"/>
-          {cast&&<g pointerEvents="none" className="hero-cast-aura"><ellipse cy="10" rx="23" ry="10" fill="#dfb5ff" fillOpacity=".2" stroke="#f1d4ff" strokeWidth="2" strokeDasharray="4 3"/></g>}<g className={hit?"map-hit":lunge?"hero-lunge":cast?"hero-cast":ambience?"hero-idle":""} key={hit||lunge||cast?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><g opacity={event?.kind==="move"&&event.actor===u.id&&event.from!==undefined&&event.to!==undefined&&ambience&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:1}><Sprite id={u.id} direction={direction} pose={pose} speed={speed}/></g></g>
+          {cast&&<g pointerEvents="none" className="hero-cast-aura" data-caster-aura={u.id}><ellipse cy="11" rx="23" ry="10" fill={color} fillOpacity=".22" stroke={color} strokeWidth="2" strokeDasharray="4 3"/><path d="M-18 8L0 -3 18 8 0 19Z" stroke={color} strokeWidth="1.6" fill="none"/></g>}
+          <g className={hit?"map-hit":lunge?"hero-lunge":attack?"hero-recoil":cast?"hero-cast":ambience?"hero-idle":""} key={hit||attack||cast?eventKey(event!):moving?eventKey(event!):"idle"} style={dest&&attack?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><Sprite id={u.id} direction={direction} pose={pose} speed={speed}/></g>
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
           <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
           <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>
           {totalShield(u)>0&&<rect x="-23" y="15" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}
           {badges.length>0&&<g pointerEvents="none" aria-label={badges.map(b=>b.label).join(" · ")} data-status-badges={u.id}><title>{badges.map(b=>b.label).join(" · ")}</title>{badges.slice(0,4).map((b,i)=><g key={b.label} transform={`translate(${(i-(Math.min(4,badges.length)-1)/2)*14} -55)`}><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#1c2630" stroke={b.color}/><text textAnchor="middle" y="3.2" fontSize="9" fontWeight="bold" fill={b.color}>{b.glyph}</text></g>)}{badges.length>4&&<text x="32" y="-52" fill="#fff5de" className="map-unit-label" fontSize="9">+{badges.length-4}</text>}</g>}
           {focus===u.pos&&<g data-target-lock={u.id} pointerEvents="none" stroke="#ffe9ae" strokeWidth="2.8" fill="none"><path d="M-29 -28V-36H-19M19 -36H29V-28M-29 16V24H-19M19 24H29V16"/></g>}
-        </g>;
+        </g></g>;
       })}
-      {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={ambience} speed={speed}/>}
+      {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={ambience} speed={speed} moveUnitRendered={event.kind==="move"&&s.units.some(u=>u.id===event.actor&&!u.under&&!!centers[u.pos])}/>}
     </svg>
     {miniOpen&&<div className="minimap-box"><div className="minimap-title">战场概览</div>
       <svg className="minimap" viewBox={`${extent.x} ${extent.y} ${extent.w} ${extent.h}`} role="img" aria-label="战场缩略图，点击定位" onPointerDown={e=>{

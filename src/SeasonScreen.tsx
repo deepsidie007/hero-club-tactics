@@ -23,7 +23,7 @@ export default function SeasonScreen({world,api,exit}:{world:any;api:(path:strin
  if(page==="battle")return <Practice world={{...world,seasonBattle:true}} api={api} exit={()=>P("season")}/>;
  const p=d?.current,f=d?.fixtures.find((x:any)=>x.result===undefined),format=f?.format??3,club=(i:number)=>d?.clubs[i]?.name??"等待好友";
  const choose=(id:number,where:"starter"|"bench")=>{if(where==="starter"){H(v=>v.filter(n=>n!==id));S(v=>v.includes(id)?v.filter(n=>n!==id):v.length<format?[...v,id]:v);}else{S(v=>v.filter(n=>n!==id));H(v=>v.includes(id)?v.filter(n=>n!==id):v.length<2?[...v,id]:v);}};
- return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.27 正式候选":"V3.0.27 测试"} · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
+ return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.28 正式候选":"V3.0.28 测试"} · 赛事中心</small><h1>{world.name} · 第 {d?.number??1} 赛季</h1></div><button onClick={exit}>返回俱乐部</button></header>
  <article><b>{formal?"正式赛事 · 验收候选":"12英雄独立赛季测试"}</b><p>{formal?"双方确认后使用真实资产。断线可恢复，不自动判负。":"采用正式赛制，测试资金、材料、履历和录像与正式资产完全隔离。暂无自动判平时限。"}</p><button onClick={()=>P("recruit")}>12人选秀及培养</button></article>
  {err&&<p role="alert">{err} <button onClick={refresh}>刷新</button></p>}
  {!d?<p>{err?"赛事暂未开放或读取失败":"读取赛事数据…"}</p>:<>

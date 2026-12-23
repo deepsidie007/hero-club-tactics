@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {spriteFrame,spriteAnchor,playbackMs,eventFacing,themeColors} from "../src/animation328.js";
+test("40x40 foot anchor remains at ring center for every sprite size",()=>{for(const size of [40,64,72,96]){const a=spriteAnchor(size);assert.equal(a.x+size/2,0);assert.ok(Math.abs(a.y+size*37/40-11)<1e-9)}});
+test("walk cycles four frames, attack and cast recover to idle, hit waits for impact, death remains down",()=>{assert.deepEqual([0,65,130,195,260].map(t=>spriteFrame("walk",t)),[2,3,4,5,2]);assert.deepEqual([0,75,145,215,330].map(t=>spriteFrame("attack",t)),[0,6,7,8,0]);assert.deepEqual([0,80,195,400].map(t=>spriteFrame("cast",t)),[0,9,10,0]);assert.deepEqual([0,120,200,345].map(t=>spriteFrame("hurt",t)),[0,11,12,0]);assert.deepEqual([0,120,300,600].map(t=>spriteFrame("death",t)),[11,13,14,14]);assert.equal(spriteFrame("death",0,true),14);assert.equal(playbackMs({kind:"strike",lethal:true}),620);assert.equal(playbackMs({kind:"move"}),280)});
+test("event direction does not infer hidden coordinates; distinct hero palettes",()=>{assert.equal(eventFacing(undefined,{x:1,y:0},3),3);assert.equal(eventFacing({x:0,y:0},{x:1,y:0},3),6);assert.equal(eventFacing({x:0,y:0},{x:0,y:0},3),3);assert.equal(new Set(themeColors).size,13)});

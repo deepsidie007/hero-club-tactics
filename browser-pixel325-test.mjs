@@ -16,7 +16,7 @@ try{
  const hero=svg.locator('[data-hero="2"] [data-sprite-pose="idle"]');await hero.waitFor();assert.ok((await hero.locator("image").getAttribute("href")).startsWith("/art/v327/atlas/"));const start=await hero.getAttribute("data-sprite-frame");await p.waitForFunction(v=>document.querySelector('[data-hero="2"] [data-sprite-pose="idle"]')?.getAttribute("data-sprite-frame")!==v,start);
  await p.screenshot({path:"/tmp/hct327-"+viewport.width+".png"});
  const dest=pos(1,0);await svg.locator('[role=button][data-cell="'+dest+'"]').press("Enter");await p.getByRole("button",{name:"移动 · 1 AP",exact:true}).click();
- await svg.locator('[data-sprite-pose="walk"]').waitFor({timeout:3000});assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
+ await svg.locator('[data-moving-unit="2"] [data-sprite-pose="walk"]').waitFor({timeout:3000});assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
  await p.close();
  }
  console.log("Desktop/mobile pixel atlas, animated idle and walk, terrain/objects and movement passed");

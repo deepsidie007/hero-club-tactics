@@ -421,3 +421,24 @@ main.immersive-battle {
 @media(prefers-reduced-motion:reduce){.pixel-result-heading{animation:none}}
 /* Art, labels and effect overlays are visual only; the hex hit layer owns the tile interaction. */
 .map-cell>:not(.cell-hit){pointer-events:none}
+
+/* V3.0.28: anchored sprites, event-clock combat beats and original pixel FX. */
+.map-hero{transition:none}
+.map-hit{animation:hct328-hit .48s steps(2) both}
+@keyframes hct328-hit{0%,24%,100%{filter:none;opacity:1}34%,50%{filter:brightness(1.85) saturate(1.35);opacity:.88}62%{filter:none;opacity:1}}
+.hero-lunge{animation:hct328-lunge .48s ease-in-out both}
+@keyframes hct328-lunge{0%,100%{transform:translate(0,0)}17%{transform:translate(calc(var(--hit-x)*-.22),calc(var(--hit-y)*-.22))}40%{transform:translate(var(--hit-x),var(--hit-y))}70%{transform:translate(calc(var(--hit-x)*.2),calc(var(--hit-y)*.2))}}
+.hero-recoil{animation:hct328-recoil .48s ease-out both;transform-origin:0 11px}
+@keyframes hct328-recoil{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(var(--hit-x,0px)*-.15),calc(var(--hit-y,0px)*-.15))}45%{transform:translate(0,0);filter:brightness(1.18)}}
+.hero-cast{animation:hct328-cast .53s ease-out both;transform-origin:0 11px}
+@keyframes hct328-cast{0%,100%{transform:scale(1)}42%{transform:scale(1.08);filter:brightness(1.3)}}
+.fx-death{animation:hct328-death .62s steps(8) both;transform-origin:0 11px}
+@keyframes hct328-death{0%,18%{opacity:1;filter:brightness(1.45)}48%,75%{opacity:1;filter:grayscale(.35)}100%{opacity:0;filter:grayscale(1)}}
+.fx-entry{animation:hct328-entry .48s steps(6) both}
+@keyframes hct328-entry{0%{opacity:0;transform:translateY(10px)}35%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+.battle-speed-fast .hero-lunge,.battle-speed-fast .map-hit,.battle-speed-fast .hero-recoil{animation-duration:.24s!important}
+.battle-speed-fast .hero-cast{animation-duration:.265s!important}
+.battle-speed-fast .fx-death{animation-duration:.31s!important}
+.battle-speed-fast .fx-entry{animation-duration:.24s!important}
+@media(prefers-reduced-motion:reduce){.map-hit,.hero-lunge,.hero-recoil,.hero-cast,.fx-death,.fx-entry{animation:none!important}}
+.hero-cast{transform-box:fill-box;transform-origin:50% 92.5%}

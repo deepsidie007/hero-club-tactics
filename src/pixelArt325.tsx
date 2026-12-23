@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {roster} from "./hex";
+import {spriteFrame,spriteAnchor,eventFacing} from "./animation328";
 const base="/art/v325/";
 const heroBase="/art/v327/";
 export const pixelHeroByKey=(key:string)=>heroBase+"heroes/"+key+".png";
@@ -12,18 +13,21 @@ const frames:Record<Pose,number[]>={idle:[0,0,1,0],walk:[2,3,4,5],attack:[6,7,8]
 export const poseFrames=(pose:Pose)=>frames[pose];
 // Screen projection: S, SW, W, NW, N, NE, E, SE.
 export function facing(dx:number,dy:number,fallback=0){
- if(!dx&&!dy)return fallback;
- return (Math.round(Math.atan2(-dx,dy)/(Math.PI/4))+8)%8;
+ return eventFacing({x:0,y:0},{x:dx,y:dy},fallback);
 }
-export function Sprite({id,direction=0,pose="still",speed=1,x=-32,y=-41,size=64}:{id:number;direction?:number;pose?:Pose;speed?:number;x?:number;y?:number;size?:number}){
- const [tick,setTick]=useState(0),seq=frames[pose],animated=speed>0&&seq.length>1;
- useEffect(()=>{setTick(0);if(!animated||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
-  let next=0;const timer=setInterval(()=>{next++;setTick(pose==="idle"||pose==="walk"?next%seq.length:Math.min(next,seq.length-1))},(pose==="idle"?280:pose==="walk"?45:pose==="cast"?180:pose==="death"?220:pose==="hurt"?100:120)/Math.max(1,speed));
+export function Sprite({id,direction=0,pose="still",speed=1,x,y,size=64}:{id:number;direction?:number;pose?:Pose;speed?:number;x?:number;y?:number;size?:number}){
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||speed===0;
+ const [frame,setFrame]=useState(()=>spriteFrame(pose,0,reduced));
+ useEffect(()=>{
+  const start=performance.now();setFrame(spriteFrame(pose,0,reduced));
+  if(reduced||pose==="still")return;
+  const timer=setInterval(()=>{const t=(performance.now()-start)*Math.max(1,speed);setFrame(spriteFrame(pose,t));if(pose!=="idle"&&pose!=="walk"&&t>=420)clearInterval(timer)},25);
   return()=>clearInterval(timer)
- },[pose,speed,animated]);
- const frame=seq[tick%seq.length]??seq[0];
- return <svg x={x} y={y} width={size} height={size} viewBox={`${frame*40} ${direction*40} 40 40`} overflow="hidden" pointerEvents="none" data-sprite-pose={pose} data-sprite-direction={direction} data-sprite-frame={frame}><image href={atlasHero(id)} x="0" y="0" width="600" height="320" className="pixel-art"/></svg>
+ },[pose,speed,reduced]);
+ const anchor=spriteAnchor(size);
+ return <svg x={x??anchor.x} y={y??anchor.y} width={size} height={size} viewBox={`${frame*40} ${direction*40} 40 40`} overflow="hidden" pointerEvents="none" data-sprite-pose={pose} data-sprite-direction={direction} data-sprite-frame={frame} data-sprite-anchor="20,37"><image href={atlasHero(id)} x="0" y="0" width="600" height="320" className="pixel-art"/></svg>
 }
+
 export function TerrainArt({terrain,variant}:{terrain:string;variant:number}){
  const row=Math.max(0,terrainNames.indexOf(terrain));
  return <svg x="-32" y="-32" width="64" height="64" viewBox={`${(variant%3)*32} ${row*32} 32 32`} overflow="hidden" pointerEvents="none" data-terrain-art={terrain}><image href={base+"terrain.png"} width="96" height="192" className="pixel-art"/></svg>
