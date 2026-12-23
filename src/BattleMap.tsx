@@ -4,14 +4,13 @@ import {movementRoutes,type MoveRoute} from "./movement";
 import {totalShield} from "./status310";
 import {roster,unitStats} from "./hex";
 import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,skillDamageHint,visibleUnit,type BattleView} from "./battleMapMath";
-import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
+import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
+import {Sprite,TerrainArt,ObjectArt,facing} from "./pixelArt325";
 import {statusBadges,eventFocus,heavyImpact} from "./battleFeedback";
 import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
-const art="/art/openciv/";
-const tileArt:Record<string,string>={"草丛":"GRASS","平原":"PLAINS","森林":"GRASS","山地":"MOUNTAIN","桥梁":"OCEAN","深水":"OCEAN"};
-const tileColor:Record<string,string>={"草丛":"#617d3a","平原":"#53683f","森林":"#264e35","山地":"#5d6966","桥梁":"#84684e","深水":"#245083"};
+const tileColor:Record<string,string>={"草丛":"#6b874b","平原":"#809452","森林":"#526f42","山地":"#8c8d72","桥梁":"#a88a59","深水":"#3f7892"};
 const hex=" -32,-18 0,-32 32,-18 32,18 0,32 -32,18";
 type Mode="art"|"tactical";
 function TileRoute({from,route}:{from:number;route:MoveRoute}){
@@ -24,9 +23,6 @@ function TileRoute({from,route}:{from:number;route:MoveRoute}){
     <text x={b.x} y={b.y-13} className="map-unit-label" fill="#ffe7a0" fontSize="12" textAnchor="middle">{route.ap} AP</text>
   </g>;
 }
-function HeroSprite({id}:{id:number}){
-  return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
-}
 export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1,quickMove,manual=false,manualRoute,nextSteps,toggleManual,canPlan,postAttacks=[],postSkills=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number;quickMove?:(k:number)=>void;manual?:boolean;manualRoute?:MoveRoute;nextSteps?:Map<number,MoveRoute>;toggleManual?:()=>void;canPlan?:boolean;postAttacks?:number[];postSkills?:number[]}){
   const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
   const [ambience,setAmbience]=useState(true),[speed,setSpeed]=useState(1),[cinematic,setCinematic]=useState(false);
@@ -35,7 +31,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   useEffect(()=>()=>cancelTap(),[s.version,s.side,manual,busy]);
   const [ratio,setRatio]=useState(extent.w/extent.h),[toolsOpen,setToolsOpen]=useState(false),[miniOpen,setMiniOpen]=useState(true),[hoverPoint,setHoverPoint]=useState({x:0,y:0});
   const frame=useMemo(()=>viewportBounds(extent,ratio),[extent,ratio]);
-  const [camera,setCamera]=useState(()=>zoomAt({...frame,zoom:1},s.mapId==="frontier"?1.24:1,.5,.5,frame)),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1);
+  const [camera,setCamera]=useState(()=>zoomAt({...frame,zoom:1},window.innerWidth<=700?1.55:s.mapId==="frontier"?1.24:1,.5,.5,frame)),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1);
   const {event,queued}=useBattlePlayback(s,speed),sound=useBattleSound(event);
   const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,"");
   const drag=useRef<{x:number;y:number;cx:number;cy:number;tile:number;moved:boolean;scale:number}|null>(null);
@@ -51,7 +47,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
     setCamera(c=>clampCamera({...c,x:c.x+(old.w-frame.w)/(2*c.zoom),y:c.y+(old.h-frame.h)/(2*c.zoom)},frame));
   },[frame]);
   useEffect(()=>{
-    setCamera(zoomAt({...frame,zoom:1},s.mapId==="frontier"?1.24:1,.5,.5,frame));
+    setCamera(zoomAt({...frame,zoom:1},window.innerWidth<=700?1.55:s.mapId==="frontier"?1.24:1,.5,.5,frame));
   },[s.mapId]);
   function recenter(x:number,y:number,z=camera.zoom){setCamera(clampCamera({x:x-frame.w/(2*z),y:y-frame.h/(2*z),zoom:z},frame))}
 
@@ -97,16 +93,14 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
         if(!onBoard(s.mapId,k))return null;
         const p=centers[k],active=actor?.pos===k,selected=k===focus,move=routes.get(k),attack=attackHint(s,k),skill=rangeLevel>=0?castTargets.includes(k):showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
         const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
-        return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=e.currentTarget.getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
-          <polygon points={hex} fill={fill} stroke="#101d25" strokeWidth="2"/>
+        return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=(e.currentTarget.querySelector("polygon")??e.currentTarget).getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
+          <polygon points={hex} fill={fill} stroke={mode==="art"?"#293a2b":"#101d25"} strokeWidth={mode==="art"?1.3:2}/>
           {mode==="art"&&<g clipPath={`url(#${prefix}hex)`} pointerEvents="none">
-            <image href={art+"TILE_"+tileArt[t.terrain]+".png"} x="-32" y="-32" width="64" height="64" className="pixel-art"/>
-            {t.terrain==="草丛"&&<image href="/art/objects/grass.png" x="-27" y="-29" width="54" height="54" className="pixel-art"/>}
-            {t.terrain==="森林"&&<image href={art+"TILE_FOREST.png"} x="-32" y="-32" width="64" height="64" className="pixel-art"/>}
-            {t.terrain==="桥梁"&&<g transform={`rotate(${t.q%2?30:-30})`}><rect x="-34" y="-14" width="68" height="28" fill={`url(#${prefix}bridge)`}/><path d="M-34 -14H34M-34 14H34" stroke="#e6c99a" strokeWidth="3"/></g>}
+            <TerrainArt terrain={t.terrain} variant={k}/>
+          
           </g>}
           {mode==="art"&&ambience&&<g pointerEvents="none" clipPath={`url(#${prefix}hex)`}><polygon points={hex} fill={`url(#${prefix+(t.terrain==="深水"?"water-detail":"grass-detail")})`} className={t.terrain==="深水"?"water-shimmer":undefined}/>{t.terrain==="森林"&&<path d="M-24 12h48v3h-48z" fill="#142e25" opacity=".25"/>}</g>}
-          {t.zone&&<g pointerEvents="none"><polygon points={hex} fill="#e4b751" fillOpacity=".28" stroke="#e9c568" strokeWidth="2"/>{ambience&&<g className="altar-glow"><circle r="17" fill="#e9c568" fillOpacity=".08" stroke="#ffe4a0" strokeWidth="1.4" strokeDasharray="4 4"/><path d="M-8 0H8M0 -8V8" stroke="#ffedbf" strokeWidth="1.5" opacity=".8"/></g>}</g>}
+          {t.zone&&<g pointerEvents="none">{mode==="art"&&<ObjectArt kind="altar" size={42} x={-21} y={-24}/>}<polygon points={hex} fill="#e4b751" fillOpacity=".28" stroke="#e9c568" strokeWidth="2"/>{ambience&&<g className="altar-glow"><circle r="17" fill="#e9c568" fillOpacity=".08" stroke="#ffe4a0" strokeWidth="1.4" strokeDasharray="4 4"/><path d="M-8 0H8M0 -8V8" stroke="#ffedbf" strokeWidth="1.5" opacity=".8"/></g>}</g>}
           {s.zones?.filter(z=>z.cells.includes(k)).map(z=><polygon key={z.kind+z.side} points={hex} fill={z.kind==="fire"?"#df751f":z.kind==="wood"?"#74d783":z.kind==="ice"?"#8fe7ff":z.kind==="ball"?"#e175fc":"#ae89ed"} fillOpacity=".2" stroke={z.kind==="fire"?"#ffb14b":z.kind==="wood"?"#8be891":z.kind==="ice"?"#afeaff":z.kind==="ball"?"#f9abff":"#cba8fc"} strokeWidth="2" strokeDasharray="4 4"/>)}
           {previewCells.includes(k)&&<polygon data-ball-preview={k} points={hex} fill="#ce69f2" fillOpacity=".30" stroke="#f4c4ff" strokeWidth="3" strokeDasharray="7 4"/>}
           {s.scan?.includes(k)&&<polygon points={hex} fill="#72e5ff" fillOpacity=".25"/>}
@@ -115,7 +109,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
-            <image href={`/art/objects/${f.kind==="wall"&&!f.hp?"rubble":f.kind}.png`} x="-27" y="-31" width="54" height="54" className="pixel-art" opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}/>
+            <g opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}><ObjectArt kind={f.kind==="wall"&&!f.hp?"rubble":f.kind}/></g>
             {f.kind==="portal"&&ambience&&<g className="portal-ready" data-feature-state="portal"><ellipse cy="7" rx="23" ry="15" fill="none" stroke="#a5fff1" strokeWidth="2" strokeDasharray="5 5"/></g>}{f.kind==="trap"&&<g data-feature-state="trap"><path d="M-28 -21L-18 -21 -23 -11Z M18 -21H28L23 -11Z" fill="#ffb16e" stroke="#422a23" strokeWidth="1.2"/></g>}{f.kind==="spring"&&<g data-feature-state={(f.readyRound??1)>s.round?"cooldown":"ready"}><circle cx="21" cy="-20" r="8" fill={(f.readyRound??1)>s.round?"#526b6d":"#267f61"} stroke="#b1ffc8" strokeWidth="1.5"/><path d="M17 -20H25M21 -24V-16" stroke="#dcffe5" strokeWidth="2"/></g>}{f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*Math.min(1,f.hp/(f.maxHP??24))} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
             {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
             {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}
@@ -131,9 +125,12 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
         const p=centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain),cast=event?.kind==="skill"&&event.actor===u.id&&event.from===u.pos,hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
           lunge=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos&&event.to!==undefined&&centers[event.to],
           dest=lunge?centers[event!.to!]:null;
+        const motionEvent=(s.events||[]).slice().reverse().find(e=>e.actor===u.id&&e.from!==undefined&&e.to!==undefined&&e.from!==e.to&&["move","strike","skill"].includes(e.kind)),motionFrom=motionEvent?.from===undefined?undefined:centers[motionEvent.from],motionTo=motionEvent?.to===undefined?undefined:centers[motionEvent.to];
+        const direction=motionFrom&&motionTo?facing(motionTo.x-motionFrom.x,motionTo.y-motionFrom.y):u.side===1?6:2;
+        const pose=hit?"hurt":lunge?"attack":cast?"cast":ambience?"idle":"still";
         return <g key={u.id} data-cell={u.pos} data-hero={u.id} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
           <ellipse cy="11" rx="20" ry="8" fill="#111c26" stroke={team[u.side]} strokeWidth="3"/>
-          {cast&&<g pointerEvents="none" className="hero-cast-aura"><ellipse cy="10" rx="23" ry="10" fill="#dfb5ff" fillOpacity=".2" stroke="#f1d4ff" strokeWidth="2" strokeDasharray="4 3"/></g>}<g className={hit?"map-hit":lunge?"hero-lunge":cast?"hero-cast":ambience?"hero-idle":""} key={hit||lunge||cast?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><g opacity={event?.kind==="move"&&event.actor===u.id&&event.from!==undefined&&event.to!==undefined&&ambience&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:1}><HeroSprite id={u.id}/></g></g>
+          {cast&&<g pointerEvents="none" className="hero-cast-aura"><ellipse cy="10" rx="23" ry="10" fill="#dfb5ff" fillOpacity=".2" stroke="#f1d4ff" strokeWidth="2" strokeDasharray="4 3"/></g>}<g className={hit?"map-hit":lunge?"hero-lunge":cast?"hero-cast":ambience?"hero-idle":""} key={hit||lunge||cast?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><g opacity={event?.kind==="move"&&event.actor===u.id&&event.from!==undefined&&event.to!==undefined&&ambience&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:1}><Sprite id={u.id} direction={direction} pose={pose} speed={speed}/></g></g>
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
           <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
           <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>

@@ -35,7 +35,7 @@ app.get("/api/worlds",wrap(async(q,r)=>{const u=await user(q);if(!u)return r.sta
 app.post("/api/worlds",wrap(async(q,r)=>{const u=await user(q);if(!u)return r.status(401).json({error:"请登录"});const {name,club}=q.body;if(!validName(name)||!validName(club))return r.status(400).json({error:"名称须为1-40字符"});const id=randomUUID(),cid=randomUUID(),invite=randomBytes(12).toString("hex"),c=await db.connect();try{await c.query("BEGIN");await c.query("INSERT INTO worlds VALUES($1,$2,$3)",[id,name.trim(),hash(invite)]);await c.query("INSERT INTO clubs VALUES($1,$2,$3,1,$4)",[cid,id,u.id,club.trim()]);await c.query("INSERT INTO wallets(club_id) VALUES($1)",[cid]);await c.query("COMMIT");return r.json({id,invite});}catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}}));
 app.post("/api/worlds/join",wrap(async(q,r)=>{const u=await user(q);if(!u)return r.status(401).json({error:"请登录"});const {invite,club}=q.body;if(typeof invite!=="string"||! /^[a-f0-9]{24}$/.test(invite.trim())||!validName(club))return r.status(400).json({error:"邀请码或名称无效"});const c=await db.connect();try{await c.query("BEGIN");const w=(await c.query("SELECT id FROM worlds WHERE invite_hash=$1 FOR UPDATE",[hash(invite.trim())])).rows[0];if(!w){await c.query("ROLLBACK");return r.status(404).json({error:"邀请码无效"});}const members=(await c.query("SELECT user_id FROM clubs WHERE world_id=$1",[w.id])).rows;if(members.some(m=>m.user_id===u.id)||members.length>=2){await c.query("ROLLBACK");return r.status(409).json({error:"已加入或世界已满"});}const cid=randomUUID();await c.query("INSERT INTO clubs VALUES($1,$2,$3,2,$4)",[cid,w.id,u.id,club.trim()]);await c.query("INSERT INTO wallets(club_id) VALUES($1)",[cid]);await c.query("COMMIT");return r.json({id:w.id});}catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}}));
 app.get("/api/health",wrap(async(_q,r)=>{await db.query("SELECT 1");return r.json({status:"ok"});}));
-app.get("/api/catalog",(_q,r)=>r.json({engine:'3.0.24',formalEnabled:formalEnabled(),heroes,equipment,map,rules,maps:mapChoices.map(id=>MAPS[id])}));
+app.get("/api/catalog",(_q,r)=>r.json({engine:'3.0.25',formalEnabled:formalEnabled(),heroes,equipment,map,rules,maps:mapChoices.map(id=>MAPS[id])}));
 const recruits=wrap(recruitApi(db,user));
 app.get("/api/worlds/:id/recruitment",recruits);
 app.post("/api/worlds/:id/recruitment",recruits);
@@ -47,7 +47,7 @@ const drill=wrap(practice(db,user));
 app.get('/api/worlds/:id/practice',drill);
 app.post('/api/worlds/:id/practice',drill);
 app.get("/api/heroes",(_q,r)=>r.json(heroes));app.use(express.static("dist"));app.use((e:unknown,_q:Request,r:Response,_n:NextFunction)=>{console.error("request failed",e instanceof Error?e.name:"unknown");r.status(500).json({error:"服务器暂时异常"});});
-io.on("connection",s=>s.emit("foundation",{version:"3.0.24",battleEnabled:false,practiceEnabled:true}));
+io.on("connection",s=>s.emit("foundation",{version:"3.0.25",battleEnabled:false,practiceEnabled:true}));
 async function start(){if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL required");await db.query(await readFile("db/schema.sql","utf8"));await db.query(practiceSchema);await db.query(economySchema);await db.query(recruitSchema);await db.query(seasonSchema);await db.query(formalSchema);server.listen(Number(process.env.PORT||3000),"0.0.0.0");}start().catch(()=>{console.error("Database initialization failed");process.exit(1);});
 
 

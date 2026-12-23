@@ -24,7 +24,7 @@ try{
   await p.getByRole("button",{name:"地图工具"}).click();await p.getByLabel("动画速度").selectOption("0");
   await p.getByRole("button",{name:"地图工具"}).click();
   await p.keyboard.press("Escape");
-  const goal=pos(-1,2);console.log("quick movement",viewport);await cell(goal).dblclick({force:true,delay:35});
+  const goal=pos(-1,2);console.log("quick movement",viewport);await cell(goal).locator("polygon").first().dblclick({force:true,delay:35});
   await p.waitForFunction(([k,g])=>JSON.parse(localStorage.getItem(k)).battle.units[2].pos===g,[key,goal],{timeout:5000});
   assert.deepEqual(errors,[]);await p.close();
  }

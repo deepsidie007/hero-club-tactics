@@ -27,7 +27,7 @@ export function Book() {
           (h) =>
             "core" in h && (
               <article key={h.id}>
-                <img className="book-hero pixel-art" src={"/art/heroes/"+h.id+".png"} alt={h.name}/>
+                <img className="book-hero pixel-art" src={"/art/v325/heroes/"+h.id+".png"} alt={h.name}/>
                 <strong>
                   {h.name}　·　{h.core}
                 </strong>
@@ -254,7 +254,7 @@ export function Practice({ world, exit, api }: any) {
       else act("draftLock",undefined,line);
     }}/></main>
   }
-  if(s?.phase==="finished")return <main><h1>赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><MatchReport report={s.report}/><button onClick={exit}>返回赛季中心</button></main>;
+  if(s?.phase==="finished")return <main><h1 className="pixel-result-heading">赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><MatchReport report={s.report}/><button onClick={exit}>返回赛季中心</button></main>;
   if (!s)
     return (
       <main>
@@ -352,7 +352,7 @@ export function Practice({ world, exit, api }: any) {
       </div>
       {popup&&<section className={"battle-popup "+popup+"-popup"} role="dialog" aria-label={popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}>
         <header className="popup-heading"><strong>{popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}</strong><button className="popup-close" aria-label="关闭弹窗" onClick={()=>setPopup(null)}>×</button></header>
-        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>快捷键：M 自选路线 · T 循环锁定可攻击目标 · 1/2/3/4 预览核心/Lv.4/Lv.6/Lv.8 技能。快捷键不会直接施法或攻击。</p><p>{s.mode===1?"首位正式英雄阵亡判负；伴生狼不计。":"轮末中央祭坛人数占优得 1 分，先到 12 分获胜。"}</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
+        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>快捷键：M 自选路线 · T 循环锁定可攻击目标 · 1/2/3/4 预览核心/Lv.4/Lv.6/Lv.8 技能。快捷键不会直接施法或攻击。</p><p>{s.mode===1?"首位正式英雄阵亡判负；伴生狼不计。":"轮末中央祭坛人数占优得 1 分，先到 12 分获胜。"}</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">旧版素材署名 · OpenCiv CC BY 4.0</a></div>}
         {popup==="roster"&&<div className="popup-content roster-columns"><div><h3>己方首发</h3>{s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}<h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}</div><div><h3>可见敌方</h3>{s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}{!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}<p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p></div></div>}
         {popup==="log"&&<div className="popup-content"><BattleLog events={s.events}/></div>}
       </section>}
@@ -368,10 +368,10 @@ export function Practice({ world, exit, api }: any) {
           <small>
             {world.club} · {s.side === 1 ? "蓝方" : "红方"}
           </small>
-          <h2 className="turn-indicator">
+          <h2 className={"turn-indicator "+(s.winner?"pixel-result-heading":"")}>
             {s.winner
               ? s.winner === s.side
-                ? "练习胜利"
+                ? "胜利"
                 : "对方获胜"
               : mine
                 ? "轮到你行动"

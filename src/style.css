@@ -403,3 +403,19 @@ main.immersive-battle {
 .hero-cast{animation:hct-cast .42s steps(5) both;transform-box:fill-box;transform-origin:50% 80%}.hero-cast-aura,.fx-portal-spin{animation:hct-cast-ring .45s ease-out both}.portal-ready{animation:hct-altar 2s ease-in-out infinite}.fx-debris{animation:hct-debris .36s steps(5) both;transform-box:fill-box;transform-origin:center}.fx-spikes{animation:hct-spikes .32s steps(4) both;transform-origin:0 12px}.fx-cast-trail{animation:hct-cast-trail .45s linear both}.fx-critical{font-size:22px;stroke:#5b2719;stroke-width:4}.cinema-impact{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 70px 12px #ffc56690;animation:hct-impact-vignette .32s ease-out both}.battle-speed-fast .hero-cast,.battle-speed-fast .hero-cast-aura,.battle-speed-fast .cinema-impact{animation-duration:.18s!important}
 @keyframes hct-cast{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-7px) scale(1.12);filter:brightness(1.6)}100%{transform:translateY(0) scale(1)}}@keyframes hct-cast-ring{0%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.13)}100%{opacity:0;transform:scale(1.25)}}@keyframes hct-debris{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(40deg)}}@keyframes hct-spikes{0%,100%{transform:scaleY(.15);opacity:.2}40%,60%{transform:scaleY(1);opacity:1}}@keyframes hct-cast-trail{0%{stroke-dashoffset:28;opacity:.2}40%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}@keyframes hct-impact-vignette{0%{opacity:.85}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.hero-cast,.hero-cast-aura,.portal-ready,.fx-debris,.fx-spikes,.fx-cast-trail,.fx-portal-spin,.cinema-impact{animation:none!important}.cinema-impact{display:none}}
+/* V3.0.25 original retro fantasy palette. Gameplay controls retain their layout. */
+.immersive-battle .new-arena .tactics-svg{background:radial-gradient(ellipse at center,#646b48 0%,#374438 51%,#242c27 100%)}
+.immersive-battle .immersive-nav,.immersive-battle .immersive-map-controls,.immersive-battle .immersive-initiative,.immersive-battle .minimap-box{border:2px solid #7e7655;background:#292b25ed;border-radius:3px;box-shadow:0 4px 0 #1c211f,0 5px 16px #161a18a0}
+.immersive-nav button,.immersive-map-controls button,.immersive-initiative button{border-radius:2px;background:#373c2f;color:#f1e4c2;border-color:#827a57}
+.immersive-map-controls button[aria-pressed=true]{background:#586641;border-color:#c5c68a}
+.immersive-battle .immersive-score{border:2px solid #a49263;background:linear-gradient(#414639,#2b3229);border-radius:3px;box-shadow:0 4px 0 #1d211c}
+.immersive-battle .battle-popup,.immersive-battle .command-popup,.immersive-battle .map-tool-popup,.immersive-battle .map-hover-popup{background:#30362bee;border:2px solid #938764;border-radius:3px;color:#f0e5c6;box-shadow:0 5px 0 #1a211b,0 12px 30px #151b16a0}
+.immersive-battle .popup-heading{background:linear-gradient(#4d5940,#364334);border-bottom-color:#9d9168;color:#f8dda0}
+.immersive-battle .action-launcher{background:#343e30;border:2px solid #ab9565;border-radius:3px;box-shadow:0 4px 0 #1d211c;color:#f4e5ba}
+.immersive-battle .dock-buttons button,.immersive-battle .skill-range-toggle{border-color:#887c57;border-radius:2px;background:#49563e;color:#f6ebd2}
+.immersive-battle .map-event-line{border-color:#ad9464;background:#30382bdc;color:#fff0c9}
+.immersive-battle .map-unit-label,.immersive-battle .map-tile-label{stroke:#242820;stroke-width:2.5px}
+.immersive-battle .map-hero .hero-idle{animation:none}
+.pixel-result-heading{color:#ffde96;text-shadow:0 2px #3b3020;animation:pixel-result-in .45s steps(5) both}
+@keyframes pixel-result-in{from{opacity:.2;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.pixel-result-heading{animation:none}}

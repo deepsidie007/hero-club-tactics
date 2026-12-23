@@ -3,9 +3,10 @@ import {roster} from "./hex";
 import {allCenters as centers,type BattleView} from "./battleMapMath";
 import {skillTitle,skillTheme} from "./skillPresentation";
 import {eventKey,type BattleEvent} from "./battleEvents";
+import {pixelHero,Sprite,facing} from "./pixelArt325";
 const colors=["#ffce73","#c2a0ff","#c9f58e","#bd9aff","#ffcc85","#ff7c68","#9de486","#8bedff","#e4e3d0","#9fddff","#c6a5ed","#ff9a4d","#ffec8a"];
 const name=(id?:number)=>id===undefined?"不可见单位":roster[id]?.name||"单位";
-export const heroImage=(id:number)=>"/art/heroes/"+roster[id].id+".png";
+export const heroImage=pixelHero;
 export function describeEvent(e:BattleEvent){
   switch(e.kind){
     case "wall":return (e.actor!==undefined?name(e.actor)+" · ":"")+"石墙 −"+e.amount+" HP"+(e.lethal?" · 摧毁":"");
@@ -93,7 +94,7 @@ export function BattleEffect({e,animateMove=true,speed=1}:{e:BattleEvent;animate
   if(e.kind==="move"&&from&&to)return <g className="battle-fx" pointerEvents="none">
     <path className="fx-trail" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
     <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}{sparks("#b6a181",5,14)}</g>
-    {motion&&animateMove&&e.actor!==undefined&&<g transform={`translate(${from.x} ${from.y})`}><g><image href={heroImage(e.actor)} x="-32" y="-39" width="64" height="64" className="pixel-art walking-sprite"/><animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.19/Math.max(1,speed)+"s"} fill="freeze"/></g></g>}
+    {motion&&animateMove&&e.actor!==undefined&&<g transform={`translate(${from.x} ${from.y})`}><g><Sprite id={e.actor} direction={facing(to.x-from.x,to.y-from.y)} pose="walk" speed={speed}/><animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.19/Math.max(1,speed)+"s"} fill="freeze"/></g></g>}
   </g>;
   if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{sparks("#ffb78a",7,24)}{e.kind==="wall"&&e.lethal&&<g data-wall-collapse="true">{Array.from({length:8},(_,i)=><rect key={i} className="fx-debris" x={-21+i*6} y={-12+(i%3)*7} width="8" height="7" fill={i%2?"#c0a17b":"#756a5c"} style={{"--dx":((i-3.5)*8)+"px","--dy":(-12+(i%3)*12)+"px"} as React.CSSProperties}/>)}</g>}{e.kind==="trap"&&<path className="fx-spikes" d="M-25 12L-17 -18 -9 12 -1 -24 7 12 16 -18 25 12Z" fill="#dce1ca" stroke="#664941" strokeWidth="2"/>}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
   if(e.kind==="portal"||e.kind==="spring")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring("#9fffee",29)}<g className="fx-portal-spin"><circle r="22" fill="none" stroke="#b8ffeb" strokeWidth="4" strokeDasharray="9 5"/><path d="M0 -25V25M-25 0H25" stroke="#d0fff0" strokeWidth="1.5"/></g><text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">{e.kind==="portal"?"传送":"圣泉"}</text></g>;
@@ -104,7 +105,7 @@ export function BattleEffect({e,animateMove=true,speed=1}:{e:BattleEvent;animate
       <animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.22/Math.max(1,speed)+"s"} fill="freeze"/></g>
     </g>}
     <g transform={`translate(${point.x} ${point.y})`}>
-      {e.lethal&&e.target!==undefined&&<image className="fx-death pixel-art" href={heroImage(e.target)} x="-31" y="-38" width="62" height="62"/>}
+      {e.lethal&&e.target!==undefined&&<g className="fx-death"><Sprite id={e.target} pose="death" speed={speed} direction={from&&to?facing(from.x-to.x,from.y-to.y):0}/></g>}
       <g className="fx-impact" data-impact={skillTheme(e.actor)}>{e.strike==="skill"&&e.actor!==undefined&&<SkillShape id={e.actor} c={color}/>}<path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
       {e.amount!==undefined&&<text className={e.critical?"fx-word fx-critical":"fx-word"} data-critical={e.critical||undefined} x="0" y="-34" textAnchor="middle" fill={e.critical?"#ffe37b":"#ff9e83"}>{e.critical?"暴击 ":""}−{e.amount}{e.lethal&&e.target!==undefined?" 阵亡":""}</text>}
       {e.strike==="counter"||e.strike==="opportunity"?<text className="fx-word fx-small" y="-11" textAnchor="middle" fill="#ffdc83">{e.strike==="counter"?"反击":"借机"}</text>:null}
@@ -133,11 +134,11 @@ export function useBattleSound(event:BattleEvent|undefined){
   }
   useEffect(()=>{
     const a=ctx.current;if(!enabled||!event||!a||a.state!=="running")return;
-    if(!["strike","skill","heal","score","guard","shield","control"].includes(event.kind))return;
+    if(!["strike","skill","heal","score","guard","shield","control","wall","trap","portal","spring"].includes(event.kind))return;
     const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;
-    o.type=event.kind==="strike"?"triangle":"sine";
+    o.type=event.critical||event.kind==="wall"?"square":event.kind==="strike"||event.kind==="trap"?"triangle":"sine";
     const tones=[190,240,660,155,95,125,490,540,210,780,285,350,165];
-    const f=event.kind==="strike"?145:event.kind==="heal"?580:event.kind==="score"?720:event.kind==="skill"?tones[event.actor??-1]??380:380;
+    const f=event.kind==="strike"?(event.critical?230:145):event.kind==="heal"||event.kind==="spring"?580:event.kind==="score"?720:event.kind==="portal"?430:event.kind==="trap"?105:event.kind==="wall"?85:event.kind==="skill"?tones[event.actor??-1]??380:380;
     o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(event.kind==="strike"?65:f*1.35,now+.14);
     g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.18);
     o.connect(g).connect(a.destination);o.start();o.stop(now+.2);
