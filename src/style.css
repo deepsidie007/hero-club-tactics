@@ -393,3 +393,8 @@ main.immersive-battle {
 .skill-estimate{display:block;color:#ffd48b!important;font-weight:700;margin:5px 0;line-height:1.35}
 [data-cast-target]{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fx-flame,.fx-ring,.fx-shield,.fx-rock,.fx-slash,.fx-wave,.fx-spin,.fx-impact,.fx-spark,.fx-death,.fx-trail,.fx-word{animation:none!important}}
+/* V3.0.22: readable destination costs and optional purely cosmetic ambience. */
+.move-summary{background:#142f2e;border:1px solid #548c74;border-left:3px solid #92e7bd;padding:8px 10px;margin:8px 0;border-radius:5px;color:#d0f9e4;display:grid;gap:4px}.move-summary small{color:#a8d6c5}.move-hint{color:#a0f1c6!important;font-weight:700}
+.hero-idle{animation:hct-idle 1.8s steps(2) infinite;transform-box:fill-box;transform-origin:50% 80%}.walking-sprite{animation:hct-walk .19s steps(3) both;transform-box:fill-box;transform-origin:50% 80%}.altar-glow{animation:hct-altar 2.2s ease-in-out infinite}.water-shimmer{animation:hct-water 3.8s ease-in-out infinite}
+@keyframes hct-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}@keyframes hct-walk{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes hct-altar{0%,100%{opacity:.45}50%{opacity:1}}@keyframes hct-water{0%,100%{opacity:.32}50%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.hero-idle,.walking-sprite,.altar-glow,.water-shimmer{animation:none!important}}

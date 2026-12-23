@@ -1,3 +1,4 @@
+import {movementRoutes} from "./movement.js";
 import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport} from "./matchStats.js";
 import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "./equipment.js";
 import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type HeroBuild,validBuild} from "./growth.js";
@@ -910,14 +911,6 @@ export function play(original: State, side: number, action: string, k: number) {
   const cell = Number.isInteger(k)&&onBoard(s.mapId,k) ? tile(s,k) : null;
   if (u.under && action !== "exitHole" && action !== "end" && !/^branch[48]$/.test(action))
     throw Error("请先出洞");
-  if (
-    u.taunt &&
-    action === "move" &&
-    cell &&
-    distance(k, s.units[0].pos) >= distance(u.pos, s.units[0].pos)
-  )
-    throw Error("嘲讽中");
-  const uphill=!!cell&&cell.terrain==="山地"&&tile(s,u.pos).terrain!=="山地",moveAP=cell?stepCost(u,cell.ap??0,uphill,s.round,u.extraMoveAP):Infinity;
   if(action.startsWith("gear")){
     const g=gearActions(u,unitStats(u).hp).find(g=>g.action===action);
     if(!g?.enabled)throw Error("装备不可用");
@@ -931,37 +924,31 @@ export function play(original: State, side: number, action: string, k: number) {
   else if (action === "skill" || action === "push") cast(s, u, k, action === "push");
   else if (["enterHole", "exitHole", "removeHole"].includes(action))
     burrow(s, u, k, action);
-  else if (
-    action === "move" &&
-    cell &&
-    cell.ap &&
-    !wallAt(s,k) &&
-    u.moves > 0 && !u.root && !u.gearAim &&
-    u.ap >= moveAP &&
-    distance(u.pos, k) === 1 &&
-    !at(s, k) &&
-    !s.holes.some((h) => h.pos === k) &&
-    (!cell.spawn || cell.spawn === home(side))
-  ) {
-    const foes = alive(s).filter(
-      (e) =>
-        melee(e) &&
-        e.op !== s.round &&
-        distance(e.pos, k) > 1 &&
-        canHit(s, e, u),
-    );
-    for (const e of foes) e.op = s.round;
-    for (const e of foes)
-      if (u.hp) strike(s, e, u, rules.opportunity.percent / 100,"opportunity");
-    if (u.hp) {
+  else if (action === "move") {
+    if(!cell||u.pos===k)throw Error("无效移动目标");
+    const path=distance(u.pos,k)===1?[k]:movementRoutes(view(s,side)).get(k)?.path;
+    if(!path?.length)throw Error("目的地超出可移动范围");
+    let progressed=false;
+    for(const next of path){
+      const dest=tile(s,next),uphill=dest.terrain==="山地"&&tile(s,u.pos).terrain!=="山地";
+      const moveAP=stepCost(u,dest.ap??0,uphill,s.round,u.extraMoveAP);
+      if(!dest.ap||wallAt(s,next)||u.moves<=0||u.root||u.gearAim||u.ap<moveAP||distance(u.pos,next)!==1||at(s,next)||s.holes.some(h=>h.pos===next)||dest.spawn&&dest.spawn!==home(side)||u.taunt&&distance(next,s.units[0].pos)>=distance(u.pos,s.units[0].pos)){
+        if(!progressed)throw Error("移动路线不可通行");
+        break;
+      }
+      const foes=alive(s).filter(e=>melee(e)&&e.op!==s.round&&distance(e.pos,next)>1&&canHit(s,e,u));
+      for(const e of foes)e.op=s.round;
+      for(const e of foes)if(u.hp)strike(s,e,u,rules.opportunity.percent/100,"opportunity");
+      progressed=true;
+      if(!u.hp)break;
       const from=u.pos,was=seenSides(s,u);
-      u.ap -= moveAP;u.extraMoveAP=0;if(!u.gearFree&&uphill&&hasGear(u,"上坡")&&unused(u,"上坡",s.round))useGear(u,"上坡",s.round);u.gearEscape=false;u.gearFree=false;
-      u.moves--;u.moved=true;u.movedCount++;
-      u.pos = k;
-      moveReport(s,u,from,was);
-      trapEntry(s,u);if(u.hp)zoneStep(s,u);
-      wolf(s);
+      u.ap-=moveAP;u.extraMoveAP=0;
+      if(!u.gearFree&&uphill&&hasGear(u,"上坡")&&unused(u,"上坡",s.round))useGear(u,"上坡",s.round);
+      u.gearEscape=false;u.gearFree=false;u.moves--;u.moved=true;u.movedCount++;u.pos=next;
+      moveReport(s,u,from,was);trapEntry(s,u);if(u.hp)zoneStep(s,u);wolf(s);
+      if(!u.hp||u.pos<0||u.ap===0||u.moves===0)break;
     }
+    if(progressed&&u.hp&&u.pos!==k)report(s,side,{kind:"moveStop",actor:u.id,to:u.pos});
   } else if (
     action === "attack" &&
     cell &&

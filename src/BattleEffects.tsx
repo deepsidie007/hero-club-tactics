@@ -27,10 +27,11 @@ export function describeEvent(e:BattleEvent){
     case "score":return (e.side===1?"蓝方":"红方")+"控制祭坛 · "+e.amount+"/12 分";
     case "appear":return name(e.actor)+" · 进入可见区";
     case "vanish":return name(e.actor)+" · 离开可见区";
+    case "moveStop":return name(e.actor)+" · 移动提前停止";
     case "move":return name(e.actor)+" · 移动";
   }
 }
-const duration=(e:BattleEvent)=>e.kind==="strike"?480:e.kind==="skill"?530:e.kind==="score"?500:360;
+const duration=(e:BattleEvent)=>e.kind==="strike"?480:e.kind==="skill"?530:e.kind==="score"?650:e.kind==="move"?200:360;
 // History on initial entry is available in the log. Only new revisions are
 // queued, so reconnecting never replays an old match or duplicates effects.
 export function useBattlePlayback(s:BattleView){
@@ -77,19 +78,20 @@ function SkillShape({id,push,c}:{id:number;push?:boolean;c:string}){
   if(id===12)return <g>{ring(c,32)}<g className="fx-rock" stroke={c} strokeWidth="2" fill="#544b36"><path d="M-26 16V-12H-14V-22H14V-12H26V16Z"/><path d="M-26 2H26M-14 -12V16M14 -12V16M0 -22V2" fill="none"/><rect x="-6" y="5" width="12" height="9" fill={c}/></g>{sparks(c,8,33)}</g>
   return <g>{ring(c,30)}<path className="fx-wave" d="M-32 7Q-22 -22 -7 -5T16 -5Q25 -16 32 -5V8Q22 22 7 8T-16 8Q-25 19 -32 8Z" fill={c} fillOpacity=".6" stroke="#ccffff" strokeWidth="2"/><path d="M-6 -18H6V-8H16V4H6V14H-6V4H-16V-8H-6Z" fill="#e9fff5"/></g>
 }
-export function BattleEffect({e}:{e:BattleEvent}){
+export function BattleEffect({e,animateMove=true}:{e:BattleEvent;animateMove?:boolean}){
   const from=tile(e.from),to=tile(e.to),point=to||from;
   const color=colors[e.actor??e.target??8]||"#ffe4a5";
   const motion=!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if(e.kind==="revive")return null;
+  if(e.kind==="revive"||e.kind==="moveStop")return null;
   if(e.kind==="score"){
     const p=centers[63];
-    return <g pointerEvents="none" transform={`translate(${p.x} ${p.y})`} className="battle-fx">{ring(e.side===1?"#76cfee":"#ff9084",59)}<text className="fx-word" textAnchor="middle" y="-30" fill="#fff3ad">祭坛 +1</text></g>;
+    return <g pointerEvents="none" transform={`translate(${p.x} ${p.y})`} className="battle-fx">{ring(e.side===1?"#76cfee":"#ff9084",59)}{ring("#ffe3a0",84)}{sparks("#ffe5ac",18,65)}<text className="fx-word" textAnchor="middle" y="-30" fill="#fff3ad">祭坛 +1</text></g>;
   }
   if(!point)return null;
   if(e.kind==="move"&&from&&to)return <g className="battle-fx" pointerEvents="none">
     <path className="fx-trail" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
-    <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}</g>
+    <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}{sparks("#b6a181",5,14)}</g>
+    {motion&&animateMove&&e.actor!==undefined&&<g transform={`translate(${from.x} ${from.y})`}><g><image href={heroImage(e.actor)} x="-32" y="-39" width="64" height="64" className="pixel-art walking-sprite"/><animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur=".19s" fill="freeze"/></g></g>}
   </g>;
   if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{sparks("#ffb78a",7,24)}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
   if(e.kind==="portal"||e.kind==="spring")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring("#9fffee",29)}<text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">{e.kind==="portal"?"传送":"圣泉"}</text></g>;
@@ -131,7 +133,8 @@ export function useBattleSound(event:BattleEvent|undefined){
     if(!["strike","skill","heal","score","guard","shield","control"].includes(event.kind))return;
     const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;
     o.type=event.kind==="strike"?"triangle":"sine";
-    const f=event.kind==="strike"?145:event.kind==="heal"?580:event.kind==="score"?720:380;
+    const tones=[190,240,660,155,95,125,490,540,210,780,285,350,165];
+    const f=event.kind==="strike"?145:event.kind==="heal"?580:event.kind==="score"?720:event.kind==="skill"?tones[event.actor??-1]??380:380;
     o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(event.kind==="strike"?65:f*1.35,now+.14);
     g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.045,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.18);
     o.connect(g).connect(a.destination);o.start();o.stop(now+.2);

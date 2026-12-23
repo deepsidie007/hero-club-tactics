@@ -9,7 +9,8 @@ import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs,ballCells,unitStats,unitLevel } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castCandidates,castArea,skillDamageHint} from "./battleMapMath";
+import {movementRoutes} from "./movement";
+import {attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castCandidates,castArea,skillDamageHint} from "./battleMapMath";
 import {activeBranch,branchNodes,hasNode,packTargets} from "./growth";
 import {totalShield,strongestSlow} from "./status310";
 import {BattleLog,heroImage} from "./BattleEffects";
@@ -276,6 +277,7 @@ export function Practice({ world, exit, api }: any) {
   const areaFocus=rangeLevel&&actor&&activeBranch(actor,rangeLevel)?.target==="self"?actor.pos:focus;
   const previewCells=rangeActive?castArea(s,rangeLevel,areaFocus,ballAxis,secondTarget):legacyPreviewCells;
   const coreEstimate=focus>=0?skillDamageHint(s,focus):null;
+  const moveRoute=mine&&focus>=0?movementRoutes(s).get(focus):undefined;
   const selected = unit(focus),preview=focus>=0?damageHint(s,focus):null,
     cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
   const button = (a: string, t: string, off = false, k?: number) => (
@@ -374,7 +376,7 @@ export function Practice({ world, exit, api }: any) {
                     cell.r +
                     ") " +
                     (cell.ap ? cell.ap + " AP" : "不可通行")
-                  : "点击格子查看，逐格移动。"}
+                  : "选择青色范围内任意目的地，自动规划多格路径。"}
                 <br />
                 {selected && <button className="target-detail" onClick={()=>setDetail(selected.id)}>英雄详情 ↗</button>}
                 {selected &&
@@ -389,12 +391,12 @@ export function Practice({ world, exit, api }: any) {
                 {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
                 {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
               </p>
-              {preview&&<div className="target-damage">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>含暴击可能、不含反击与追加伤害</small></div>}
+              {moveRoute&&<div className="move-summary"><b>{moveRoute.steps} 格 · {moveRoute.ap} AP</b><small>预计剩余 {actor.ap-moveRoute.ap} AP / {moveRoute.remainingMov} MOV{moveRoute.hazards?" · 途经危险地形":""}</small><small>沿途按格结算，遭遇阻挡或控制可提前停止。</small></div>}{preview&&<div className="target-damage">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>含暴击可能、不含反击与追加伤害</small></div>}
               <div className="dock-buttons">
               {button(
                 "move",
-                "移动",
-                !moveHint(s,focus),
+                moveRoute?"移动 · "+moveRoute.ap+" AP":"移动",
+                !moveRoute,
                 focus,
               )}
               {button(

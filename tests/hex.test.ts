@@ -17,7 +17,8 @@ test("private turns, blocked water and no mutation", () => {
   const s = fresh();
   assert.equal(view(s, 2).actor, null);
   assert.throws(() => play(s, 2, "end", 0));
-  assert.throws(() => play(s, 1, "move", pos(0, 0)));
+  assert.throws(() => play(s, 1, "move", pos(6, 0)));
+  assert.equal(play(s, 1, "move", pos(0, 0)).units[2].pos,pos(0,0));
   const t = play(s, 1, "move", pos(-3, 0));
   assert.throws(() => play(t, 1, "move", pos(-2, -1)));
   assert.equal(s.units[2].ap, 8);
