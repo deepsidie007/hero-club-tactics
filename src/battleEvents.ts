@@ -10,6 +10,7 @@ export type EventData={
   to?:number;
   amount?:number;
   lethal?:boolean;
+  critical?:boolean;
   strike?:StrikeKind;
   push?:boolean;
   skillLevel?:number;

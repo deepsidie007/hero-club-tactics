@@ -14,6 +14,7 @@ import {attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castC
 import {activeBranch,branchNodes,hasNode,packTargets} from "./growth";
 import {totalShield,strongestSlow} from "./status310";
 import {BattleLog,heroImage} from "./BattleEffects";
+import {cycleTarget,shortcutBlocked} from "./battleFeedback";
 import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
 export function Book() {
   const [slot, set] = useState("武器");
@@ -83,6 +84,10 @@ function statuses(u: any) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+function BattleHotkeys({onKey}:{onKey:(key:string)=>boolean}){
+  useEffect(()=>{const handle=(e:KeyboardEvent)=>{if(shortcutBlocked(e))return;if(onKey(e.key.toLowerCase()))e.preventDefault()};window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle)},[onKey]);
+  return null;
 }
 export function Practice({ world, exit, api }: any) {
   const [mask, toggle] = useState(0);
@@ -314,6 +319,14 @@ export function Practice({ world, exit, api }: any) {
   );
   return (
     <main className="drill battle-field immersive-battle" ref={stage}>
+      <BattleHotkeys onKey={key=>{
+        if(detail!==null||popup||busy||!mine||!actor)return false;
+        if(key==="m"){toggleManual();return true}
+        if(manual)return false;
+        if(key==="t"){const cells=board.tiles.flatMap((_,k)=>attackHint(s,k)?[k]:[]),next=cycleTarget(cells,focus);if(next>=0)chooseCell(next);else error("当前没有可攻击目标");return true}
+        if(["1","2","3","4"].includes(key)){const lv=[0,4,6,8][Number(key)-1];if(actor.id===8&&lv===0||lv!==0&&!activeBranch(actor,lv)){error("当前技能尚未解锁");return true}setPanelOpen(true);setRangeLevel(lv);setShowSkill(true);return true}
+        return false;
+      }}/>
       <div className="arena new-arena">
         <BattleMap s={s} focus={focus} pick={chooseMapCell} quickMove={manual?undefined:k=>{if(!busy&&mine&&movementRoutes(s).has(k))void act("move",k)}} manual={manual} manualRoute={manualRoute??undefined} nextSteps={manual?nextMoveSteps(s,waypoints):undefined} toggleManual={toggleManual} canPlan={mine&&!!actor&&!busy} postAttacks={postAttacks} postSkills={postSkills} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells} castTargets={castTargets} rangeLevel={rangeActive?rangeLevel:-1}/>
       </div>
@@ -329,17 +342,17 @@ export function Practice({ world, exit, api }: any) {
         <div className="score-side" style={{color:team[2]}}><small>红方</small><b>{s.mode===1?"—":s.score[1]}</b><small>{s.mode===1?"单挑":"/12"}</small></div>
       </header>
       <div className="initiative immersive-initiative" aria-label="本轮可见行动顺序">
-        {(s.initiative||[]).map((i:number)=>{
+        {(s.initiative||[]).map((i:number,index:number)=>{
           const v=s.units.find((u:any)=>u.id===i);
-          return v&&<button key={i} className={i===s.actor?"initiative-active":""} style={{borderColor:team[v.side]}} onClick={()=>{chooseCell(v.pos);setDetail(i)}} title={roster[i].name+" · SPD "+unitStats(v).spd}>
-            <img className="pixel-art" src={heroImage(i)} alt={roster[i].name}/><span>{roster[i].name.split("·")[0]}<small>{unitStats(v).spd} SPD</small></span>
+          return v&&<button key={i} className={i===s.actor?"initiative-active":""} style={{borderColor:team[v.side]}} onClick={()=>{chooseCell(v.pos);setDetail(i)}} title={(i===s.actor?"当前行动": "后续可见行动 "+(index+1))+" · "+roster[i].name+" · SPD "+unitStats(v).spd}>
+            <img className="pixel-art" src={heroImage(i)} alt={roster[i].name}/><span>{roster[i].name.split("·")[0]}<small>{i===s.actor?"行动中":"#"+(index+1)} · {unitStats(v).spd} SPD</small></span>
           </button>
         })}
         {(s.initiative||[]).length===0&&<small>当前无可见行动者</small>}
       </div>
       {popup&&<section className={"battle-popup "+popup+"-popup"} role="dialog" aria-label={popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}>
         <header className="popup-heading"><strong>{popup==="menu"?"战场菜单":popup==="roster"?"双方阵容":"战况记录"}</strong><button className="popup-close" aria-label="关闭弹窗" onClick={()=>setPopup(null)}>×</button></header>
-        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>{s.mode===1?"首位正式英雄阵亡判负；伴生狼不计。":"轮末中央祭坛人数占优得 1 分，先到 12 分获胜。"}</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
+        {popup==="menu"&&<div className="popup-content"><div className="battle-top">{top}</div><p>滚轮缩放 · 按住拖动 · 点击英雄或地图格执行行动 · Esc 关闭弹窗。</p><p>快捷键：M 自选路线 · T 循环锁定可攻击目标 · 1/2/3/4 预览核心/Lv.4/Lv.6/Lv.8 技能。快捷键不会直接施法或攻击。</p><p>{s.mode===1?"首位正式英雄阵亡判负；伴生狼不计。":"轮末中央祭坛人数占优得 1 分，先到 12 分获胜。"}</p><a href="/art/openciv/CREDITS.txt" target="_blank" rel="noreferrer">像素素材署名 · OpenCiv CC BY 4.0</a></div>}
         {popup==="roster"&&<div className="popup-content roster-columns"><div><h3>己方首发</h3>{s.units.filter((u:any)=>u.side===s.side).map((u:any)=>heroCard(u))}<h3>替补席</h3>{s.bench.length?s.bench.map((u:any)=>heroCard(u,true)):<small>无待命英雄</small>}</div><div><h3>可见敌方</h3>{s.units.filter((u:any)=>u.side!==s.side).map((u:any)=>heroCard(u))}{!s.units.some((u:any)=>u.side!==s.side)&&<small>尚未发现敌方英雄</small>}<p className="side-note">森林遮蔽中的英雄仅在规则允许时显示。</p></div></div>}
         {popup==="log"&&<div className="popup-content"><BattleLog events={s.events}/></div>}
       </section>}
@@ -404,7 +417,7 @@ export function Practice({ world, exit, api }: any) {
                     " " +
                     statuses(selected)}
                 {hole(focus) && " 洞口 HP " + hole(focus).hp}
-                {feature&&<span className="feature-detail"><b>{feature.kind==="wall"&&!feature.hp?"已摧毁 · 可通行":featureInfo[feature.kind].name}{feature.kind==="wall"&&!!feature.hp?" · HP "+feature.hp+"/24":""}</b><small>{featureInfo[feature.kind].description}{feature.kind==="spring"&&(feature.readyRound??1)>s.round?" · 冷却 "+(feature.readyRound!-s.round)+"轮":""}</small></span>}
+                {feature&&<span className="feature-detail"><b>{feature.kind==="wall"&&!feature.hp?"已摧毁 · 可通行":featureInfo[feature.kind].name}{feature.kind==="wall"&&!!feature.hp?" · HP "+feature.hp+"/"+(feature.maxHP??24):""}</b><small>{featureInfo[feature.kind].description}{feature.kind==="spring"&&(feature.readyRound??1)>s.round?" · 冷却 "+(feature.readyRound!-s.round)+"轮":""}</small></span>}
                 {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
                 {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
               </p>

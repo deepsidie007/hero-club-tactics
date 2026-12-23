@@ -61,7 +61,7 @@ export const isMapId=(id:unknown):id is MapId=>typeof id==="string"&&Object.hasO
 export const mapDef=(id:MapId|undefined)=>MAPS[id??"classic"]??MAPS.classic;
 export function newFeatures(id:MapId):Feature[]{return mapDef(id).features.map(f=>({...f}))}
 export const featureInfo={
- wall:{name:"石墙",description:"24 HP · 阻碍移动、位移与直射；普通攻击拆除后可通行"},
+ wall:{name:"石墙",description:"阻碍移动、位移与直射；普通攻击拆除后可通行"},
  portal:{name:"传送阵",description:"站在阵上消耗 2 AP 传至配对阵，每次行动最多使用一次"},
  trap:{name:"尖刺陷阱",description:"进入时造成 8 点固定伤害；可反复触发，强制位移也会触发"},
  spring:{name:"治疗圣泉",description:"站在泉上消耗 2 AP 恢复最多 12 HP；2 轮共享冷却"},

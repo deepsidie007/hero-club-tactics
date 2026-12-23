@@ -6,6 +6,7 @@ import {roster,unitStats} from "./hex";
 import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,skillDamageHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
+import {statusBadges,eventFocus,heavyImpact} from "./battleFeedback";
 import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
 const art="/art/openciv/";
@@ -28,7 +29,7 @@ function HeroSprite({id}:{id:number}){
 }
 export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1,quickMove,manual=false,manualRoute,nextSteps,toggleManual,canPlan,postAttacks=[],postSkills=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number;quickMove?:(k:number)=>void;manual?:boolean;manualRoute?:MoveRoute;nextSteps?:Map<number,MoveRoute>;toggleManual?:()=>void;canPlan?:boolean;postAttacks?:number[];postSkills?:number[]}){
   const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
-  const [ambience,setAmbience]=useState(true),[speed,setSpeed]=useState(1);
+  const [ambience,setAmbience]=useState(true),[speed,setSpeed]=useState(1),[cinematic,setCinematic]=useState(false);
   const lastTap=useRef<{k:number;at:number;version:number}|null>(null),tapTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const cancelTap=()=>{if(tapTimer.current)clearTimeout(tapTimer.current);tapTimer.current=null;lastTap.current=null};
   useEffect(()=>()=>cancelTap(),[s.version,s.side,manual,busy]);
@@ -54,6 +55,8 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   },[s.mapId]);
   function recenter(x:number,y:number,z=camera.zoom){setCamera(clampCamera({x:x-frame.w/(2*z),y:y-frame.h/(2*z),zoom:z},frame))}
 
+  const lastFocus=useRef("");
+  useEffect(()=>{if(!event||!cinematic||drag.current||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;const k=eventFocus(event),key=eventKey(event);if(k===undefined||!centers[k]||lastFocus.current===key)return;lastFocus.current=key;const p=centers[k];recenter(p.x,p.y,Math.max(camera.zoom,1.35))},[event,cinematic]);
   function zoom(f:number,ax=.5,ay=.5){setCamera(c=>clampCamera(zoomAt(c,f,ax,ay,frame),frame))}
   function focusActor(){if(!actor||!centers[actor.pos])return;const p=centers[actor.pos];recenter(p.x,p.y,Math.max(camera.zoom,1.65))}
   const target=(el:EventTarget|null)=>{const val=(el as Element)?.closest?.("[data-cell]")?.getAttribute("data-cell");return val===undefined||val===null?-1:Number(val)};
@@ -65,7 +68,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   },[frame]);
   const autoRoutes=useMemo(()=>movementRoutes(s),[s]);
   const routes=manual?(nextSteps??new Map<number,MoveRoute>()):autoRoutes;
-  const routeTo=hover>=0?hover:focus,legalMove=manual?manualRoute:routes.get(routeTo);
+  const routeTo=focus>=0&&routes.has(focus)?focus:hover>=0?hover:focus,legalMove=manual?manualRoute:routes.get(routeTo);
   const hoverTile=hover>=0?board.tiles[hover]:undefined;
   const hoverUnit=hover>=0?visibleUnit(s,hover):undefined,hoverFeature=hover>=0?getFeature(s,hover):undefined;
   const hoverDamage=hover>=0?damageHint(s,hover):null;
@@ -81,9 +84,9 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       <div><button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button><button aria-pressed={ambience} onClick={()=>setAmbience(v=>!v)}>{ambience?"氛围开":"氛围关"}</button><button aria-pressed={miniOpen} onClick={()=>setMiniOpen(v=>!v)}>缩略图</button></div>
       <small><b className="green-label">青边</b> 可达目的地　<b className="red-label">红边</b> 可攻击　<b className="gold-label">金格</b> 祭坛　<b className="skill-label">紫边</b> 施法候选 <b className="skill-label">亮紫</b> 影响格</small>
-      <label>动画速度 <select aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>正常</option><option value={2}>2倍</option><option value={0}>跳过</option></select></label><small>滚轮缩放 · 按住拖动 · 双击绿色目的地快捷移动</small></div>}
+      <label>动画速度 <select aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>正常</option><option value={2}>2倍</option><option value={0}>跳过</option></select></label><button aria-pressed={cinematic} onClick={()=>setCinematic(v=>!v)}>{cinematic?"镜头跟随开":"镜头跟随关"}</button><small>跟随仅聚焦可见战斗事件 · 滚轮缩放 · 双击绿格移动</small></div>}
     </div>
-    <div className="map-canvas"><svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
+    <div className="map-canvas">{event&&cinematic&&heavyImpact(event)&&<div key={eventKey(event)} className="cinema-impact" data-camera-impact="true" aria-hidden="true"/>}<svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
       onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,tile:target(e.target),moved:false,scale:1/(e.currentTarget.getScreenCTM()?.a||1)};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{const d=drag.current;if(!d){const k=target(e.target);if(k!==hover){setHover(k);setHoverPoint({x:e.clientX,y:e.clientY})}return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){cancelTap();setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale},frame))}}}
       onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;cancelTap();setHover(-1)}}
@@ -113,7 +116,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
             <image href={`/art/objects/${f.kind==="wall"&&!f.hp?"rubble":f.kind}.png`} x="-27" y="-31" width="54" height="54" className="pixel-art" opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}/>
-            {f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*f.hp/24} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
+            {f.kind==="portal"&&ambience&&<g className="portal-ready" data-feature-state="portal"><ellipse cy="7" rx="23" ry="15" fill="none" stroke="#a5fff1" strokeWidth="2" strokeDasharray="5 5"/></g>}{f.kind==="trap"&&<g data-feature-state="trap"><path d="M-28 -21L-18 -21 -23 -11Z M18 -21H28L23 -11Z" fill="#ffb16e" stroke="#422a23" strokeWidth="1.2"/></g>}{f.kind==="spring"&&<g data-feature-state={(f.readyRound??1)>s.round?"cooldown":"ready"}><circle cx="21" cy="-20" r="8" fill={(f.readyRound??1)>s.round?"#526b6d":"#267f61"} stroke="#b1ffc8" strokeWidth="1.5"/><path d="M17 -20H25M21 -24V-16" stroke="#dcffe5" strokeWidth="2"/></g>}{f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*Math.min(1,f.hp/(f.maxHP??24))} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
             {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
             {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}
           </g>}
@@ -125,19 +128,18 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
       {legalMove&&<TileRoute from={actor!.pos} route={legalMove}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
-        const p=centers[u.pos],hero=unitStats(u),hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
+        const p=centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain),cast=event?.kind==="skill"&&event.actor===u.id&&event.from===u.pos,hit=event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
           lunge=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos&&event.to!==undefined&&centers[event.to],
           dest=lunge?centers[event!.to!]:null;
-        return <g key={u.id} data-cell={u.pos} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
+        return <g key={u.id} data-cell={u.pos} data-hero={u.id} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`}}>
           <ellipse cy="11" rx="20" ry="8" fill="#111c26" stroke={team[u.side]} strokeWidth="3"/>
-          <g className={hit?"map-hit":lunge?"hero-lunge":ambience?"hero-idle":""} key={hit||lunge?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><g opacity={event?.kind==="move"&&event.actor===u.id&&event.from!==undefined&&event.to!==undefined&&ambience&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:1}><HeroSprite id={u.id}/></g></g>
+          {cast&&<g pointerEvents="none" className="hero-cast-aura"><ellipse cy="10" rx="23" ry="10" fill="#dfb5ff" fillOpacity=".2" stroke="#f1d4ff" strokeWidth="2" strokeDasharray="4 3"/></g>}<g className={hit?"map-hit":lunge?"hero-lunge":cast?"hero-cast":ambience?"hero-idle":""} key={hit||lunge||cast?eventKey(event!):"idle"} style={dest?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><g opacity={event?.kind==="move"&&event.actor===u.id&&event.from!==undefined&&event.to!==undefined&&ambience&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?0:1}><HeroSprite id={u.id}/></g></g>
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
           <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
           <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>
           {totalShield(u)>0&&<rect x="-23" y="15" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}
-          {u.guard&&<rect x="-25" y="-28" width="7" height="7" fill="#ffdc89" stroke="#141b24"/>}
-          {u.rage>0&&<rect x="18" y="-28" width="7" height="7" fill="#ff756c" stroke="#141b24"/>}
-          {u.hot>0&&<rect x="18" y="-18" width="7" height="7" fill="#8dffcb" stroke="#141b24"/>}
+          {badges.length>0&&<g pointerEvents="none" aria-label={badges.map(b=>b.label).join(" · ")} data-status-badges={u.id}><title>{badges.map(b=>b.label).join(" · ")}</title>{badges.slice(0,4).map((b,i)=><g key={b.label} transform={`translate(${(i-(Math.min(4,badges.length)-1)/2)*14} -55)`}><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#1c2630" stroke={b.color}/><text textAnchor="middle" y="3.2" fontSize="9" fontWeight="bold" fill={b.color}>{b.glyph}</text></g>)}{badges.length>4&&<text x="32" y="-52" fill="#fff5de" className="map-unit-label" fontSize="9">+{badges.length-4}</text>}</g>}
+          {focus===u.pos&&<g data-target-lock={u.id} pointerEvents="none" stroke="#ffe9ae" strokeWidth="2.8" fill="none"><path d="M-29 -28V-36H-19M19 -36H29V-28M-29 16V24H-19M19 24H29V16"/></g>}
         </g>;
       })}
       {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={ambience} speed={speed}/>}
@@ -156,8 +158,8 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       <strong>{hoverUnit?roster[hoverUnit.id].name:hoverFeature?featureInfo[hoverFeature.kind].name:hoverTile.terrain}</strong>
       <small>{hoverTile.terrain} ({hoverTile.q}, {hoverTile.r}) · {hoverTile.ap?hoverTile.ap+" AP":"不可通行"}{hoverTile.zone?" · 祭坛":""}</small>
       {routes.has(hover)&&<small className="move-hint">{routes.get(hover)!.steps} 格 · 共 {routes.get(hover)!.ap} AP</small>}
-      {hoverUnit&&<small>HP {hoverUnit.hp}/{unitStats(hoverUnit).hp} · {hoverUnit.side===s.side?"己方":"敌方"}</small>}
-      {hoverFeature?.kind==="wall"&&<small>{hoverFeature.hp?hoverFeature.hp+" HP":"碎石 · 可通行"}</small>}
+      {hoverUnit&&<><small>HP {hoverUnit.hp}/{unitStats(hoverUnit).hp} · {hoverUnit.side===s.side?"己方":"敌方"}</small>{statusBadges(hoverUnit,hoverTile.terrain).length>0&&<small>{statusBadges(hoverUnit,hoverTile.terrain).map(b=>b.label).join(" · ")}</small>}</>}
+      {hoverFeature&&<small>{featureInfo[hoverFeature.kind].description}</small>}{hoverFeature?.kind==="wall"&&<small>{hoverFeature.hp?hoverFeature.hp+" HP":"碎石 · 可通行"}</small>}
       {hoverSkill&&<small className="skill-estimate">技能直击预计 {hoverSkill.min}–{hoverSkill.max} HP</small>}
       {hoverDamage&&<small className="hover-damage">预计伤害 {hoverDamage.min}–{hoverDamage.max} HP</small>}
     </div>}

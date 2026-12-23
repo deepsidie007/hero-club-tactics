@@ -403,7 +403,7 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
   for(const side of [1,2]){
     const a=actorSeen[side-1],b=targetSeen[side-1];
     if(a||b)report(s,side,{kind:"strike",strike:kind,...(a?{actor:u.id,from}:{}),
-      ...(b?{target:t.id,to,amount:oldHp-t.hp,lethal:t.hp===0}:{})});
+      ...(b?{target:t.id,to,amount:oldHp-t.hp,lethal:t.hp===0,...(crit?{critical:true}:{})}:{})});
   }
   if (!t.hp) {
     if (u.rage && !u.extended && t.id !== 8) {
