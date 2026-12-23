@@ -27,7 +27,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  const available=s?.pool.filter((id:number)=>s.attempts[id]===Math.min(...s.pool.map((i:number)=>s.attempts[i])))??[];
  const changeBuild=(fn:(b:HeroBuild)=>HeroBuild)=>T(prev=>prev?{...prev,build:fn(prev.build)}:null);
  const heroCard=(id:number,extra:React.ReactNode)=><article className="recruit-card" key={id}><img src={heroImage(id)} alt=""/><h3>{name(id)}</h3>{extra}</article>;
- return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.28":trial12?"V3.0.28 测试":"V3.0.13"} · 招募中心</small><h1>{world.name} · 英雄选秀</h1></div><button onClick={exit}>返回俱乐部</button></header>
+ return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.29":trial12?"V3.0.29 测试":"V3.0.13"} · 招募中心</small><h1>{world.name} · 英雄选秀</h1></div><button onClick={exit}>返回俱乐部</button></header>
  <article><b>{formal?"正式赛季":"独立测试赛季"} · {trial12?"12名英雄 · 每队5–7人":"8名英雄 · 每队3–5人"}</b><p>{formal?"此入口使用真实钱包、装备和永久英雄。双方明确确认后开启。":"本页金币、签约和成长均为隔离测试数据，不会改变正式钱包或装备仓库，也不计正式比赛场次。"}</p></article>
  {error&&<p role="alert">{error} <button onClick={()=>{E("");refresh()}}>刷新状态</button></p>}
  {!data?<p>读取招募状态…</p>:!s?<article><h2>双方确认开启{formal?"正式选秀":"测试"}</h2>{data.clubs.map((c:any,i:number)=><p key={c.id}>{c.name} · {data.ready[i]?"已确认":"等待确认"}</p>)}<button disabled={busy||playerReady||data.clubs.length!==2} onClick={()=>act({action:"joinTrial",confirm:true})}>{playerReady?"等待对方确认":formal?"确认使用正式资产":"确认开启独立测试"}</button><p>双方确认后随机首位提名者。当前使用24小时异步出价。</p></article>:<>

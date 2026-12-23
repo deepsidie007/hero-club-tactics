@@ -8,6 +8,7 @@ import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent} from "./Bat
 import {eventKey} from "./battleEvents";
 import {Sprite,TerrainArt,ObjectArt,facing} from "./pixelArt325";
 import {themeColor} from "./animation328";
+import {environmentTheme,tileVariant,shoreEdges,edgePath,wallArt} from "./environment329";
 import {statusBadges,eventFocus,heavyImpact} from "./battleFeedback";
 import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
 export const team=["","#76cfee","#ff9084"];
@@ -25,7 +26,8 @@ function TileRoute({from,route}:{from:number;route:MoveRoute}){
   </g>;
 }
 export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1,quickMove,manual=false,manualRoute,nextSteps,toggleManual,canPlan,postAttacks=[],postSkills=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number;quickMove?:(k:number)=>void;manual?:boolean;manualRoute?:MoveRoute;nextSteps?:Map<number,MoveRoute>;toggleManual?:()=>void;canPlan?:boolean;postAttacks?:number[];postSkills?:number[]}){
-  const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
+  const board=mapDef(s.mapId),extent=boundsFor(s.mapId),theme=environmentTheme(s.mapId);
+  const tileLookup=useMemo(()=>new Map(board.tiles.flatMap((t,k)=>onBoard(s.mapId,k)?[[t.q+","+t.r,t] as const]:[])),[s.mapId,board]);
   const [ambience,setAmbience]=useState(true),[speed,setSpeed]=useState(1),[cinematic,setCinematic]=useState(false);
   const lastTap=useRef<{k:number;at:number;version:number}|null>(null),tapTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const cancelTap=()=>{if(tapTimer.current)clearTimeout(tapTimer.current);tapTimer.current=null;lastTap.current=null};
@@ -73,7 +75,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   const [hoverReady,setHoverReady]=useState(false);
   useEffect(()=>{setHoverReady(false);if(hover<0)return;const t=setTimeout(()=>setHoverReady(true),220);return()=>clearTimeout(t)},[hover]);
 
-  return <div className={"battle-map "+(speed===2?"battle-speed-fast":"")}>
+  return <div className={"battle-map "+(speed===2?"battle-speed-fast":"")} data-environment-theme={theme}>
     <div className="map-controls immersive-map-controls">
       <div className="camera-tools"><span className="map-count">{board.tiles.filter((_,k)=>onBoard(s.mapId,k)).length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-pressed={manual} disabled={!canPlan&&!manual} onClick={toggleManual}>{manual?"退出自选":"自选路线"}</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
       {toolsOpen&&<div className="map-modes map-tool-popup"><strong>地图设置</strong>
@@ -93,15 +95,24 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       {board.tiles.map((t,k)=>{
         if(!onBoard(s.mapId,k))return null;
         const p=centers[k],active=actor?.pos===k,selected=k===focus,move=routes.get(k),attack=attackHint(s,k),skill=rangeLevel>=0?castTargets.includes(k):showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
+        const coast=mode==="art"?shoreEdges(t,tileLookup):[],core=t.zone&&t.q===0&&t.r===0;
         const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
         return <g key={k} transform={`translate(${p.x} ${p.y})`} className="map-cell" data-cell={k}>
           <polygon points={hex} fill={fill} stroke={mode==="art"?"#293a2b":"#101d25"} strokeWidth={mode==="art"?1.3:2}/>
           {mode==="art"&&<g clipPath={`url(#${prefix}hex)`} pointerEvents="none">
-            <TerrainArt terrain={t.terrain} variant={k}/>
+            <TerrainArt terrain={t.terrain} variant={tileVariant(t.q,t.r)} theme={theme}/>
           
           </g>}
-          {mode==="art"&&ambience&&<g pointerEvents="none" clipPath={`url(#${prefix}hex)`}><polygon points={hex} fill={`url(#${prefix+(t.terrain==="深水"?"water-detail":"grass-detail")})`} className={t.terrain==="深水"?"water-shimmer":undefined}/>{t.terrain==="森林"&&<path d="M-24 12h48v3h-48z" fill="#142e25" opacity=".25"/>}</g>}
-          {t.zone&&<g pointerEvents="none">{mode==="art"&&<ObjectArt kind="altar" size={42} x={-21} y={-24}/>}<polygon points={hex} fill="#e4b751" fillOpacity=".28" stroke="#e9c568" strokeWidth="2"/>{ambience&&<g className="altar-glow"><circle r="17" fill="#e9c568" fillOpacity=".08" stroke="#ffe4a0" strokeWidth="1.4" strokeDasharray="4 4"/><path d="M-8 0H8M0 -8V8" stroke="#ffedbf" strokeWidth="1.5" opacity=".8"/></g>}</g>}
+          {mode==="art"&&<g pointerEvents="none" clipPath={`url(#${prefix}hex)`}>
+            {coast.map(i=><g key={i} data-shore-edge={i}><path d={edgePath(i,.96)} stroke="#353f36" strokeWidth="5" opacity=".65"/><path d={edgePath(i,.83)} stroke="#b0b998" strokeWidth="1.4" strokeDasharray="9 3 4 5" opacity=".78"/></g>)}
+            {ambience&&t.terrain==="深水"&&<polygon points={hex} fill={`url(#${prefix}water-detail)`} className="water-shimmer env-water" opacity=".28"/>}
+            {ambience&&t.terrain==="草丛"&&<g className="env-grass-sway" opacity=".55"><path d="M-18 13h2v-5h2v5h2v-3h2v7h-8zM14 -9h2v-5h2v5h2v-3h2v7h-8z" fill="#b7c384"/></g>}
+          </g>}
+          {t.zone&&<g pointerEvents="none" data-altar-cell={core?"core":"ring"}>
+            <polygon points={hex} fill="#e4b751" fillOpacity=".12" stroke="#dabc72" strokeWidth="1.8"/>
+            {mode==="art"&&<ObjectArt kind={core?"altarCore":"altar"} size={core?52:38} x={core?-26:-19} y={core?-30:-21}/>}
+            {ambience&&<g className="altar-glow env-altar" style={{animationDelay:(tileVariant(t.q,t.r)*.17)+"s"}}><circle r={core?24:16} fill="none" stroke="#ffe5a4" strokeWidth={core?2:1.4} strokeDasharray="5 4"/>{core&&<><path d="M0 -30V-22M-24 0H-18M24 0H18M0 22V28" stroke="#fff0bd" strokeWidth="2"/><rect x="-2" y="-34" width="4" height="4" fill="#fff0bd" className="env-beacon"/></>}</g>}
+          </g>}
           {s.zones?.filter(z=>z.cells.includes(k)).map(z=><polygon key={z.kind+z.side} points={hex} fill={z.kind==="fire"?"#df751f":z.kind==="wood"?"#74d783":z.kind==="ice"?"#8fe7ff":z.kind==="ball"?"#e175fc":"#ae89ed"} fillOpacity=".2" stroke={z.kind==="fire"?"#ffb14b":z.kind==="wood"?"#8be891":z.kind==="ice"?"#afeaff":z.kind==="ball"?"#f9abff":"#cba8fc"} strokeWidth="2" strokeDasharray="4 4"/>)}
           {previewCells.includes(k)&&<polygon data-ball-preview={k} points={hex} fill="#ce69f2" fillOpacity=".30" stroke="#f4c4ff" strokeWidth="3" strokeDasharray="7 4"/>}
           {s.scan?.includes(k)&&<polygon points={hex} fill="#72e5ff" fillOpacity=".25"/>}
@@ -113,14 +124,14 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
-            <g opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}><ObjectArt kind={f.kind==="wall"&&!f.hp?"rubble":f.kind}/></g>
-            {f.kind==="portal"&&ambience&&<g className="portal-ready" data-feature-state="portal"><ellipse cy="7" rx="23" ry="15" fill="none" stroke="#a5fff1" strokeWidth="2" strokeDasharray="5 5"/></g>}{f.kind==="trap"&&<g data-feature-state="trap"><path d="M-28 -21L-18 -21 -23 -11Z M18 -21H28L23 -11Z" fill="#ffb16e" stroke="#422a23" strokeWidth="1.2"/></g>}{f.kind==="spring"&&<g data-feature-state={(f.readyRound??1)>s.round?"cooldown":"ready"}><circle cx="21" cy="-20" r="8" fill={(f.readyRound??1)>s.round?"#526b6d":"#267f61"} stroke="#b1ffc8" strokeWidth="1.5"/><path d="M17 -20H25M21 -24V-16" stroke="#dcffe5" strokeWidth="2"/></g>}{f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*Math.min(1,f.hp/(f.maxHP??24))} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
+            <g opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}><ObjectArt kind={f.kind==="wall"?wallArt(f.hp??0,f.maxHP??24):f.kind}/></g>
+            {f.kind==="portal"&&ambience&&<g className="portal-ready" data-feature-state="portal"><ellipse cy="10" rx="23" ry="12" fill="none" stroke="#a5fff1" strokeWidth="2" strokeDasharray="5 5"/><path d="M-8 -7V-20M8 -7V-20M0 -5V-25" stroke="#a5fff1" strokeWidth="1.5" strokeDasharray="3 5" className="env-portal-flow"/></g>}{f.kind==="trap"&&<g data-feature-state="trap"><path d="M-28 -21L-18 -21 -23 -11Z M18 -21H28L23 -11Z" fill="#ffb16e" stroke="#422a23" strokeWidth="1.2"/></g>}{f.kind==="spring"&&<g data-feature-state={(f.readyRound??1)>s.round?"cooldown":"ready"}>{ambience&&(f.readyRound??1)<=s.round&&<g className="env-spring"><path d="M-10 1L-5 -7M10 1L5 -7M0 -1V-11" stroke="#b1ffc8" strokeWidth="2" strokeDasharray="2 4"/></g>}<circle cx="21" cy="-20" r="8" fill={(f.readyRound??1)>s.round?"#526b6d":"#267f61"} stroke="#b1ffc8" strokeWidth="1.5"/><path d="M17 -20H25M21 -24V-16" stroke="#dcffe5" strokeWidth="2"/></g>}{f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*Math.min(1,f.hp/(f.maxHP??24))} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
             {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
             {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}
           </g>}
           {selected||active?<polygon data-selection-ring={selected?"selected":"active"} points={hex} transform="scale(.93)" fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="2.2" pointerEvents="none"/>:null}
           <polygon className="cell-keyboard-ring" points={hex} transform="scale(.88)" fill="none" stroke="#fff4c4" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none"/>
-          {!u&&!f&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
+          {!u&&!f&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?(mode==="tactical"?"✦":""):t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
           {move&&!u&&!f&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{move.ap} AP</text>}
         </g>;
       })}
@@ -146,9 +157,10 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {cast&&<g pointerEvents="none" className="hero-cast-aura" data-caster-aura={u.id}><ellipse cy="11" rx="23" ry="10" fill={color} fillOpacity=".22" stroke={color} strokeWidth="2" strokeDasharray="4 3"/><path d="M-18 8L0 -3 18 8 0 19Z" stroke={color} strokeWidth="1.6" fill="none"/></g>}
           <g className={hit?"map-hit":lunge?"hero-lunge":attack?"hero-recoil":cast?"hero-cast":ambience?"hero-idle":""} key={hit||attack||cast?eventKey(event!):moving?eventKey(event!):"idle"} style={dest&&attack?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><Sprite id={u.id} direction={direction} pose={pose} speed={speed}/></g>
           {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
-          <rect x="-23" y="19" width="46" height="5" fill="#111c26"/><rect x="-22" y="20" width={44*Math.max(0,u.hp)/hero.hp} height="3" fill={team[u.side]}/>
-          <text textAnchor="middle" y="35" fontSize="12" fontWeight="bold" className="map-unit-label" fill="#fff">{hero.name.split("·")[0]} {u.hp}</text>
-          {totalShield(u)>0&&<rect x="-23" y="15" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}
+          <g data-unit-health={u.id} pointerEvents="none">
+          <rect x="-23" y="16" width="46" height="5" rx="1" fill="#171e1b" stroke="#21251e" strokeWidth=".8"/><rect x="-22" y="17" width={44*Math.min(1,Math.max(0,u.hp)/hero.hp)} height="3" fill={team[u.side]}/>
+          <text textAnchor="middle" y="30" fontSize="11" fontWeight="bold" className="map-unit-label" fill="#fff5dc">{hero.name.split("·")[0]} {u.hp}</text>
+          {totalShield(u)>0&&<rect x="-23" y="12" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}</g>
           {badges.length>0&&<g pointerEvents="none" aria-label={badges.map(b=>b.label).join(" · ")} data-status-badges={u.id}><title>{badges.map(b=>b.label).join(" · ")}</title>{badges.slice(0,4).map((b,i)=><g key={b.label} transform={`translate(${(i-(Math.min(4,badges.length)-1)/2)*14} -55)`}><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#1c2630" stroke={b.color}/><text textAnchor="middle" y="3.2" fontSize="9" fontWeight="bold" fill={b.color}>{b.glyph}</text></g>)}{badges.length>4&&<text x="32" y="-52" fill="#fff5de" className="map-unit-label" fontSize="9">+{badges.length-4}</text>}</g>}
           {focus===u.pos&&<g data-target-lock={u.id} pointerEvents="none" stroke="#ffe9ae" strokeWidth="2.8" fill="none"><path d="M-29 -28V-36H-19M19 -36H29V-28M-29 16V24H-19M19 24H29V16"/></g>}
         </g></g>;

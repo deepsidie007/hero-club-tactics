@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {roster} from "./hex";
 import {spriteFrame,spriteAnchor,eventFacing} from "./animation328";
-const base="/art/v325/";
+import {terrainSheet,objectSheet,type EnvironmentTheme} from "./environment329";
 const heroBase="/art/v327/";
 export const pixelHeroByKey=(key:string)=>heroBase+"heroes/"+key+".png";
 export const pixelHero=(id:number)=>pixelHeroByKey(roster[id].id);
@@ -28,12 +28,13 @@ export function Sprite({id,direction=0,pose="still",speed=1,x,y,size=64}:{id:num
  return <svg x={x??anchor.x} y={y??anchor.y} width={size} height={size} viewBox={`${frame*40} ${direction*40} 40 40`} overflow="hidden" pointerEvents="none" data-sprite-pose={pose} data-sprite-direction={direction} data-sprite-frame={frame} data-sprite-anchor="20,37"><image href={atlasHero(id)} x="0" y="0" width="600" height="320" className="pixel-art"/></svg>
 }
 
-export function TerrainArt({terrain,variant}:{terrain:string;variant:number}){
+export function TerrainArt({terrain,variant,theme="river"}:{terrain:string;variant:number;theme?:EnvironmentTheme}){
  const row=Math.max(0,terrainNames.indexOf(terrain));
- return <svg x="-32" y="-32" width="64" height="64" viewBox={`${(variant%3)*32} ${row*32} 32 32`} overflow="hidden" pointerEvents="none" data-terrain-art={terrain}><image href={base+"terrain.png"} width="96" height="192" className="pixel-art"/></svg>
+ return <svg x="-32" y="-32" width="64" height="64" viewBox={`${(variant%6)*64} ${row*64} 64 64`} overflow="hidden" pointerEvents="none" data-terrain-art={terrain}><image href={terrainSheet(theme)} width="384" height="384" className="pixel-art"/></svg>
 }
+const objectColumns=[...objectNames,"wallDamaged","wallCritical","altarCore"];
 export function ObjectArt({kind,size=54,x=-27,y=-31}:{kind:string;size?:number;x?:number;y?:number}){
- const col=objectNames.indexOf(kind);
+ const col=objectColumns.indexOf(kind);
  if(col<0)return null;
- return <svg x={x} y={y} width={size} height={size} viewBox={`${col*32} 0 32 32`} overflow="hidden" pointerEvents="none" data-object-art={kind}><image href={base+"objects.png"} width="224" height="32" className="pixel-art"/></svg>
+ return <svg x={x} y={y} width={size} height={size} viewBox={`${col*64} 0 64 64`} overflow="hidden" pointerEvents="none" data-object-art={kind==="altarCore"?"altar":kind.startsWith("wall")?"wall":kind} data-object-variant={kind}><image href={objectSheet} width="640" height="64" className="pixel-art"/></svg>
 }

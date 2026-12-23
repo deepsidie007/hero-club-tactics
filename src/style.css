@@ -442,3 +442,18 @@ main.immersive-battle {
 .battle-speed-fast .fx-entry{animation-duration:.24s!important}
 @media(prefers-reduced-motion:reduce){.map-hit,.hero-lunge,.hero-recoil,.hero-cast,.fx-death,.fx-entry{animation:none!important}}
 .hero-cast{transform-box:fill-box;transform-origin:50% 92.5%}
+
+/* V3.0.29 environment palettes; overlays stay cosmetic and non-interactive. */
+.immersive-battle [data-environment-theme="river"] .tactics-svg{background:radial-gradient(ellipse at center,#526452 0%,#344940 52%,#202d2a 100%)}
+.immersive-battle [data-environment-theme="ruins"] .tactics-svg{background:radial-gradient(ellipse at center,#686654 0%,#484a40 54%,#292b27 100%)}
+.immersive-battle [data-environment-theme="grove"] .tactics-svg{background:radial-gradient(ellipse at center,#3e5c48 0%,#263d34 52%,#172824 100%)}
+.immersive-battle [data-environment-theme="frontier"] .tactics-svg{background:radial-gradient(ellipse at center,#68674a 0%,#464b36 52%,#292e24 100%)}
+.env-water{animation:env-water 4s ease-in-out infinite}
+.env-grass-sway{animation:env-grass 3.2s steps(4) infinite;transform-origin:0 16px}
+.env-altar{animation:env-altar 2.8s ease-in-out infinite}
+.env-beacon,.env-spring,.env-portal-flow{animation:env-flow 1.8s steps(6) infinite}
+@keyframes env-water{0%,100%{opacity:.12}50%{opacity:.35}}
+@keyframes env-grass{0%,100%{transform:skewX(-2deg)}50%{transform:skewX(3deg)}}
+@keyframes env-altar{0%,100%{opacity:.55}50%{opacity:.95}}
+@keyframes env-flow{0%{opacity:.25;stroke-dashoffset:10}50%{opacity:.9}100%{opacity:.25;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.env-water,.env-grass-sway,.env-altar,.env-beacon,.env-spring,.env-portal-flow{animation:none!important}}
