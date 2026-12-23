@@ -93,7 +93,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
         if(!onBoard(s.mapId,k))return null;
         const p=centers[k],active=actor?.pos===k,selected=k===focus,move=routes.get(k),attack=attackHint(s,k),skill=rangeLevel>=0?castTargets.includes(k):showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
         const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
-        return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=(e.currentTarget.querySelector("polygon")??e.currentTarget).getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
+        return <g key={k} transform={`translate(${p.x} ${p.y})`} className="map-cell" data-cell={k}>
           <polygon points={hex} fill={fill} stroke={mode==="art"?"#293a2b":"#101d25"} strokeWidth={mode==="art"?1.3:2}/>
           {mode==="art"&&<g clipPath={`url(#${prefix}hex)`} pointerEvents="none">
             <TerrainArt terrain={t.terrain} variant={k}/>
@@ -105,7 +105,10 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {previewCells.includes(k)&&<polygon data-ball-preview={k} points={hex} fill="#ce69f2" fillOpacity=".30" stroke="#f4c4ff" strokeWidth="3" strokeDasharray="7 4"/>}
           {s.scan?.includes(k)&&<polygon points={hex} fill="#72e5ff" fillOpacity=".25"/>}
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
-          {move&&<polygon data-move-ap={move.ap} data-move-steps={move.steps} points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
+          <g className="cell-hit" data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=e.currentTarget.getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
+            <polygon points={hex} fill="transparent" pointerEvents="all"/>
+            {move&&<polygon data-move-ap={move.ap} data-move-steps={move.steps} points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
+          </g>
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
@@ -114,7 +117,8 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
             {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
             {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}
           </g>}
-          {selected||active?<polygon points={hex} fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="3"/>:null}
+          {selected||active?<polygon data-selection-ring={selected?"selected":"active"} points={hex} transform="scale(.93)" fill="none" stroke={selected?"#fff3c0":"#e5b74b"} strokeWidth="2.2" pointerEvents="none"/>:null}
+          <polygon className="cell-keyboard-ring" points={hex} transform="scale(.88)" fill="none" stroke="#fff4c4" strokeWidth="2" strokeDasharray="4 3" pointerEvents="none"/>
           {!u&&!f&&<text className="map-tile-label" x="0" y="5" textAnchor="middle" fill="#f7ebd7" fontSize="16" fontWeight="bold">{h?h.done?"洞":"建":t.zone?"✦":t.spawn?"营":mode==="tactical"?t.terrain:""}</text>}
           {move&&!u&&!f&&<text className="map-tile-label" textAnchor="middle" y="23" fontSize="11" fill="#e4ffe8">{move.ap} AP</text>}
         </g>;
