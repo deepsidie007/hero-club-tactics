@@ -14,6 +14,7 @@ import {attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castC
 import {activeBranch,branchNodes,hasNode,packTargets} from "./growth";
 import {totalShield,strongestSlow} from "./status310";
 import {BattleLog,heroImage} from "./BattleEffects";
+import {pixelHeroByKey} from "./pixelArt325";
 import {cycleTarget,shortcutBlocked} from "./battleFeedback";
 import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
 export function Book() {
@@ -27,7 +28,7 @@ export function Book() {
           (h) =>
             "core" in h && (
               <article key={h.id}>
-                <img className="book-hero pixel-art" src={"/art/v325/heroes/"+h.id+".png"} alt={h.name}/>
+                <img className="book-hero pixel-art" src={pixelHeroByKey(h.id)} alt={h.name}/>
                 <strong>
                   {h.name}　·　{h.core}
                 </strong>

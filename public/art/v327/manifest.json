@@ -1,0 +1,74 @@
+{
+  "status": "prototype_keypose_reuse_not_final_animation",
+  "frameWidth": 40,
+  "frameHeight": 40,
+  "columns": 15,
+  "rows": 8,
+  "anchor": {
+    "x": 20,
+    "y": 37
+  },
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "actions": {
+    "idle": {
+      "start": 0,
+      "count": 2,
+      "durationMs": 300,
+      "loop": true
+    },
+    "move": {
+      "start": 2,
+      "count": 4,
+      "durationMs": 115,
+      "loop": true
+    },
+    "attack": {
+      "start": 6,
+      "count": 3,
+      "durationMs": 120,
+      "loop": false
+    },
+    "cast": {
+      "start": 9,
+      "count": 2,
+      "durationMs": 180,
+      "loop": false
+    },
+    "hit": {
+      "start": 11,
+      "count": 2,
+      "durationMs": 100,
+      "loop": false
+    },
+    "death": {
+      "start": 13,
+      "count": 2,
+      "durationMs": 220,
+      "loop": false
+    }
+  },
+  "characters": [
+    "iron",
+    "bone",
+    "wind",
+    "star",
+    "fang",
+    "rage",
+    "leaf",
+    "tide",
+    "mirror",
+    "night",
+    "flame",
+    "mechanic",
+    "wolf"
+  ]
+}
