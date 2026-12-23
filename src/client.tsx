@@ -6,7 +6,9 @@ import EconomyScreen from "./EconomyScreen";
 import { Book, Practice } from "./Practice";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import {ClubIcon,Crest,ClubWorldCard,clubArt} from "./ClubVisual";
 import "./style.css";
+import "./club330.css";
 async function api(path: string, data?: object) {
   const r = await fetch(
     "/api/" + path,
@@ -82,32 +84,25 @@ function App() {
         }}
       />
     );
+  const lobbyIntro=<React.Fragment>
+      <div className="club-welcome">
+        <div className="club-hall-illustration"><img src={clubArt+"club-hall.png"} alt="像素风俱乐部大厅，英雄与旗帜分列战术桌两侧"/></div>
+        <div className="club-welcome-copy"><small>俱乐部大厅</small><h2>招募英雄。组建战队。</h2><p>培养、签约、转会，在六边形战场争夺赛季荣誉。</p><button className="club-primary" onClick={()=>{history.replaceState(null,"","?solo=1");open(solo)}}><ClubIcon kind="weapon"/>进入单人练习 →</button><small>免登录 · 进度保存在本浏览器</small></div>
+      </div>
+      <nav className="club-quick-nav" aria-label="游戏功能">
+        <button onClick={()=>open({heroTree:true})}><ClubIcon kind="book"/><span><strong>查看英雄科技树 →</strong><small>12位英雄 · 1–4级成长与6/8级天赋</small></span></button>
+        <button onClick={()=>open({balanceLab:true})}><ClubIcon kind="forge"/><span><strong>查看平衡报告 →</strong><small>原版与候选数值独立对照</small></span></button>
+      </nav>
+  </React.Fragment>;
   return (
-    <main>
-      <small>HERO CLUB TACTICS · V3.0.29</small>
-      <h1>双俱乐部英雄战棋</h1>
-      <article className="solo">
-        <div>
-          <small>双河平原　/　3 对 3</small>
-          <h2>单人测试练习</h2>
-          <span>与电脑对战 · 免登录 · 进度保存在本浏览器</span>
-        </div>
-        <button
-          onClick={() => {
-            history.replaceState(null, "", "?solo=1");
-            open(solo);
-          }}
-        >
-          进入单人练习 →
-        </button>
-      </article>
-      <article className="solo"><div><h2>英雄平衡实验室</h2><span>12英雄对照测试 · 候选数值与原版分离</span></div><button onClick={()=>open({balanceLab:true})}>查看平衡报告 →</button></article>
-      <article className="solo"><div><h2>英雄科技树</h2><span>12名英雄 · 查看1–4级成长与6/8级天赋</span></div><button onClick={()=>open({heroTree:true})}>查看英雄科技树 →</button></article>
+    <main className="club-lobby">
+      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.30</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
+      {!me&&lobbyIntro}
       {error && <p role="alert">{error}</p>}
       {!ready ? (
         <p>读取存档中…</p>
       ) : !me ? (
-        <article>
+        <article className="club-login">
           <h2>俱乐部经理登录</h2>
           <form
             onSubmit={(e) => {
@@ -145,24 +140,10 @@ function App() {
         </article>
       ) : (
         <>
-          <p>
-            经理：{me}{" "}
-            <button
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await api("auth/logout", {});
-                  setMe("");
-                  W([]);
-                  S("");
-                  I("");
-                })
-              }
-            >
-              退出登录
-            </button>
-          </p>
-          <section>
+          <div className="club-section-heading"><h2>我的游戏世界</h2><button disabled={busy} onClick={()=>run(refresh)}>刷新</button></div>
+          {worlds.length?<section className="club-world-grid">{worlds.map(w=><ClubWorldCard key={w.id} world={w} open={open}/>)}</section>:<p className="club-empty">还没有游戏世界，可创建独立世界或加入好友。</p>}
+          {lobbyIntro}
+          <section className="club-world-setup">
             <article>
               <h2>创建世界</h2>
               <label>
@@ -219,37 +200,6 @@ function App() {
                 加入世界
               </button>
             </article>
-          </section>
-          <h2>
-            我的游戏世界{" "}
-            <button disabled={busy} onClick={() => run(refresh)}>
-              刷新
-            </button>
-          </h2>
-          <section>
-            {worlds.map((w) => (
-              <article key={w.id}>
-                <h2>{w.name}</h2>
-                <p>
-                  {w.club} · 俱乐部 {w.slot === 1 ? "A" : "B"}
-                </p>
-                <p>
-                  玩家 {w.players}/2 ·{" "}
-                  {w.players === 2 ? "双方已加入" : "等待好友"}
-                </p>
-                <p>
-                  运营资金 {w.operating} G · 选秀资金 {w.draft} G
-                </p>
-                <button onClick={()=>open({...w,economy:true})}>进入俱乐部 · 装备经营</button>
-                <button onClick={()=>open({...w,season:true})}>赛事中心 · 12英雄测试</button><button onClick={()=>open({...w,season:true,formalSeason:true})}>正式赛事 · 验收候选</button>
-                <button onClick={()=>open({...w,recruit:true})}>英雄选秀 · 独立测试</button>
-                {w.players === 2 ? (
-                  <button onClick={() => open(w)}>进入双河平原 · 练习战</button>
-                ) : (
-                  <small>满两人后可练习</small>
-                )}
-              </article>
-            ))}
           </section>
           <Book />
         </>

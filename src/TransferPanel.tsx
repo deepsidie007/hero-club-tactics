@@ -17,7 +17,7 @@ export default function TransferPanel({data,act,busy}:{data:any;act:(b:object,ve
  const sellOK=mine.length>s.min&&others.length<s.max;
  const valid=form&&form.price!==''&&Number.isSafeInteger(Number(form.price))&&Number(form.price)>=0&&(form.partner!==''||Number(form.price)>0&&(form.counter?true:sellOK))&&Number.isSafeInteger(Number(form.hours))&&Number(form.hours)>0&&Number(form.hours)<=8760;
  async function submit(){if(!form||!valid)return;const b={action:form.counter?'counter':'offer',...(form.counter?{offerId:form.counter.id}:{hero:form.hero,...(form.partner!==''?{requestedHero:Number(form.partner)}:{})}),price:Number(form.price),cashPayer:form.partner===''?(1-(form.counter?.seller??side)) as Side:form.payer,hours:Number(form.hours)};if(await act(b,form.version))F(null);}
- return <article className="transfer-panel"><header className="recruit-header"><div><h2>英雄转会市场</h2><p>永久转会 · 英雄互换 · 经营金币补差</p></div><button disabled={locked||!eligible.length} onClick={()=>begin(eligible[0].id)}>新建报价</button></header>
+ return <article className="transfer-panel" id="club-transfer"><header className="recruit-header"><div><h2>英雄转会市场</h2><p>永久转会 · 英雄互换 · 经营金币补差</p></div><button disabled={locked||!eligible.length} onClick={()=>begin(eligible[0].id)}>新建报价</button></header>
  <p>本队 {mine.length}/{s.max} 名；对方 {others.length}/{s.max} 名。双方涉及英雄均须在当前俱乐部出场满3场，换队后重新计算保护期。</p>
  {data.locked&&<p role="status">赛事进行中，交易与培养已锁定。</p>}
  {!eligible.length&&<p>暂时没有满足保护期且未锁定的己方英雄。</p>}
