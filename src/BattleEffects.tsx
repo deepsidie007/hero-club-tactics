@@ -1,9 +1,9 @@
 import React,{useState,useEffect,useRef} from "react";
 import {roster} from "./hex";
 import {allCenters as centers,type BattleView} from "./battleMapMath";
+import {skillTitle,skillTheme} from "./skillPresentation";
 import {eventKey,type BattleEvent} from "./battleEvents";
-const colors=["#ffce73","#c2a0ff","#c9f58e","#bd9aff","#ffcc85","#ff7c68","#9de486","#8bedff","#e4e3d0","#ff994d","#d5bf91","#96dcff","#ffec8a"];
-const skillNames=["嘲讽","魂火弹","林间探路","引力","掘地造洞","血怒","生命汲取","潮汐之泉","","烈焰箭","磐石守护","霜矛","晨曦祷言"];
+const colors=["#ffce73","#c2a0ff","#c9f58e","#bd9aff","#ffcc85","#ff7c68","#9de486","#8bedff","#e4e3d0","#9fddff","#c6a5ed","#ff9a4d","#ffec8a"];
 const name=(id?:number)=>id===undefined?"不可见单位":roster[id]?.name||"单位";
 export const heroImage=(id:number)=>"/art/heroes/"+roster[id].id+".png";
 export function describeEvent(e:BattleEvent){
@@ -18,8 +18,10 @@ export function describeEvent(e:BattleEvent){
       return (e.actor!==undefined?name(e.actor)+" · "+action:action)+(target?" → "+target:"")+
         (e.amount!==undefined?" −"+e.amount+" HP":"")+(e.lethal?(e.target===undefined?" · 洞口摧毁":" · 阵亡"):"");
     }
-    case "skill":return name(e.actor)+" · "+(e.push?"斥力":skillNames[e.actor??-1]||"技能");
+    case "skill":return name(e.actor)+" · "+skillTitle(e);
     case "heal":return name(e.target)+" · 恢复 "+e.amount+" HP";
+    case "shield":return name(e.target)+" · 护盾 +"+e.amount;
+    case "control":return name(e.target)+" · "+e.status;
     case "guard":return name(e.actor)+" · 防御";
     case "revive":return name(e.actor)+" · 复活待命";
     case "score":return (e.side===1?"蓝方":"红方")+"控制祭坛 · "+e.amount+"/12 分";
@@ -28,7 +30,7 @@ export function describeEvent(e:BattleEvent){
     case "move":return name(e.actor)+" · 移动";
   }
 }
-const duration=(e:BattleEvent)=>e.kind==="strike"?480:e.kind==="skill"?440:e.kind==="score"?500:300;
+const duration=(e:BattleEvent)=>e.kind==="strike"?480:e.kind==="skill"?530:e.kind==="score"?500:360;
 // History on initial entry is available in the log. Only new revisions are
 // queued, so reconnecting never replays an old match or duplicates effects.
 export function useBattlePlayback(s:BattleView){
@@ -68,6 +70,11 @@ function SkillShape({id,push,c}:{id:number;push?:boolean;c:string}){
   if(id===4)return <g>{ring(c,30)}<path className="fx-rock" fill="#57453a" stroke={c} strokeWidth="2.5" d="M-24 9L-17 -9 -7 -12 4 -23 14 -8 25 5 18 15H-16Z"/><path d="M-14 8L-6 0 0 4 11 -7" fill="none" stroke={c} strokeWidth="3"/></g>
   if(id===5)return <g>{ring(c,28)}<path className="fx-slash" d="M-25 21L-9 -24 -5 -19 -16 11 6 -26 10 -21 -4 14 19 -20 23 -12 7 26Z" fill={c} stroke="#ffdcaa" strokeWidth="1.5"/></g>
   if(id===6)return <g className="fx-ring"><path d="M0 28Q-39 8 -20 -17Q-4 -7 0 9Q4 -7 20 -17Q39 8 0 28Z" fill={c} opacity=".75"/><path d="M0 24V-17M-20 -3L0 13 20 -3" stroke="#e9ffad" strokeWidth="3" fill="none"/></g>
+  if(id===8)return <g>{ring(c,27)}<path className="fx-slash" d="M-24 10L-10 -22 -4 -19 -14 12 6 -22 12 -19 2 16 22 -16 27 -10 12 25Z" fill={c}/></g>
+  if(id===9)return <g>{ring(c,33)}<g className="fx-shield" fill={c} fillOpacity=".3" stroke={c} strokeWidth="3"><path d="M0 -29L21 -13 21 11 0 29 -21 11 -21 -13Z"/><path d="M0 -29V29M-21 -13L21 11M21 -13L-21 11"/></g>{sparks("#fff4b0",8,34)}</g>
+  if(id===10)return <g>{ring(c,25)}<g className="fx-slash" fill={c}><path d="M-30 19L-12 -21 -5 -15 -18 12 22 -24 28 -18 5 19 -5 24Z"/><path d="M-30 -8H-16V-3H-30ZM13 13H29V18H13Z"/></g>{sparks(c,6,29)}</g>
+  if(id===11)return <g>{ring("#ff9c44",34)}<g className="fx-flame" fill="#ff9c44"><path d="M-24 22V2H-17V-12H-10V-2H-3V-27H5V-15H12V-3H19V-13H25V22Z"/><path d="M-11 22V8H-4V-4H4V9H12V22Z" fill="#fff0a1"/></g>{sparks("#ffd763",10,36)}</g>
+  if(id===12)return <g>{ring(c,32)}<g className="fx-rock" stroke={c} strokeWidth="2" fill="#544b36"><path d="M-26 16V-12H-14V-22H14V-12H26V16Z"/><path d="M-26 2H26M-14 -12V16M14 -12V16M0 -22V2" fill="none"/><rect x="-6" y="5" width="12" height="9" fill={c}/></g>{sparks(c,8,33)}</g>
   return <g>{ring(c,30)}<path className="fx-wave" d="M-32 7Q-22 -22 -7 -5T16 -5Q25 -16 32 -5V8Q22 22 7 8T-16 8Q-25 19 -32 8Z" fill={c} fillOpacity=".6" stroke="#ccffff" strokeWidth="2"/><path d="M-6 -18H6V-8H16V4H6V14H-6V4H-16V-8H-6Z" fill="#e9fff5"/></g>
 }
 export function BattleEffect({e}:{e:BattleEvent}){
@@ -87,20 +94,22 @@ export function BattleEffect({e}:{e:BattleEvent}){
   if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{sparks("#ffb78a",7,24)}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
   if(e.kind==="portal"||e.kind==="spring")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring("#9fffee",29)}<text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">{e.kind==="portal"?"传送":"圣泉"}</text></g>;
   if(e.kind==="strike")return <g className="battle-fx" pointerEvents="none">
-    {from&&to&&motion&&<g transform={`translate(${from.x} ${from.y-10})`}>
+    {from&&to&&motion&&e.actor!==undefined&&roster[e.actor].rng>1&&<g transform={`translate(${from.x} ${from.y-10})`}>
       <g><path d="M-7 -4H4L10 0 4 4H-7Z" fill={color} stroke="#fff4bd" strokeWidth="2"/>
       <animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur=".22s" fill="freeze"/></g>
     </g>}
     <g transform={`translate(${point.x} ${point.y})`}>
       {e.lethal&&e.target!==undefined&&<image className="fx-death pixel-art" href={heroImage(e.target)} x="-31" y="-38" width="62" height="62"/>}
-      <g className="fx-impact"><path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
+      <g className="fx-impact" data-impact={skillTheme(e.actor)}>{e.strike==="skill"&&e.actor!==undefined&&<SkillShape id={e.actor} c={color}/>}<path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
       {e.amount!==undefined&&<text className="fx-word" x="0" y="-34" textAnchor="middle" fill="#ff9e83">−{e.amount}{e.lethal&&e.target!==undefined?" 阵亡":""}</text>}
       {e.strike==="counter"||e.strike==="opportunity"?<text className="fx-word fx-small" y="-11" textAnchor="middle" fill="#ffdc83">{e.strike==="counter"?"反击":"借机"}</text>:null}
     </g>
   </g>;
   return <g pointerEvents="none" className="battle-fx" transform={`translate(${point.x} ${point.y})`}>
-    {e.kind==="skill"&&e.actor!==undefined?<><SkillShape id={e.actor} push={e.push} c={color}/><text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{e.push?"斥力":skillNames[e.actor]}</text></>:
-     e.kind==="heal"?<>{ring("#89ffd2",26)}<text className="fx-word" textAnchor="middle" y="-31" fill="#a6ffba">+{e.amount}</text></>:
+    {e.kind==="skill"&&e.actor!==undefined?<><g data-skill-theme={skillTheme(e.actor)}><SkillShape id={e.actor} push={e.push} c={color}/>{sparks(color,12,37)}{e.skillLevel!==undefined&&<g className="fx-ring"><circle r={e.skillLevel===8?46:39} fill="none" stroke={color} strokeWidth="3" strokeDasharray="4 6"/><rect x="-3" y="-43" width="6" height="6" fill="#fff4c1"/></g>}</g><text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{skillTitle(e)}</text></>:
+     e.kind==="heal"?<>{ring("#89ffd2",26)}{sparks("#b0ffb9",10,31)}<path d="M-5 -18H5V-6H17V4H5V16H-5V4H-17V-6H-5Z" fill="#b0ffb9" className="fx-ring"/><text className="fx-word" textAnchor="middle" y="-31" fill="#a6ffba">+{e.amount}</text></>:
+     e.kind==="shield"?<><SkillShape id={9} c="#8cdefc"/><text className="fx-word" textAnchor="middle" y="-35" fill="#a1eaff">护盾 +{e.amount}</text></>:
+     e.kind==="control"?<>{ring("#e3aaff",32)}<path d="M-20 -15H20V15H-20Z M-10 -15V15 M0 -15V15 M10 -15V15" fill="none" stroke="#e3aaff" strokeWidth="3" className="fx-ring"/><text className="fx-word" textAnchor="middle" y="-35" fill="#e3aaff">{e.status}</text></>:
      e.kind==="guard"?<SkillShape id={0} c="#e7d58d"/>:ring(color,22)}
   </g>
 }
@@ -119,7 +128,7 @@ export function useBattleSound(event:BattleEvent|undefined){
   }
   useEffect(()=>{
     const a=ctx.current;if(!enabled||!event||!a||a.state!=="running")return;
-    if(!["strike","skill","heal","score","guard"].includes(event.kind))return;
+    if(!["strike","skill","heal","score","guard","shield","control"].includes(event.kind))return;
     const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;
     o.type=event.kind==="strike"?"triangle":"sine";
     const f=event.kind==="strike"?145:event.kind==="heal"?580:event.kind==="score"?720:380;

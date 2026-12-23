@@ -2,7 +2,7 @@ import React, {useState,useRef,useEffect,useId,useMemo} from "react";
 import {map} from "./catalog";
 import {totalShield} from "./status310";
 import {roster,unitStats} from "./hex";
-import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,visibleUnit,type BattleView} from "./battleMapMath";
+import {allCenters as centers,boundsFor,viewportBounds,zoomAt,clampCamera,moveHint,attackHint,damageHint,skillHint,skillDamageHint,visibleUnit,type BattleView} from "./battleMapMath";
 import {BattleEffect,useBattlePlayback,useBattleSound,describeEvent,heroImage} from "./BattleEffects";
 import {eventKey} from "./battleEvents";
 import {mapDef,onBoard,getFeature,featureInfo,wallAt} from "./mapFeatures";
@@ -25,7 +25,7 @@ function TileRoute({from,to}:{from:number;to:number}){
 function HeroSprite({id}:{id:number}){
   return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
 }
-export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[]}){
+export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number}){
   const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
   const [ratio,setRatio]=useState(extent.w/extent.h),[toolsOpen,setToolsOpen]=useState(false),[miniOpen,setMiniOpen]=useState(true),[hoverPoint,setHoverPoint]=useState({x:0,y:0});
   const frame=useMemo(()=>viewportBounds(extent,ratio),[extent,ratio]);
@@ -62,6 +62,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   const hoverTile=hover>=0?board.tiles[hover]:undefined;
   const hoverUnit=hover>=0?visibleUnit(s,hover):undefined,hoverFeature=hover>=0?getFeature(s,hover):undefined;
   const hoverDamage=hover>=0?damageHint(s,hover):null;
+  const hoverSkill=rangeLevel>=0&&hover>=0?skillDamageHint(s,hover,rangeLevel):null;
   const [hoverReady,setHoverReady]=useState(false);
   useEffect(()=>{setHoverReady(false);if(hover<0)return;const t=setTimeout(()=>setHoverReady(true),220);return()=>clearTimeout(t)},[hover]);
 
@@ -72,7 +73,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       <div><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button></div>
       <div><button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button><button aria-pressed={miniOpen} onClick={()=>setMiniOpen(v=>!v)}>缩略图</button></div>
-      <small><b className="green-label">青边</b> 可移动　<b className="red-label">红边</b> 可攻击　<b className="gold-label">金格</b> 祭坛　<b className="skill-label">紫边</b> 技能</small>
+      <small><b className="green-label">青边</b> 可移动　<b className="red-label">红边</b> 可攻击　<b className="gold-label">金格</b> 祭坛　<b className="skill-label">紫边</b> 施法候选 <b className="skill-label">亮紫</b> 影响格</small>
       <small>滚轮缩放 · 按住拖动</small></div>}
     </div>
     <div className="map-canvas"><svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
@@ -84,7 +85,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       <defs><clipPath id={prefix+"hex"}><polygon points={hex}/></clipPath><pattern id={prefix+"bridge"} width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b28f59"/><rect width="7" height="1" fill="#5b4434"/></pattern></defs>
       {board.tiles.map((t,k)=>{
         if(!onBoard(s.mapId,k))return null;
-        const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),skill=showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
+        const p=centers[k],active=actor?.pos===k,selected=k===focus,move=moveHint(s,k),attack=attackHint(s,k),skill=rangeLevel>=0?castTargets.includes(k):showSkill&&skillHint(s,k),h=s.holes.find(z=>z.pos===k),u=visibleUnit(s,k);
         const fill=tileColor[t.terrain]||"#48584b",f=getFeature(s,k),fname=f?(f.kind==="wall"&&!f.hp?"碎石":featureInfo[f.kind].name):"";
         return <g key={k} transform={`translate(${p.x} ${p.y})`} data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=e.currentTarget.getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
           <polygon points={hex} fill={fill} stroke="#101d25" strokeWidth="2"/>
@@ -101,7 +102,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
           {move&&<polygon points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
-          {skill&&<polygon points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
+          {skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
             <image href={`/art/objects/${f.kind==="wall"&&!f.hp?"rubble":f.kind}.png`} x="-27" y="-31" width="54" height="54" className="pixel-art" opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}/>
             {f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*f.hp/24} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
@@ -148,6 +149,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       <small>{hoverTile.terrain} ({hoverTile.q}, {hoverTile.r}) · {hoverTile.ap?hoverTile.ap+" AP":"不可通行"}{hoverTile.zone?" · 祭坛":""}</small>
       {hoverUnit&&<small>HP {hoverUnit.hp}/{unitStats(hoverUnit).hp} · {hoverUnit.side===s.side?"己方":"敌方"}</small>}
       {hoverFeature?.kind==="wall"&&<small>{hoverFeature.hp?hoverFeature.hp+" HP":"碎石 · 可通行"}</small>}
+      {hoverSkill&&<small className="skill-estimate">技能直击预计 {hoverSkill.min}–{hoverSkill.max} HP</small>}
       {hoverDamage&&<small className="hover-damage">预计伤害 {hoverDamage.min}–{hoverDamage.max} HP</small>}
     </div>}
     {event&&<div className="map-event-line" aria-live="polite">{describeEvent(event)}{queued>0&&<small> · 后续 {queued} 项</small>}</div>}

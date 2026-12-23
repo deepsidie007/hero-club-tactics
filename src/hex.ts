@@ -727,7 +727,7 @@ function newBranch(s:State,u:Unit,k:number,level:number){
  }
  u.ap-=skillCost(u,n.ap!,isSpell(u.id));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;
  if(offensive){u.hit=true;u.exposed=forest(s,u.pos);}
- for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false});
+ for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,skillLevel:level,skillRoute:n.route});
  if(u.id===9){
   if(n.route===0)for(const a of allies(s,u,2))ward(a,"mirror",14,2,false,true);
   else{if(level===8)stripShield(t!,6);strike(s,u,t!,level===8?1.8:hasNode(u,1,6)?1.5:1.4,"skill");if(level===4&&t!.hp)t!.magicBreak=hasNode(u,1,6)?2:1;respond(s,u,t!);}
@@ -778,7 +778,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
  u.ap-=skillCost(u,n.ap!,isSpell(u.id));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;if(u.id===3&&n.route===1){u.branchCd[4]=n.cd!;u.branchCd[8]=n.cd!;}
  const snapshot={hp:u.hp,attack:attackStat(u,[1,3,7,11].includes(u.id))};
  // A skill announcement never reveals a hidden target coordinate.
- for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false});
+ for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,skillLevel:level,skillRoute:n.route});
  const area=(center:number,r:number)=>alive(s).filter(t=>t.side!==u.side&&t.id!==8&&!t.protection&&!tile(s,t.pos).spawn&&distance(center,t.pos)<=r&&(!u.taunt||t.id===0)).sort((a,b)=>a.id-b.id);
  const field=(kind:Zone["kind"],pos:number,radius:number,value=0)=>{s.zones=s.zones.filter(z=>z.owner!==u.id||z.kind!==kind);s.zones.push({owner:u.id,side:u.side,kind,pos,radius,turns:2,value,granted:[]});};
  if(u.id===0){
@@ -906,6 +906,7 @@ export function play(original: State, side: number, action: string, k: number) {
   const s = upgrade(structuredClone(original)),
     u = s.units[s.order[0]];
   if (s.winner || !u || u.side !== side) throw Error("尚未轮到你");
+  const fxBefore=s.units.map(t=>({visible:seenSides(s,t),shield:totalShield(t),root:t.root,stun:t.stun,taunt:t.taunt,slow:Math.max(t.slow,strongestSlow(t))}));
   const cell = Number.isInteger(k)&&onBoard(s.mapId,k) ? tile(s,k) : null;
   if (u.under && action !== "exitHole" && action !== "end" && !/^branch[48]$/.test(action))
     throw Error("请先出洞");
@@ -1054,6 +1055,15 @@ export function play(original: State, side: number, action: string, k: number) {
   } else if (action === "end") {
     u.ap = 0;
   } else throw Error("无效行动");
+  for(const t of s.units){
+    if(t.pos<0||!t.hp||t.under)continue;
+    const old=fxBefore[t.id],gain=totalShield(t)-old.shield;
+    const status=t.stun>old.stun?"眩晕":t.root>old.root?"禁锢":t.taunt&&!old.taunt?"嘲讽":Math.max(t.slow,strongestSlow(t))>old.slow?"减速":undefined;
+    for(const seat of [1,2])if(old.visible[seat-1]&&seenBy(s,t,seat)){
+      if(gain>0)report(s,seat,{kind:"shield",target:t.id,to:t.pos,amount:gain});
+      if(status)report(s,seat,{kind:"control",target:t.id,to:t.pos,status});
+    }
+  }
   if ((!u.ap&&!(u.gearFree&&u.moves>0&&!u.gearAim&&!u.root&&action!=="end")) || u.pos < 0) {
     if (u.under === 1) eject(s, u.pos);
     else if (u.under === 2) u.under = 1;

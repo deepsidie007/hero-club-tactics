@@ -9,7 +9,7 @@ import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs,ballCells,unitStats,unitLevel } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint,branchHint} from "./battleMapMath";
+import {moveHint, attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castCandidates,castArea,skillDamageHint} from "./battleMapMath";
 import {activeBranch,branchNodes,hasNode,packTargets} from "./growth";
 import {totalShield,strongestSlow} from "./status310";
 import {BattleLog,heroImage} from "./BattleEffects";
@@ -91,6 +91,7 @@ export function Practice({ world, exit, api }: any) {
   const [detail,setDetail] = useState<number | null>(null);
   const [panelOpen,setPanelOpen]=useState(false);
   const [showSkill,setShowSkill]=useState(false);
+  const [rangeLevel,setRangeLevel]=useState(0);
   const [panelSide,setPanelSide]=useState<"left"|"right">("left");
   const [popup,setPopup]=useState<"menu"|"roster"|"log"|null>(null);
   const [fullscreen,setFullscreen]=useState(false);
@@ -194,7 +195,7 @@ export function Practice({ world, exit, api }: any) {
     return () => clearTimeout(timer);
   }, [local]);
   useEffect(() => toggle(0), [s?.version]);
-  useEffect(()=>setShowSkill(false),[s?.actor,s?.side,s?.round]);
+  useEffect(()=>{setShowSkill(false);setRangeLevel(0)},[s?.actor,s?.side,s?.round]);
   useEffect(()=>{if(s?.winner)setPanelOpen(true)},[s?.winner]);
   useEffect(()=>{if(!err)return;const t=setTimeout(()=>error(""),5500);return()=>clearTimeout(t)},[err]);
 
@@ -269,7 +270,12 @@ export function Practice({ world, exit, api }: any) {
     (offensive &&
       (actor.hit || actor.protection || !!tileOf(s,actor.pos).spawn));
 
-  const previewCells=mine&&actor?.id===3&&actor.build?.route===1&&focus>=0&&(ballPreview===4?branchHint(s,packTargets(focus,ballAxis),4):branchHint(s,focus,8))?(ballPreview===4?ballCells(s.mapId,focus,ballAxis):mapDef(s.mapId).tiles.flatMap((_,k)=>distance(focus,k)<=2?[k]:[])):[];
+  const legacyPreviewCells=mine&&actor?.id===3&&actor.build?.route===1&&focus>=0&&(ballPreview===4?branchHint(s,packTargets(focus,ballAxis),4):branchHint(s,focus,8))?(ballPreview===4?ballCells(s.mapId,focus,ballAxis):mapDef(s.mapId).tiles.flatMap((_,k)=>distance(focus,k)<=2?[k]:[])):[];
+  const rangeActive=showSkill&&mine&&!!actor&&(rangeLevel===0||!!activeBranch(actor,rangeLevel));
+  const castTargets=rangeActive?castCandidates(s,rangeLevel,ballAxis):[];
+  const areaFocus=rangeLevel&&actor&&activeBranch(actor,rangeLevel)?.target==="self"?actor.pos:focus;
+  const previewCells=rangeActive?castArea(s,rangeLevel,areaFocus,ballAxis,secondTarget):legacyPreviewCells;
+  const coreEstimate=focus>=0?skillDamageHint(s,focus):null;
   const selected = unit(focus),preview=focus>=0?damageHint(s,focus):null,
     cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
   const button = (a: string, t: string, off = false, k?: number) => (
@@ -290,7 +296,7 @@ export function Practice({ world, exit, api }: any) {
   return (
     <main className="drill battle-field immersive-battle" ref={stage}>
       <div className="arena new-arena">
-        <BattleMap s={s} focus={focus} pick={chooseCell} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells}/>
+        <BattleMap s={s} focus={focus} pick={chooseCell} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells} castTargets={castTargets} rangeLevel={rangeActive?rangeLevel:-1}/>
       </div>
       <nav className="immersive-nav" aria-label="战场菜单">
         <button aria-expanded={popup==="menu"} onClick={()=>setPopup(p=>p==="menu"?null:"menu")}><span className="hud-glyph">☰</span> 菜单</button>
@@ -416,8 +422,8 @@ export function Practice({ world, exit, api }: any) {
             <div className="ability">
               <div className="ability-title"><b>
                 Lv.2　{unitLevel(actor)<2?"未解锁 · ":""}{"core" in roster[id] ? (roster[id] as any).core : ""}
-              </b><button className="skill-range-toggle" aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)}>{showSkill?"隐藏范围":"显示技能范围"}</button></div>
-              <div>{help[id]}</div>
+              </b><button className="skill-range-toggle" aria-pressed={showSkill} onClick={()=>{setRangeLevel(0);setShowSkill(!(showSkill&&rangeLevel===0))}}>{showSkill&&rangeLevel===0?"隐藏范围":"显示技能范围"}</button></div>
+              <div>{help[id]}</div>{coreEstimate&&<small className="skill-estimate">直击预计 {coreEstimate.min}–{coreEstimate.max} HP（不含反击、分担及后续伤害）</small>}
               <small>
                 {skillCost(actor,costs[id],isSpell(id))} AP ·{" "}
                 {actor.cd
@@ -466,8 +472,9 @@ export function Practice({ world, exit, api }: any) {
              const pair=active?.target==="double"||active?.target==="burrow"||active?.target==="pairCells";
              const candidates=active?.target==="pairCells"&&focus>=0?mapDef(s.mapId).tiles.flatMap((_,pos)=>branchHint(s,packTargets(focus,pos),level)?[{pos,id:-1}]:[]):pair&&focus>=0?s.units.filter((v:any)=>!v.under&&v.side!==s.side&&v.id!==8&&branchHint(s,packTargets(focus,v.pos),level)):[];
              const second=candidates.some((v:any)=>v.pos===secondTarget)?secondTarget:candidates[0]?.pos??-1;
+             const estimate=active&&focus>=0?skillDamageHint(s,focus,level):null;
              const target=active?.target==="self"?actor.pos:(active?.target==="ball"||active?.target==="line")&&focus>=0?packTargets(focus,ballAxis):pair&&focus>=0&&second>=0?packTargets(focus,second):focus;
-             return <div className="branch-skill" key={name}><strong>Lv.{level} {name}</strong><small>{unitLevel(actor)<level?"等级未解锁":!node?"规则待确认 · 暂未接入":node.desc}</small>{(active?.target==="ball"||active?.target==="line")&&<><small>点击地图选中心，再选轴向</small><select aria-label="引斥球轴向" value={ballAxis} onChange={e=>{setBallAxis(Number(e.target.value));setBallPreview(4)}}><option value={0}>轴向Ⅰ</option><option value={1}>轴向Ⅱ</option><option value={2}>轴向Ⅲ</option></select><button onClick={()=>setBallPreview(4)}>预览9格</button></>}{active&&actor.id===3&&active.route===1&&level===8&&<button onClick={()=>setBallPreview(8)}>预览19格</button>}{pair&&<><small>{active.target==="burrow"?"先点击地图选择出洞空格":"先点击地图选择第一目标"}</small><select aria-label={active.target==="burrow"?"出洞攻击目标":"第二攻击目标"} value={second} onChange={e=>setSecondTarget(Number(e.target.value))}><option value={-1}>请选择合法目标</option>{candidates.map((v:any)=><option key={v.id} value={v.pos}>{v.id===-1?"格子 "+v.pos:roster[v.id].name}</option>)}</select></>}{active&&<>{button("branch"+level,name+" · "+skillCost(actor,active.ap!,isSpell(id))+" AP",pair&&second<0||!branchHint(s,target,level),target)}<small>冷却 {actor.branchCd?.[level]||0}/{active.cd}</small></>}</div>})}</div>}
+             return <div className="branch-skill" key={name}><strong>Lv.{level} {name}</strong><small>{unitLevel(actor)<level?"等级未解锁":!node?"规则待确认 · 暂未接入":node.desc}</small>{(active?.target==="ball"||active?.target==="line")&&<><small>点击地图选中心，再选轴向</small><select aria-label="引斥球轴向" value={ballAxis} onChange={e=>{setBallAxis(Number(e.target.value));setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}><option value={0}>轴向Ⅰ</option><option value={1}>轴向Ⅱ</option><option value={2}>轴向Ⅲ</option></select><button onClick={()=>{setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}>{active.target==="line"?"预览3格":"预览9格"}</button></>}{active&&actor.id===3&&active.route===1&&level===8&&<button onClick={()=>{setBallPreview(8);setRangeLevel(8);setShowSkill(true)}}>预览19格</button>}{pair&&<><small>{active.target==="burrow"?"先点击地图选择出洞空格":"先点击地图选择第一目标"}</small><select aria-label={active.target==="burrow"?"出洞攻击目标":"第二攻击目标"} value={second} onChange={e=>setSecondTarget(Number(e.target.value))}><option value={-1}>请选择合法目标</option>{candidates.map((v:any)=><option key={v.id} value={v.pos}>{v.id===-1?"格子 "+v.pos:roster[v.id].name}</option>)}</select></>}{active&&<><button className="skill-range-toggle" aria-pressed={showSkill&&rangeLevel===level} onClick={()=>{setRangeLevel(level);setShowSkill(!(showSkill&&rangeLevel===level))}}>{showSkill&&rangeLevel===level?"关闭路线预览":"预览路线范围"}</button>{estimate&&<small className="skill-estimate">直击预计 {estimate.min}–{estimate.max} HP（不含反击、分担及后续伤害）</small>}{button("branch"+level,name+" · "+skillCost(actor,active.ap!,isSpell(id))+" AP",pair&&second<0||!branchHint(s,target,level),target)}<small>冷却 {actor.branchCd?.[level]||0}/{active.cd}</small></>}</div>})}</div>}
 
           {(!mine || !actor || id === 8&&!activeBranch(actor,4))&&<small>当前没有可操作的英雄技能</small>}
           </div>

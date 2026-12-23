@@ -1,6 +1,6 @@
 // The server stores separate bounded journals for each player. Events contain
 // only the information that player was allowed to see at the time of the action.
-export type EventKind="move"|"appear"|"vanish"|"strike"|"skill"|"heal"|"guard"|"revive"|"score"|"wall"|"trap"|"portal"|"spring";
+export type EventKind="move"|"appear"|"vanish"|"strike"|"skill"|"heal"|"guard"|"revive"|"score"|"wall"|"trap"|"portal"|"spring"|"shield"|"control";
 export type StrikeKind="attack"|"counter"|"opportunity"|"skill";
 export type EventData={
   kind:EventKind;
@@ -12,6 +12,9 @@ export type EventData={
   lethal?:boolean;
   strike?:StrikeKind;
   push?:boolean;
+  skillLevel?:number;
+  skillRoute?:0|1;
+  status?:string;
   side?:number;
 };
 export type BattleEvent=EventData & {revision:number;sequence:number;round:number};

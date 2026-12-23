@@ -2,7 +2,7 @@ import {aimRange,gearOf,hasGear,unused,penetration,isMagic,isSpell,skillCost,ste
 import { HexGeometry } from "./OpenCivHexGeometry.js";
 import { map } from "./catalog.js";
 import { distance, ray, roster, view, costs,ballCells,lineCells,unitStats,attackStat,unitLevel } from "./hex.js";
-import {activeBranch,hasNode,attacks,unpackTargets} from "./growth.js";
+import {activeBranch,hasNode,attacks,unpackTargets,packTargets} from "./growth.js";
 import {totalShield} from "./status310.js";
 import { damage } from "./rules.js";
 import {mapDef,extendedTiles,onBoard,type MapId,wallAt,getFeature,terrainDefense,heightMultiplier,conceal} from "./mapFeatures.js";
@@ -138,4 +138,63 @@ export function branchHint(s:BattleView,k:number,level:number){
   return !!u.under&&!u.root&&!u.exited&&!!tileOf(s,a).ap&&!tileOf(s,a).spawn&&!wallAt(s,a)&&!visibleUnit(s,a)&&!s.holes.some(h=>h.pos===a)&&s.holes.some(h=>h.done&&distance(h.pos,a)===1)&&legal(b,a,1);
  }
  return legal(k);
+}
+
+// Presentation only. Uses the filtered view; never simulates an authoritative
+// action against hidden units. Packed skills retain their normal target picker.
+export function castCandidates(s:BattleView,level:number,axis=0){
+ const u=s.units.find(x=>x.id===s.actor);if(!u||s.turn!==s.side||s.winner)return [];
+ const n=level?activeBranch(u,level):undefined;
+ if(level&&!n)return [];
+ return mapDef(s.mapId).tiles.flatMap((_,k)=>{
+  if(!onBoard(s.mapId,k))return [];
+  if(!n)return skillHint(s,k)?[k]:[];
+  if(n.target==="ball"||n.target==="line")return branchHint(s,packTargets(k,axis),level)?[k]:[];
+  if(n.target==="double"||n.target==="burrow")return s.units.some(t=>t.pos>=0&&branchHint(s,packTargets(k,t.pos),level))?[k]:[];
+  if(n.target==="pairCells")return mapDef(s.mapId).tiles.some((_,p)=>onBoard(s.mapId,p)&&branchHint(s,packTargets(k,p),level))?[k]:[];
+  return branchHint(s,k,level)?[k]:[];
+ });
+}
+export function castArea(s:BattleView,level:number,k:number,axis=0,second=-1){
+ const u=s.units.find(x=>x.id===s.actor);if(!u||!onBoard(s.mapId,k))return [];
+ const area=(p:number,r:number)=>mapDef(s.mapId).tiles.flatMap((_,z)=>onBoard(s.mapId,z)&&distance(p,z)<=r?[z]:[]);
+ if(!level)return skillHint(s,k)?u.id===2?area(k,1):[k]:[];
+ const n=activeBranch(u,level);if(!n)return [];
+ if(["double","burrow","pairCells"].includes(n.target??"")&&(second<0||!branchHint(s,packTargets(k,second),level))){
+  const possible=n.target==="pairCells"?mapDef(s.mapId).tiles.flatMap((_,p)=>onBoard(s.mapId,p)?[p]:[]):s.units.filter(t=>t.pos>=0&&!t.under&&t.id!==8&&t.side!==s.side).map(t=>t.pos);
+  second=possible.find(p=>branchHint(s,packTargets(k,p),level))??-1;
+ }
+ const packed=n.target==="ball"||n.target==="line"?packTargets(k,axis):["double","burrow","pairCells"].includes(n.target??"")?second>=0?packTargets(k,second):-1:k;
+ if(packed<0||!branchHint(s,packed,level))return [];
+ if(n.target==="ball")return ballCells(s.mapId,k,axis);
+ if(n.target==="line")return lineCells(s.mapId,k,axis).filter(p=>onBoard(s.mapId,p));
+ if(n.target==="area")return area(k,u.id===3&&n.route===1||u.id===7&&level===8?2:1);
+ if(n.target==="self"){
+  const radius=u.id===3&&n.route===0&&level===6||u.id===6&&level===8||u.id===7&&level===8||u.id===9&&n.route===0&&level===8?2:u.id===4?(level===8||hasNode(u,1,6)?2:1):0;
+  return area(k,radius);
+ }
+ return ["double","burrow","pairCells"].includes(n.target??"")?[...new Set([k,second])]:[k];
+}
+// Direct-hit estimates only, excluding reflection, later ticks, collision,
+// chained hits and damage sharing (including potentially concealed supporters).
+export function skillDamageHint(s:BattleView,k:number,level=0){
+ const u=s.units.find(x=>x.id===s.actor),t=visibleUnit(s,k);
+ if(!u||!t||t.side===u.side)return null;
+ const n=level?activeBranch(u,level):undefined;
+ if(level?(!n||n.target!=="enemy"||!branchHint(s,k,level)):!skillHint(s,k))return null;
+ const a=unitStats(u),b=unitStats(t),low=t.hp<b.hp/2;
+ let mult=0,flat=0;
+ if(!level)mult=u.id===1?1:u.id===6?1.2:u.id===11?1.1:0;
+ else if(u.id===0){mult=level===8?1.8:1.3;flat=level===4&&hasNode(u,1,6)?2:0;}
+ else if(u.id===2)mult=level===4?1.5:low?2.3:2;
+ else if(u.id===5)mult=level===4?1.5:low?2.5:2;
+ else if(u.id===9&&n?.route===1){if(level===8)return null;mult=hasNode(u,1,6)?1.5:1.4;}
+ else if(u.id===10&&n?.route===1)mult=level===4?1.2:1.7; // isolation depends on hidden neighbors: omit route 0
+ else if(u.id===12&&n?.route===1){mult=level===4?1.3:1.6;flat=level===4?2:0;}
+ if(!mult)return null;
+ const magic=isMagic(u.id),pen=penetration(u,magic,false,distance(u.pos,k),flat);
+ const raw=damage(attackStat(u,magic),u.hp,a.hp,(magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def)+3*Number(t.guard),pen.percent,pen.flat,terrainDefense(tileOf(s,k).terrain),mult*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1)*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&low?1.15:1)*(t.id===5&&hasNode(t,1,6)&&low?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,tileOf(s,k).terrain));
+ const shield=totalShield({...t,wards:t.wards.filter(w=>!w.magicOnly||magic)})+(hasGear(t,"铁壁4")&&unused(t,"铁壁4")?5:0);
+ const hp=(f:number)=>Math.min(t.hp,Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*f)))-shield));
+ return {min:hp(.95),max:hp(1.05)};
 }
