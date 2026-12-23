@@ -1,3 +1,4 @@
+import {HeroTreeCatalog} from "./HeroTree";
 import BalanceLab from "./BalanceLab";
 import SeasonScreen from "./SeasonScreen";
 import RecruitScreen from "./RecruitScreen";
@@ -65,6 +66,7 @@ function App() {
       P("");
       await refresh();
     });
+  if(game?.heroTree)return <HeroTreeCatalog exit={()=>open(null)}/>;
   if(game?.balanceLab)return <BalanceLab exit={()=>open(null)}/>;
   if(game?.season)return <SeasonScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
   if(game?.recruit)return <RecruitScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
@@ -82,7 +84,7 @@ function App() {
     );
   return (
     <main>
-      <small>HERO CLUB TACTICS · V3.0.19</small>
+      <small>HERO CLUB TACTICS · V3.0.20</small>
       <h1>双俱乐部英雄战棋</h1>
       <article className="solo">
         <div>
@@ -100,6 +102,7 @@ function App() {
         </button>
       </article>
       <article className="solo"><div><h2>英雄平衡实验室</h2><span>12英雄对照测试 · 候选数值与原版分离</span></div><button onClick={()=>open({balanceLab:true})}>查看平衡报告 →</button></article>
+      <article className="solo"><div><h2>英雄科技树</h2><span>12名英雄 · 查看1–4级成长与6/8级天赋</span></div><button onClick={()=>open({heroTree:true})}>查看英雄科技树 →</button></article>
       {error && <p role="alert">{error}</p>}
       {!ready ? (
         <p>读取存档中…</p>

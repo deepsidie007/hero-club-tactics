@@ -1,3 +1,4 @@
+import HeroTree from "./HeroTree";
 import React,{useEffect,useRef,useState} from "react";
 import {roster} from "./hex";
 import {heroImage} from "./BattleEffects";
@@ -26,7 +27,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  const available=s?.pool.filter((id:number)=>s.attempts[id]===Math.min(...s.pool.map((i:number)=>s.attempts[i])))??[];
  const changeBuild=(fn:(b:HeroBuild)=>HeroBuild)=>T(prev=>prev?{...prev,build:fn(prev.build)}:null);
  const heroCard=(id:number,extra:React.ReactNode)=><article className="recruit-card" key={id}><img src={heroImage(id)} alt=""/><h3>{name(id)}</h3>{extra}</article>;
- return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.19":trial12?"V3.0.19 测试":"V3.0.13"} · 招募中心</small><h1>{world.name} · 英雄选秀</h1></div><button onClick={exit}>返回俱乐部</button></header>
+ return <main className="economy-screen recruit-screen"><header className="recruit-header"><div><small>{formal?"V3.0.20":trial12?"V3.0.20 测试":"V3.0.13"} · 招募中心</small><h1>{world.name} · 英雄选秀</h1></div><button onClick={exit}>返回俱乐部</button></header>
  <article><b>{formal?"正式赛季":"独立测试赛季"} · {trial12?"12名英雄 · 每队5–7人":"8名英雄 · 每队3–5人"}</b><p>{formal?"此入口使用真实钱包、装备和永久英雄。双方明确确认后开启。":"本页金币、签约和成长均为隔离测试数据，不会改变正式钱包或装备仓库，也不计正式比赛场次。"}</p></article>
  {error&&<p role="alert">{error} <button onClick={()=>{E("");refresh()}}>刷新状态</button></p>}
  {!data?<p>读取招募状态…</p>:!s?<article><h2>双方确认开启{formal?"正式选秀":"测试"}</h2>{data.clubs.map((c:any,i:number)=><p key={c.id}>{c.name} · {data.ready[i]?"已确认":"等待确认"}</p>)}<button disabled={busy||playerReady||data.clubs.length!==2} onClick={()=>act({action:"joinTrial",confirm:true})}>{playerReady?"等待对方确认":formal?"确认使用正式资产":"确认开启独立测试"}</button><p>双方确认后随机首位提名者。当前使用24小时异步出价。</p></article>:<>
@@ -38,7 +39,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  <article><h2>签约记录</h2>{s.log.length?s.log.slice().reverse().slice(0,30).map((l:string,i:number)=><p key={i}>{l.replace(/#(\d+)/g,(_,id)=>name(Number(id)))}</p>):<p>暂无签约记录</p>}</article></>}
  {career!==null&&<HeroCareer hero={career} data={data} close={()=>K(null)}/>}
  {editing&&<div className="growth-backdrop"><section className="growth-modal" role="dialog" aria-modal="true"><header><img src={heroImage(editing.id)} alt=""/><div><h2>{name(editing.id)} · 成长</h2><small>{formal?"正式培养 · 扣除经营资金":"测试培养 · 真实资金不受影响"}</small></div><button onClick={()=>T(null)}>×</button></header><label>等级 <select value={editing.build.level} onChange={e=>{const level=Number(e.target.value);changeBuild(b=>({...b,level,route:level<4?null:b.route}))}}>{Array.from({length:9-(own.find((h:any)=>h.id===editing.id)?.build.level??1)},(_,i)=>i+(own.find((h:any)=>h.id===editing.id)?.build.level??1)).map(l=><option key={l} value={l}>Lv.{l}（累计 {growthCosts[l-1]}G）</option>)}</select></label>
- {editing.build.level>=4&&<label>天赋路线 <select value={editing.build.route??""} onChange={e=>changeBuild(b=>({...b,route:e.target.value===""?null:Number(e.target.value) as 0|1}))}><option value="">请选择</option>{[0,1].map(i=><option key={i} value={i}>{branchNodes[editing.id]?.find(n=>n.route===i)?.name??"路线 "+(i+1)}</option>)}</select></label>}
+ <HeroTree id={editing.id} progress={editing.build} onRoute={route=>changeBuild(b=>({...b,route}))}/>
  <p>已分配 {spent(editing.build)} / {editing.build.level-1} 属性点</p>{(["points",...(editing.id===1?["wolf"]:[])] as ("points"|"wolf")[]).map(key=><div key={key}><h3>{key==="wolf"?"狼伙伴":"英雄"}</h3>{attributes.map((k,i)=><label key={k}>{attrNames[i]} <input type="number" min="0" max={cap(key==="wolf"?8:editing.id,k)} value={editing.build[key]?.[k]??0} onChange={e=>{const val=Number(e.target.value);changeBuild(b=>({...b,[key]:{...b[key], [k]:val}}))}}/></label>)}</div>)}<p>若减少属性分配则洗点30G，已选路线更换50G；升级扣等级差额。</p><button disabled={busy||!validBuild(editing.id,editing.build)} onClick={async()=>{if(await act({action:"train",hero:editing.id,build:editing.build},editing.version))T(null)}}>确认培养</button><button onClick={()=>T(null)}>取消</button></section></div>}
  {gear&&formal&&<FormalGear world={world} hero={gear.id} api={api} close={()=>G(null)} save={async slots=>{if(await act({action:"equip",hero:gear.id,slots},gear.version))G(null)}}/>}
  {gear&&!formal&&<GearEditor id={gear.id} build={gear.build} close={()=>G(null)} save={b=>act({action:"equip",hero:gear.id,loadout:b.equipment},gear.version)}/>}
