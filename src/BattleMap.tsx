@@ -26,13 +26,16 @@ function TileRoute({from,route}:{from:number;route:MoveRoute}){
 function HeroSprite({id}:{id:number}){
   return <image href={heroImage(id)} x="-32" y="-39" width="64" height="64" className="pixel-art"/>;
 }
-export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number}){
+export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,previewCells=[],castTargets=[],rangeLevel=-1,quickMove,manual=false,manualRoute,nextSteps,toggleManual,canPlan,postAttacks=[],postSkills=[]}:{s:BattleView;focus:number;pick:(k:number,point?:{x:number;y:number})=>void;busy:boolean;showSkill:boolean;setShowSkill:React.Dispatch<React.SetStateAction<boolean>>;previewCells?:number[];castTargets?:number[];rangeLevel?:number;quickMove?:(k:number)=>void;manual?:boolean;manualRoute?:MoveRoute;nextSteps?:Map<number,MoveRoute>;toggleManual?:()=>void;canPlan?:boolean;postAttacks?:number[];postSkills?:number[]}){
   const board=mapDef(s.mapId),extent=boundsFor(s.mapId);
-  const [ambience,setAmbience]=useState(true);
+  const [ambience,setAmbience]=useState(true),[speed,setSpeed]=useState(1);
+  const lastTap=useRef<{k:number;at:number;version:number}|null>(null),tapTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const cancelTap=()=>{if(tapTimer.current)clearTimeout(tapTimer.current);tapTimer.current=null;lastTap.current=null};
+  useEffect(()=>()=>cancelTap(),[s.version,s.side,manual,busy]);
   const [ratio,setRatio]=useState(extent.w/extent.h),[toolsOpen,setToolsOpen]=useState(false),[miniOpen,setMiniOpen]=useState(true),[hoverPoint,setHoverPoint]=useState({x:0,y:0});
   const frame=useMemo(()=>viewportBounds(extent,ratio),[extent,ratio]);
   const [camera,setCamera]=useState(()=>zoomAt({...frame,zoom:1},s.mapId==="frontier"?1.24:1,.5,.5,frame)),[mode,setMode]=useState<Mode>("art"),[hover,setHover]=useState(-1);
-  const {event,queued}=useBattlePlayback(s),sound=useBattleSound(event);
+  const {event,queued}=useBattlePlayback(s,speed),sound=useBattleSound(event);
   const svg=useRef<SVGSVGElement>(null),prefix=useId().replace(/:/g,"");
   const drag=useRef<{x:number;y:number;cx:number;cy:number;tile:number;moved:boolean;scale:number}|null>(null);
   const actor=s.units.find(u=>u.id===s.actor),selectedFeature=getFeature(s,focus);
@@ -60,8 +63,9 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
     el.addEventListener("wheel",wheel,{passive:false});
     return()=>el.removeEventListener("wheel",wheel);
   },[frame]);
-  const routes=useMemo(()=>movementRoutes(s),[s]);
-  const routeTo=hover>=0?hover:focus,legalMove=routes.get(routeTo);
+  const autoRoutes=useMemo(()=>movementRoutes(s),[s]);
+  const routes=manual?(nextSteps??new Map<number,MoveRoute>()):autoRoutes;
+  const routeTo=hover>=0?hover:focus,legalMove=manual?manualRoute:routes.get(routeTo);
   const hoverTile=hover>=0?board.tiles[hover]:undefined;
   const hoverUnit=hover>=0?visibleUnit(s,hover):undefined,hoverFeature=hover>=0?getFeature(s,hover):undefined;
   const hoverDamage=hover>=0?damageHint(s,hover):null;
@@ -69,21 +73,21 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   const [hoverReady,setHoverReady]=useState(false);
   useEffect(()=>{setHoverReady(false);if(hover<0)return;const t=setTimeout(()=>setHoverReady(true),220);return()=>clearTimeout(t)},[hover]);
 
-  return <div className="battle-map">
+  return <div className={"battle-map "+(speed===2?"battle-speed-fast":"")}>
     <div className="map-controls immersive-map-controls">
-      <div className="camera-tools"><span className="map-count">{board.tiles.filter((_,k)=>onBoard(s.mapId,k)).length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
+      <div className="camera-tools"><span className="map-count">{board.tiles.filter((_,k)=>onBoard(s.mapId,k)).length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-pressed={manual} disabled={!canPlan&&!manual} onClick={toggleManual}>{manual?"退出自选":"自选路线"}</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
       {toolsOpen&&<div className="map-modes map-tool-popup"><strong>地图设置</strong>
       <div><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button></div>
       <div><button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button><button aria-pressed={ambience} onClick={()=>setAmbience(v=>!v)}>{ambience?"氛围开":"氛围关"}</button><button aria-pressed={miniOpen} onClick={()=>setMiniOpen(v=>!v)}>缩略图</button></div>
       <small><b className="green-label">青边</b> 可达目的地　<b className="red-label">红边</b> 可攻击　<b className="gold-label">金格</b> 祭坛　<b className="skill-label">紫边</b> 施法候选 <b className="skill-label">亮紫</b> 影响格</small>
-      <small>滚轮缩放 · 按住拖动</small></div>}
+      <label>动画速度 <select aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>正常</option><option value={2}>2倍</option><option value={0}>跳过</option></select></label><small>滚轮缩放 · 按住拖动 · 双击绿色目的地快捷移动</small></div>}
     </div>
     <div className="map-canvas"><svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
       onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,tile:target(e.target),moved:false,scale:1/(e.currentTarget.getScreenCTM()?.a||1)};e.currentTarget.setPointerCapture(e.pointerId)}}
-      onPointerMove={e=>{const d=drag.current;if(!d){const k=target(e.target);if(k!==hover){setHover(k);setHoverPoint({x:e.clientX,y:e.clientY})}return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale},frame))}}}
-      onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;setHover(-1)}}
-      onPointerUp={e=>{const d=drag.current;drag.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(d&&!d.moved){setHover(-1);pick(d.tile,{x:e.clientX,y:e.clientY})}}}
+      onPointerMove={e=>{const d=drag.current;if(!d){const k=target(e.target);if(k!==hover){setHover(k);setHoverPoint({x:e.clientX,y:e.clientY})}return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){cancelTap();setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale},frame))}}}
+      onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;cancelTap();setHover(-1)}}
+      onPointerUp={e=>{const d=drag.current;drag.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(d&&!d.moved){setHover(-1);const now=performance.now(),last=lastTap.current,point={x:e.clientX,y:e.clientY};cancelTap();if(quickMove&&!busy&&routes.has(d.tile)){if(last?.k===d.tile&&last.version===s.version&&now-last.at<320){quickMove(d.tile)}else{lastTap.current={k:d.tile,at:now,version:s.version};tapTimer.current=setTimeout(()=>{cancelTap();pick(d.tile,point)},320)}}else pick(d.tile,point)}}}
       onLostPointerCapture={()=>{drag.current=null}}>
       <defs><clipPath id={prefix+"hex"}><polygon points={hex}/></clipPath><pattern id={prefix+"bridge"} width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#b28f59"/><rect width="7" height="1" fill="#5b4434"/></pattern><pattern id={prefix+"grass-detail"} width="25" height="25" patternUnits="userSpaceOnUse"><path d="M3 4h2v4H3zm-2 2h2v2H1zm14 13h2v4h-2zm2-2h2v2h-2" fill="#d2de91" opacity=".22"/><rect x="20" y="6" width="2" height="2" fill="#1d3e34" opacity=".45"/></pattern><pattern id={prefix+"water-detail"} width="36" height="24" patternUnits="userSpaceOnUse"><path d="M3 7h12v2H3zm20 11h9v2h-9z" fill="#b2e6ed" opacity=".45"/></pattern></defs>
       {board.tiles.map((t,k)=>{
@@ -106,7 +110,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
           {move&&<polygon data-move-ap={move.ap} data-move-steps={move.steps} points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
-          {skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
+          {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
             <image href={`/art/objects/${f.kind==="wall"&&!f.hp?"rubble":f.kind}.png`} x="-27" y="-31" width="54" height="54" className="pixel-art" opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}/>
             {f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*f.hp/24} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
@@ -136,7 +140,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {u.hot>0&&<rect x="18" y="-18" width="7" height="7" fill="#8dffcb" stroke="#141b24"/>}
         </g>;
       })}
-      {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={ambience}/>}
+      {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={ambience} speed={speed}/>}
     </svg>
     {miniOpen&&<div className="minimap-box"><div className="minimap-title">战场概览</div>
       <svg className="minimap" viewBox={`${extent.x} ${extent.y} ${extent.w} ${extent.h}`} role="img" aria-label="战场缩略图，点击定位" onPointerDown={e=>{

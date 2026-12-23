@@ -9,7 +9,7 @@ import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
 import { roster, distance, fresh, play, view, help, cds, costs,ballCells,unitStats,unitLevel } from "./hex";
 import BattleMap, {team} from "./BattleMap";
-import {movementRoutes} from "./movement";
+import {movementRoutes,validateMovePath,nextMoveSteps,projectedMove} from "./movement";
 import {attackHint, skillHint, interactHint, tileOf, damageHint,branchHint,castCandidates,castArea,skillDamageHint} from "./battleMapMath";
 import {activeBranch,branchNodes,hasNode,packTargets} from "./growth";
 import {totalShield,strongestSlow} from "./status310";
@@ -120,10 +120,22 @@ export function Practice({ world, exit, api }: any) {
     [err, error] = useState(""),
     [busy, lock] = useState(false),
     [focus, pick] = useState(-1);
+  const [manual,setManual]=useState(false),[waypoints,setWaypoints]=useState<number[]>([]),[postPreview,setPostPreview]=useState(false);
   const s = local ? local.battle?view(local.battle, local.side):null : remote;
   function chooseCell(k:number,point?:{x:number;y:number}){
     pick(k);setPopup(null);setPanelOpen(k>=0);if(k<0)setShowSkill(false);
     if(point)setPanelSide(point.x<window.innerWidth*.42?"right":"left");
+  }
+  function chooseMapCell(k:number,point?:{x:number;y:number}){
+    if(!manual){chooseCell(k,point);return;}
+    if(!s||busy)return;
+    if(k===waypoints.at(-1)){const next=waypoints.slice(0,-1);setWaypoints(next);chooseCell(next.at(-1)??s.units.find((u:any)=>u.id===s.actor)?.pos??-1,point);return;}
+    if(!nextMoveSteps(s,waypoints).has(k)){error("请选择路径末端相邻的绿色格");return;}
+    setWaypoints([...waypoints,k]);chooseCell(k,point);
+  }
+  function toggleManual(){
+    setManual(v=>!v);setWaypoints([]);setPostPreview(false);
+    const p=s?.units.find((u:any)=>u.id===s.actor)?.pos;chooseCell(p??-1);
   }
   async function toggleFullscreen(){
     try{
@@ -138,14 +150,14 @@ export function Practice({ world, exit, api }: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
   }
-  async function act(action: string, target?: number,lineup?:Lineup) {
+  async function act(action: string, target?: number,lineup?:Lineup,movePath?:number[]) {
     if (local) {
       error("");
       try {
         const battle =
           action === "again"
             ? null
-            : play(local.battle!, local.side, action, target ?? -1);
+            : play(local.battle!, local.side, action, target ?? -1,movePath);
         save({ ...local, battle });
         pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
       } catch (e:any) {
@@ -157,7 +169,7 @@ export function Practice({ world, exit, api }: any) {
     lock(true);
     error("");
     try {
-      update(await api(path, { action, target,lineup, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID(),...(world.formalSeason?{seasonNumber:s?.seasonNumber,fixtureId:s?.fixtureId}:{})}: {}) }));
+      update(await api(path, { action, target,lineup,movePath, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID(),...(world.formalSeason?{seasonNumber:s?.seasonNumber,fixtureId:s?.fixtureId}:{})}: {}) }));
       pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
     } catch (e: any) {
       error(e.message);
@@ -195,7 +207,7 @@ export function Practice({ world, exit, api }: any) {
     );
     return () => clearTimeout(timer);
   }, [local]);
-  useEffect(() => toggle(0), [s?.version]);
+  useEffect(() => {toggle(0);setWaypoints([]);setManual(false);setPostPreview(false)}, [s?.version]);
   useEffect(()=>{setShowSkill(false);setRangeLevel(0)},[s?.actor,s?.side,s?.round]);
   useEffect(()=>{if(s?.winner)setPanelOpen(true)},[s?.winner]);
   useEffect(()=>{if(!err)return;const t=setTimeout(()=>error(""),5500);return()=>clearTimeout(t)},[err]);
@@ -277,7 +289,12 @@ export function Practice({ world, exit, api }: any) {
   const areaFocus=rangeLevel&&actor&&activeBranch(actor,rangeLevel)?.target==="self"?actor.pos:focus;
   const previewCells=rangeActive?castArea(s,rangeLevel,areaFocus,ballAxis,secondTarget):legacyPreviewCells;
   const coreEstimate=focus>=0?skillDamageHint(s,focus):null;
-  const moveRoute=mine&&focus>=0?movementRoutes(s).get(focus):undefined;
+  const manualRoute=manual?validateMovePath(s,waypoints):null;
+  const moveRoute=mine&&focus>=0?(manual?manualRoute??undefined:movementRoutes(s).get(focus)):undefined;
+  const projected=postPreview&&moveRoute?projectedMove(s,moveRoute):null;
+  const postAttacks=projected?mapDef(s.mapId).tiles.flatMap((_,k)=>attackHint(projected,k)?[k]:[]):[];
+  const postSkills=projected?[...new Set([0,4,6,8].flatMap(l=>castCandidates(projected,l,ballAxis)))]:[];
+  const confirmMove=()=>{if(moveRoute&&!busy)void act("move",moveRoute.path.at(-1),undefined,manual?waypoints:undefined)};
   const selected = unit(focus),preview=focus>=0?damageHint(s,focus):null,
     cell = tileOf(s,focus),feature=getFeature(s,focus),board=mapDef(s.mapId);
   const button = (a: string, t: string, off = false, k?: number) => (
@@ -298,7 +315,7 @@ export function Practice({ world, exit, api }: any) {
   return (
     <main className="drill battle-field immersive-battle" ref={stage}>
       <div className="arena new-arena">
-        <BattleMap s={s} focus={focus} pick={chooseCell} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells} castTargets={castTargets} rangeLevel={rangeActive?rangeLevel:-1}/>
+        <BattleMap s={s} focus={focus} pick={chooseMapCell} quickMove={manual?undefined:k=>{if(!busy&&mine&&movementRoutes(s).has(k))void act("move",k)}} manual={manual} manualRoute={manualRoute??undefined} nextSteps={manual?nextMoveSteps(s,waypoints):undefined} toggleManual={toggleManual} canPlan={mine&&!!actor&&!busy} postAttacks={postAttacks} postSkills={postSkills} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells} castTargets={castTargets} rangeLevel={rangeActive?rangeLevel:-1}/>
       </div>
       <nav className="immersive-nav" aria-label="战场菜单">
         <button aria-expanded={popup==="menu"} onClick={()=>setPopup(p=>p==="menu"?null:"menu")}><span className="hud-glyph">☰</span> 菜单</button>
@@ -391,14 +408,10 @@ export function Practice({ world, exit, api }: any) {
                 {cell?.terrain==="草丛"&&<small className="feature-detail">草丛：非相邻敌军无法发现藏身英雄，攻击后暴露。</small>}
                 {cell?.terrain==="山地"&&s.mapId!=="classic"&&<small className="feature-detail">高地：视野+1、防御+5、攻击低地+10%伤害倍率。</small>}
               </p>
-              {moveRoute&&<div className="move-summary"><b>{moveRoute.steps} 格 · {moveRoute.ap} AP</b><small>预计剩余 {actor.ap-moveRoute.ap} AP / {moveRoute.remainingMov} MOV{moveRoute.hazards?" · 途经危险地形":""}</small><small>沿途按格结算，遭遇阻挡或控制可提前停止。</small></div>}{preview&&<div className="target-damage">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>含暴击可能、不含反击与追加伤害</small></div>}
+              {manual&&<div className="move-summary"><b>自选路线 · {waypoints.length} 格</b><small>逐格点击相邻绿格，点击最后一格撤回。</small><button disabled={!waypoints.length} onClick={()=>{const next=waypoints.slice(0,-1);setWaypoints(next);chooseCell(next.at(-1)??actor.pos)}}>撤回一步</button><button onClick={toggleManual}>退出自选路线</button></div>}
+              {moveRoute&&<div className="move-summary"><b>{moveRoute.steps} 格 · {moveRoute.ap} AP</b><small>预计剩余 {actor.ap-moveRoute.ap} AP / {moveRoute.remainingMov} MOV{moveRoute.hazards?" · 途经危险地形":""}</small><small>沿途按格结算，遭遇阻挡或控制可提前停止。</small><button aria-pressed={postPreview} onClick={()=>setPostPreview(v=>!v)}>{postPreview?"关闭落点预览":"预览移动后攻击与技能"}</button>{postPreview&&<small>{projected?`预计可攻击目标 ${postAttacks.length} · 技能候选格 ${postSkills.length}（仅当前已知视野）`:"移动后AP耗尽，将结束行动"}</small>}</div>}{preview&&<div className="target-damage">预计普攻伤害 <b>{preview.min}–{preview.max}</b> HP <small>含暴击可能、不含反击与追加伤害</small></div>}
               <div className="dock-buttons">
-              {button(
-                "move",
-                moveRoute?"移动 · "+moveRoute.ap+" AP":"移动",
-                !moveRoute,
-                focus,
-              )}
+              <button disabled={busy||!mine||!moveRoute} onClick={confirmMove}>{moveRoute?"移动 · "+moveRoute.ap+" AP":"移动"}</button>
               {button(
                 "attack",
                 "普攻 · 2",

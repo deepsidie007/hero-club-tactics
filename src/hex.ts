@@ -1,4 +1,4 @@
-import {movementRoutes} from "./movement.js";
+import {movementRoutes,validateMovePath} from "./movement.js";
 import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport} from "./matchStats.js";
 import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "./equipment.js";
 import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type HeroBuild,validBuild} from "./growth.js";
@@ -903,7 +903,7 @@ export function view(s: State, side: number) {
     events:s.history[side-1].filter(e=>e.revision<=s.version).slice(-64),
   };
 }
-export function play(original: State, side: number, action: string, k: number) {
+export function play(original: State, side: number, action: string, k: number, explicitPath?:unknown) {
   const s = upgrade(structuredClone(original)),
     u = s.units[s.order[0]];
   if (s.winner || !u || u.side !== side) throw Error("尚未轮到你");
@@ -926,7 +926,8 @@ export function play(original: State, side: number, action: string, k: number) {
     burrow(s, u, k, action);
   else if (action === "move") {
     if(!cell||u.pos===k)throw Error("无效移动目标");
-    const path=distance(u.pos,k)===1?[k]:movementRoutes(view(s,side)).get(k)?.path;
+    const path=explicitPath!==undefined?validateMovePath(view(s,side),explicitPath)?.path:distance(u.pos,k)===1?[k]:movementRoutes(view(s,side)).get(k)?.path;
+    if(explicitPath!==undefined&&path?.at(-1)!==k)throw Error("自选路线无效");
     if(!path?.length)throw Error("目的地超出可移动范围");
     let progressed=false;
     for(const next of path){

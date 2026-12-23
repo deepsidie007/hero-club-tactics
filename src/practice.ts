@@ -70,7 +70,7 @@ export function practice(
           state = createDraft((Number.isInteger(q.body.target)&&q.body.target>=0&&q.body.target<mapChoices.length?mapChoices[q.body.target]:mapChoices[(mapChoices.indexOf(state.mapId)+1)%mapChoices.length])??DEFAULT_MAP,state.version+1,savedBuilds(state));
         else {
           try {
-            state = play(state, side, q.body.action, q.body.target);
+            state = play(state, side, q.body.action, q.body.target,q.body.movePath);
           } catch {
             await c.query("ROLLBACK");
             return r

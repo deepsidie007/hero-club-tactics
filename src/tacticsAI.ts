@@ -1,5 +1,6 @@
 // Candidate AI: every decision uses one fog-filtered snapshot and the authoritative play validator.
 // No hidden positions, future RNG, HP changes, or simulated action outcomes are consulted.
+import {movementRoutes,projectedMove} from "./movement.js";
 import {distance,ray,view,play,unitStats as readStats,unitLevel,lineCells,ballCells} from "./hex.js";
 import {mapDef,getFeature,wallAt} from "./mapFeatures.js";
 import {attackHint,branchHint,skillHint,moveHint,damageHint,interactHint,type BattleView} from "./battleMapMath.js";
@@ -63,6 +64,18 @@ function walk(v:BattleView,a:Unit,foes:Unit[],policy:Policy):Choice[]{
  const tiles=mapDef(v.mapId).tiles,adj=adjacency(v),current=positionValue(v,a,a.pos,foes,policy),out:Choice[]=[];
  if(a.root||a.under||a.gearAim||a.moves<=0)return out;
  const cache=new Map<number,number>();const valueAt=(p:number)=>{let n=cache.get(p);if(n===undefined){n=positionValue(v,a,p,foes,policy);cache.set(p,n);}return n;};
+ // Rank full legal routes, retaining the former one-step exploration fallback.
+ for(const [p,r] of movementRoutes(v)){
+  if(r.steps<2)continue;
+  const projected=projectedMove(v,r);
+  const canAttack=!!projected&&foes.some(t=>attackHint(projected,t.pos));
+  let from=a.pos,risk=0;const opportunity=new Set<number>();
+  for(const k of r.path){for(const t of foes)if(unitStats(t).rng===1&&t.op!==v.round&&near(t.pos,from)===1&&near(t.pos,k)>1)opportunity.add(t.id);from=k;}
+  risk=r.hazards*6+opportunity.size*2.5;
+  const score=valueAt(p)-current-r.ap*.55-r.steps*.28+r.steps*.48+(canAttack?3:0)-risk;
+  if(a.hit&&policy==="objective"&&tiles[a.pos].zone&&!tiles[p].zone)continue;
+  if(score>.15)out.push({action:"move",k:p,score:9+score});
+ }
  // Multi-source bounded paths: evaluate actual reachable positions, then the best next step.
  // If no immediate improvement, Dijkstra-like exploration to a useful position farther away.
  for(const first of adj[a.pos]){

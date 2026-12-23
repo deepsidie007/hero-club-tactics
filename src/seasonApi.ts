@@ -58,7 +58,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
        const old=structuredClone(s);
        let command:any=b;
        if(kind==="recruit"){if(b.action==="joinTrial"){if(b.confirm!==true)throw new Reject("需双方明确确认");command={action:"joinTrial"};}else command={action:"recruit",recruitVersion:b.version,command:{...b,...(b.action==="offer"?{offerId:randomUUID()}:b.action==="counter"?{newOfferId:randomUUID()}:{})}};}
-       else if(kind==="battle"){if(formal&&(b.seasonNumber!==s.number||b.fixtureId!==s.current?.fixture))throw new Reject("赛事编号已变化，请重新进入");command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0};}
+       else if(kind==="battle"){if(formal&&(b.seasonNumber!==s.number||b.fixtureId!==s.current?.fixture))throw new Reject("赛事编号已变化，请重新进入");command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0,movePath:b.movePath};}
        else if(!["openSeason","prepare","ban","lineup","deploy"].includes(b.action)||b.version!==s.version)throw new Reject("操作无效或状态已刷新");
        try{
         if(formal&&kind==="recruit"&&b.action==="equip"){

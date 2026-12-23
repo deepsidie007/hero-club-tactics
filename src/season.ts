@@ -5,7 +5,7 @@ import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.22-candidate";
+export const version="3.0.23-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];
@@ -92,7 +92,7 @@ export function applySeason(original:Season,side:Side,b:any,now:number,random:(n
    if(m.deploy.every(Boolean)){m.battle=fresh(m.mapId!,m.lineups as Pair<Lineup>,{mode:fixture.format,positions:m.deploy as Pair<number[]>});m.phase="battle";m.played=tuple([...m.lineups[0]!.starters],[...m.lineups[1]!.starters]);}
   }else if(a==="battle"){
    if(m.phase!=="battle"||!m.battle||b.battleVersion!==m.battle.version||typeof b.command!=="string"||!Number.isInteger(b.target))fail("对战状态已更新或请求无效");
-   m.battle=play(m.battle!,side+1,b.command,b.target);
+   m.battle=play(m.battle!,side+1,b.command,b.target,b.movePath);
    for(const u of m.battle.units)if(u.side&&u.id!==8&&u.pos>=0&&!m.played[u.side-1].includes(u.id))m.played[u.side-1].push(u.id);
    if(m.battle.winner)settle(s,m.battle.winner as Outcome,m.battle.score,m.played);
   }else fail("无效操作");
