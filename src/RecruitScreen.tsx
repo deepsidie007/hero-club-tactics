@@ -1,3 +1,4 @@
+import {HeroDetail} from "./HeroGallery";
 import HeroTree from "./HeroTree";
 import {ModuleHeader,Crest} from "./ClubVisual";
 import React,{useEffect,useRef,useState} from "react";
@@ -16,6 +17,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  const trial12=world.seasonRecruit===true,formal=world.formalSeason===true;
  const path="worlds/"+world.id+(trial12?(formal?"/formal-season/recruit":"/season/recruit"):"/recruitment");
  const [data,D]=useState<any>(null),[error,E]=useState(""),[busy,B]=useState(false),[bid,Q]=useState(""),[editing,T]=useState<{id:number;build:HeroBuild;version:number}|null>(null),[gear,G]=useState<any>(null),[career,K]=useState<number|null>(null);
+ const [detail,H]=useState<number|null>(null);
  const [ownership,O]=useState<"all"|"mine"|"other">("all");
  const lock=useRef(false),seq=useRef(0);
  async function refresh(){if(lock.current)return;const n=++seq.current;try{const d=await api(path);if(n===seq.current)D(d)}catch(e){if(n===seq.current)E((e as Error).message)}}
@@ -28,7 +30,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  const own=s?.signed.filter((h:any)=>h.owner===side)??[];
  const available=s?.pool.filter((id:number)=>s.attempts[id]===Math.min(...s.pool.map((i:number)=>s.attempts[i])))??[];
  const changeBuild=(fn:(b:HeroBuild)=>HeroBuild)=>T(prev=>prev?{...prev,build:fn(prev.build)}:null);
- const heroCard=(id:number,extra:React.ReactNode,owner?:number)=><article className="recruit-card" key={id} data-owner={owner===undefined?"unsigned":owner===side?"mine":"other"}><div className="club-hero-stage"><img src={heroImage(id)} alt=""/>{owner!==undefined&&<Crest slot={owner+1}/>}</div><h3>{name(id)}</h3>{extra}</article>;
+ const heroCard=(id:number,extra:React.ReactNode,owner?:number)=><article className="recruit-card" key={id} data-owner={owner===undefined?"unsigned":owner===side?"mine":"other"}><div className="club-hero-stage"><img src={heroImage(id)} alt=""/>{owner!==undefined&&<Crest slot={owner+1}/>}</div><h3>{name(id)}</h3><button onClick={()=>H(id)}>英雄详情</button>{extra}</article>;
  return <main className="economy-screen recruit-screen club-recruit"><ModuleHeader title={world.name+" · 英雄选秀"} subtitle={(formal?"正式候选":trial12?"12英雄测试":"8英雄测试")+" · 招募中心"} kind="market" slot={world.slot} exit={exit}/>
 
  <article><b>{formal?"正式赛季":"独立测试赛季"} · {trial12?"12名英雄 · 每队5–7人":"8名英雄 · 每队3–5人"}</b><p>{formal?"此入口使用真实钱包、装备和永久英雄。双方明确确认后开启。":"本页金币、签约和成长均为隔离测试数据，不会改变正式钱包或装备仓库，也不计正式比赛场次。"}</p></article>
@@ -40,6 +42,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  <div className="club-section-heading"><h2 id="club-roster">已签约阵容</h2><div className="club-filter">{([["all","全部"],["mine","本队"],["other","对方"]] as const).map(([k,v])=><button key={k} aria-pressed={ownership===k} onClick={()=>O(k)}>{v}</button>)}</div></div><div className="recruit-grid">{s.signed.filter((h:any)=>ownership==="all"||(ownership==="mine"?h.owner===side:h.owner!==side)).map((h:any)=>heroCard(h.id,<><p>{club(h.owner)} · {coin(h.price)}</p><p>Lv.{h.build?.level??h.level} · 保护期 {Math.min(3,h.played)}/3</p>{trial12&&<button onClick={()=>K(h.id)}>生涯履历</button>}{h.owner===side&&s.phase==="management"&&!data.locked&&<><button disabled={busy||lockedByOffer(s,h.id)} onClick={()=>{const {equipment,...build}=h.build;T({id:h.id,build:structuredClone(build),version:s.version})}}>成长与天赋</button><button disabled={busy||lockedByOffer(s,h.id)} onClick={()=>G({...h,version:s.version})}>{formal?"仓库配装":"模拟配装"}</button></>}</>,h.owner))}</div>
  {trial12&&s.phase==="management"&&<TransferPanel data={data} act={act} busy={busy}/>}
  <article id="club-sign-log"><h2>签约记录</h2>{s.log.length?s.log.slice().reverse().slice(0,30).map((l:string,i:number)=><p key={i}>{l.replace(/#(\d+)/g,(_,id)=>name(Number(id)))}</p>):<p>暂无签约记录</p>}</article></>}
+ {detail!==null&&(()=>{const h=s?.signed.find((x:any)=>x.id===detail),editable=h&&h.owner===side&&s.phase==="management"&&!data.locked&&!busy&&!lockedByOffer(s,h.id);return <HeroDetail id={detail} close={()=>H(null)} context={{build:h?.owner===side?h.build:undefined,level:h?.build?.level??h?.level,owner:h?.owner,ownerName:h?club(h.owner):undefined,formal,data,onTrain:editable?()=>{H(null);const {equipment,...build}=h.build;T({id:h.id,build:structuredClone(build),version:s.version})}:undefined,onGear:editable?()=>{H(null);G({...h,version:s.version})}:undefined}}/>})()}
  {career!==null&&<HeroCareer hero={career} data={data} close={()=>K(null)}/>}
  {editing&&<div className="growth-backdrop"><section className="growth-modal" role="dialog" aria-modal="true"><header><img src={heroImage(editing.id)} alt=""/><div><h2>{name(editing.id)} · 成长</h2><small>{formal?"正式培养 · 扣除经营资金":"测试培养 · 真实资金不受影响"}</small></div><button onClick={()=>T(null)}>×</button></header><label>等级 <select value={editing.build.level} onChange={e=>{const level=Number(e.target.value);changeBuild(b=>({...b,level,route:level<4?null:b.route}))}}>{Array.from({length:9-(own.find((h:any)=>h.id===editing.id)?.build.level??1)},(_,i)=>i+(own.find((h:any)=>h.id===editing.id)?.build.level??1)).map(l=><option key={l} value={l}>Lv.{l}（累计 {growthCosts[l-1]}G）</option>)}</select></label>
  <HeroTree id={editing.id} progress={editing.build} onRoute={route=>changeBuild(b=>({...b,route}))}/>

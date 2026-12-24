@@ -1,3 +1,5 @@
+import HeroGallery from "./HeroGallery";
+import "./gallery331.css";
 import {HeroTreeCatalog} from "./HeroTree";
 import BalanceLab from "./BalanceLab";
 import SeasonScreen from "./SeasonScreen";
@@ -68,6 +70,7 @@ function App() {
       P("");
       await refresh();
     });
+  if(game?.heroGallery)return <HeroGallery exit={()=>open(null)}/>;
   if(game?.heroTree)return <HeroTreeCatalog exit={()=>open(null)}/>;
   if(game?.balanceLab)return <BalanceLab exit={()=>open(null)}/>;
   if(game?.season)return <SeasonScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
@@ -90,13 +93,14 @@ function App() {
         <div className="club-welcome-copy"><small>俱乐部大厅</small><h2>招募英雄。组建战队。</h2><p>培养、签约、转会，在六边形战场争夺赛季荣誉。</p><button className="club-primary" onClick={()=>{history.replaceState(null,"","?solo=1");open(solo)}}><ClubIcon kind="weapon"/>进入单人练习 →</button><small>免登录 · 进度保存在本浏览器</small></div>
       </div>
       <nav className="club-quick-nav" aria-label="游戏功能">
+        <button onClick={()=>open({heroGallery:true})}><ClubIcon kind="book"/><span><strong>进入英雄收藏馆 →</strong><small>12位英雄 · 动作、技能与角色详情</small></span></button>
         <button onClick={()=>open({heroTree:true})}><ClubIcon kind="book"/><span><strong>查看英雄科技树 →</strong><small>12位英雄 · 1–4级成长与6/8级天赋</small></span></button>
         <button onClick={()=>open({balanceLab:true})}><ClubIcon kind="forge"/><span><strong>查看平衡报告 →</strong><small>原版与候选数值独立对照</small></span></button>
       </nav>
   </React.Fragment>;
   return (
     <main className="club-lobby">
-      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.30</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
+      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.31</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
       {!me&&lobbyIntro}
       {error && <p role="alert">{error}</p>}
       {!ready ? (
