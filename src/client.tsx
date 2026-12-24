@@ -15,6 +15,7 @@ import "./style.css";
 import "./club330.css";
 import "./world335.css";
 import "./lobby336.css";
+import "./module337.css";
 async function api(path: string, data?: object) {
   const r = await fetch(
     "/api/" + path,
@@ -118,7 +119,7 @@ function App() {
   return (
     <main className="club-lobby lobby336">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.36</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.37</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">

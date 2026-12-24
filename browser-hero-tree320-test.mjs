@@ -6,7 +6,7 @@ try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const p=await b.newPage({viewport}),errors=[];p.on("pageerror",e=>errors.push(e.message));
   await p.goto("http://127.0.0.1:5176/");
-  await p.getByRole("button",{name:"查看英雄科技树 →"}).click();
+  await p.getByRole("button",{name:"英雄科技树"}).click();
   assert.equal(await p.locator(".tree-catalog-layout nav button").count(),12);
   await p.locator(".tree-catalog-layout nav button").filter({hasText:"听风"}).click();
   await p.getByLabel("模拟等级").selectOption("4");

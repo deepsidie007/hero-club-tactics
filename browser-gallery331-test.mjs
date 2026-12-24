@@ -8,7 +8,7 @@ try{
  p.on("pageerror",e=>errors.push(e.message));p.on("response",r=>{if(r.url().includes("/art/")&&r.status()>=400)bad.push(r.url())});
  await p.route("**/api/me",r=>r.fulfill({status:401,contentType:"application/json",body:'{"error":"login"}'}));
  await p.goto("http://127.0.0.1:5176/");
- await p.getByRole("button",{name:/进入英雄收藏馆/}).click();
+ await p.getByRole("button",{name:/英雄收藏馆/}).click();
  assert.equal(await p.locator(".gallery-hero-card").count(),12);
  await p.screenshot({path:"/tmp/hct331-wall-"+width+".png"});
  await p.getByLabel("搜索英雄").fill("引力");assert.equal(await p.locator(".gallery-hero-card").count(),1);

@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import chromium from '@sparticuz/chromium';
+import {chromium as playwright} from '/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+import {initialSeason,seasonView} from './dist-server/season.js';
+import {createRecruit,initialBuild,recruitPool,availableHeroes} from './dist-server/recruitment.js';
+const b=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+const world={id:'test',name:'战棋测试世界',club:'青锋俱乐部',slot:1,players:2,operating:500,draft:600},clubs=[{id:'a',name:world.club,slot:1},{id:'b',name:'红队',slot:2}];
+let s=initialSeason();s.ready=[true,true];s.recruit=createRecruit(12,5,7,0,Date.now());s.recruit.phase='management';s.recruit.signed=recruitPool(12).map((id,i)=>({id,owner:i<6?0:1,price:30,played:3,build:initialBuild(id),history:[{side:i<6?0:1,price:30,at:Date.now()}]}));
+try{
+ for(const viewport of [{width:1366,height:768},{width:390,height:844},{width:360,height:640}]){
+ const p=await b.newPage({viewport}),errors=[],writes=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/api/**',async r=>{let path=new URL(r.request().url()).pathname.slice(5),data,status=200;if(r.request().method()!=='GET')writes.push(path);
+ if(path==='me')data={username:'manager'};else if(path==='worlds')data=[world];else if(path.endsWith('/club-overview'))data={...world,formalEnabled:false,wallet:{balance:50000,available:47000,frozen:3000,draft:600,items:3,fragments:4,cores:1},trial:{exists:true,number:1,phase:'赛季进行中',heroes:[{id:0,level:2}],completed:3,points:6,cash:490,draft:350,champions:0,shared:0,archived:0},formal:null};
+ else if(path.endsWith('/economy'))data={balance:50000,available:47000,frozen:3000,draft:600,materials:{fragments:4,cores:1},period:1,stock:[],items:[],occupied:[],auctions:[],listings:[],ledger:[],clubs,club:'a'};
+ else if(path.endsWith('/season/recruit')){const x=s.recruit;data={side:0,clubs,career:seasonView(s,0).career,ready:s.ready,state:{...x,cash:x.cash[0],signed:x.signed.map(h=>h.owner===0?h:{id:h.id,owner:h.owner,played:h.played,price:h.price,level:h.build.level}),pool:availableHeroes(x)},formal:false,locked:false}}
+ else if(path.endsWith('/season'))data={...seasonView(s,0),clubs,formal:false};else {data={error:'unmocked '+path};status=404}
+ await r.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});});
+ await p.goto('http://127.0.0.1:5176/');
+ async function check(label){await p.locator('.module-shell337 .module-workspace337').waitFor();const m=await p.evaluate(()=>{const d=document.documentElement,el=document.querySelector('.module-workspace337'),h=document.querySelector('.module-shell337>header'),tabs=document.querySelector('.module-shell337>.module-tabs337,.module-shell337>.econ-tabs');return {vw:innerWidth,vh:innerHeight,w:d.scrollWidth,height:d.scrollHeight,region:el.clientHeight,scroll:el.scrollHeight,header:h.getBoundingClientRect().top,tabs:tabs?.getBoundingClientRect().bottom}});assert.ok(m.w<=m.vw+1&&m.height<=m.vh+1&&m.region>80, label+JSON.stringify(m));await p.locator('.module-workspace337').evaluate(e=>e.scrollTop=e.scrollHeight);assert.equal(await p.locator('.module-shell337>header').evaluate(e=>e.getBoundingClientRect().top),m.header);if(m.tabs!==undefined)assert.equal(await p.locator('.module-shell337>.module-tabs337,.module-shell337>.econ-tabs').evaluate(e=>e.getBoundingClientRect().bottom),m.tabs);console.log(viewport.width,label,m);}
+ await p.getByRole('button',{name:'进入俱乐部总部'}).click();await check('campus');await p.screenshot({path:'/tmp/hct337-campus-'+viewport.width+'.png'});await p.getByRole('button',{name:'返回大厅'}).click();
+ await p.getByRole('button',{name:'进入俱乐部 · 装备经营'}).click();await check('equipment');await p.screenshot({path:'/tmp/hct337-equipment-'+viewport.width+'.png'});await p.getByRole('button',{name:'我的仓库 · 0'}).click();await p.getByText('尚无装备，到商店购买第一件装备。').waitFor();await p.getByRole('button',{name:'资金流水',exact:true}).click();await p.getByRole('heading',{name:'经营流水 · 最近100条'}).waitFor();await p.getByRole('button',{name:'返回世界'}).click();
+ await p.getByRole('button',{name:'赛事中心 · 12英雄测试'}).click();await check('season');await p.getByRole('button',{name:'俱乐部荣誉',exact:true}).click();await p.getByRole('heading',{name:'俱乐部历史荣誉'}).waitFor();await p.getByRole('button',{name:'历史赛季',exact:true}).click();await p.getByRole('heading',{name:'历史赛季'}).waitFor();await p.getByRole('button',{name:'奖励流水',exact:true}).click();await p.getByRole('heading',{name:'奖励流水'}).waitFor();await p.getByRole('button',{name:'12人选秀及培养'}).click();await check('recruit');await p.locator('.recruit-card[data-owner=mine]').first().getByRole('button',{name:'成长与天赋'}).click();await p.getByRole('dialog').waitFor();await p.getByRole('button',{name:'取消',exact:true}).click();await p.getByRole('button',{name:'转会市场',exact:true}).click();await p.getByRole('heading',{name:'英雄转会市场'}).waitFor();await p.getByRole('button',{name:'签约记录',exact:true}).click();await p.getByRole('heading',{name:'签约记录'}).waitFor();await p.getByRole('button',{name:'返回俱乐部'}).click();await p.getByRole('button',{name:'返回俱乐部'}).click();
+ await p.getByRole('button',{name:'英雄收藏馆',exact:true}).click();await check('gallery');await p.screenshot({path:'/tmp/hct337-gallery-'+viewport.width+'.png'});await p.getByRole('button',{name:'返回大厅'}).click();
+ await p.getByRole('button',{name:'英雄科技树',exact:true}).click();await check('tree');await p.getByRole('button',{name:'返回大厅'}).click();
+ await p.getByRole('button',{name:'平衡报告',exact:true}).click();await check('balance');await p.getByRole('button',{name:'方案说明'}).click();await p.getByRole('heading',{name:'验收边界'}).waitFor();
+ assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await p.close();
+ }
+ console.log('PASS modules fixed shell, tabs, training modal, browsing only, desktop and mobile');
+}finally{await b.close()}

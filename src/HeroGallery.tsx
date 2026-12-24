@@ -1,3 +1,4 @@
+import {Workspace} from "./ModuleWorkspace";
 import React,{useEffect,useRef,useState} from "react";
 import {roster} from "./hex";
 import {heroImage} from "./BattleEffects";
@@ -68,5 +69,5 @@ export function HeroDetail({id,context,close,onNavigate}:{id:number;context?:Con
 export default function HeroGallery({exit}:{exit:()=>void}){
  const [id,I]=useState<number|null>(null),[query,Q]=useState("");
  const filtered=treeHeroIds.filter(id=>{const h=roster[id];return h.name.includes(query)||("core" in h&&h.core.includes(query))});
- return <main className="economy-screen hero-gallery"><ModuleHeader title="英雄收藏馆" subtitle="12名英雄 · 独立图鉴" kind="book" exit={exit} back="返回大厅"/><div className="gallery-list-head"><p>选择英雄查看动作、技能、装备和科技树。</p><input aria-label="搜索英雄" placeholder="搜索英雄或核心技能" value={query} onChange={e=>Q(e.target.value.trim())}/></div><div className="gallery-wall">{filtered.map(id=>{const h=roster[id];return <button key={id} className="gallery-hero-card" onClick={()=>I(id)}><div className="gallery-card-art"><img src={heroImage(id)} alt=""/></div><strong>{h.name}</strong><small>{"core" in h?h.core:""}</small><span>HP {h.hp} · SPD {h.spd}</span></button>})}</div>{!filtered.length&&<p>没有符合搜索条件的英雄。</p>}{id!==null&&<HeroDetail id={id} close={()=>I(null)} onNavigate={I}/>}</main>
+ return <main className="economy-screen module-shell337 hero-gallery"><ModuleHeader title="英雄收藏馆" subtitle="12名英雄 · 独立图鉴" kind="book" exit={exit} back="返回大厅"/><div className="gallery-list-head"><p>选择英雄查看动作、技能、装备和科技树。</p><input aria-label="搜索英雄" placeholder="搜索英雄或核心技能" value={query} onChange={e=>Q(e.target.value.trim())}/></div><Workspace view={query} className="gallery-workspace337"><div className="gallery-wall">{filtered.map(id=>{const h=roster[id];return <button key={id} className="gallery-hero-card" onClick={()=>I(id)}><div className="gallery-card-art"><img src={heroImage(id)} alt=""/></div><strong>{h.name}</strong><small>{"core" in h?h.core:""}</small><span>HP {h.hp} · SPD {h.spd}</span></button>})}</div>{!filtered.length&&<p>没有符合搜索条件的英雄。</p>}</Workspace>{id!==null&&<HeroDetail id={id} close={()=>I(null)} onNavigate={I}/>}</main>
 }

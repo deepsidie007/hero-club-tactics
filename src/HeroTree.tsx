@@ -1,3 +1,4 @@
+import {Workspace} from "./ModuleWorkspace";
 import React,{useState,useEffect} from "react";
 import {heroTree,treeState,growthSummary,treeHeroIds,type TreeProgress,type TreeNode} from "./heroTree";
 import {ModuleHeader} from "./ClubVisual";
@@ -20,7 +21,7 @@ export default function HeroTree({id,progress,onRoute,upgradeChoice=false}:{id:n
 }
 export function HeroTreeCatalog({exit}:{exit:()=>void}){
  const [id,I]=useState(0),[level,L]=useState(1),[route,R]=useState<0|1|null>(null);
- return <main className="economy-screen tree-catalog"><ModuleHeader title="英雄科技树" subtitle="12英雄图鉴 · 培养预览" kind="book" exit={exit} back="返回大厅"/>
- <div className="tree-catalog-layout"><nav aria-label="选择英雄">{treeHeroIds.map(n=><button type="button" key={n} className={id===n?"tree-hero-selected":""} aria-pressed={id===n} onClick={()=>{I(n);R(null)}}><img src={heroImage(n)} alt=""/><span>{roster[n].name}</span></button>)}</nav>
- <article className="tree-catalog-content"><div className="tree-portrait"><div className="club-hero-stage"><img src={heroImage(id)} alt=""/></div><div><h2>{roster[id].name}</h2><label>模拟等级 <select aria-label="模拟等级" value={level} onChange={e=>{L(Number(e.target.value));if(Number(e.target.value)<4)R(null)}}>{Array.from({length:8},(_,i)=><option value={i+1} key={i}>Lv.{i+1}</option>)}</select></label></div></div><small>图鉴模拟不消耗金币，不修改任何英雄存档。</small><HeroTree key={id} id={id} progress={{level,route}} onRoute={R}/></article></div></main>
+ return <main className="economy-screen module-shell337 tree-catalog"><ModuleHeader title="英雄科技树" subtitle="12英雄图鉴 · 培养预览" kind="book" exit={exit} back="返回大厅"/>
+ <Workspace className="tree-workspace337"><div className="tree-catalog-layout"><nav aria-label="选择英雄">{treeHeroIds.map(n=><button type="button" key={n} className={id===n?"tree-hero-selected":""} aria-pressed={id===n} onClick={()=>{I(n);R(null)}}><img src={heroImage(n)} alt=""/><span>{roster[n].name}</span></button>)}</nav>
+ <article className="tree-catalog-content"><div className="tree-portrait"><div className="club-hero-stage"><img src={heroImage(id)} alt=""/></div><div><h2>{roster[id].name}</h2><label>模拟等级 <select aria-label="模拟等级" value={level} onChange={e=>{L(Number(e.target.value));if(Number(e.target.value)<4)R(null)}}>{Array.from({length:8},(_,i)=><option value={i+1} key={i}>Lv.{i+1}</option>)}</select></label></div></div><small>图鉴模拟不消耗金币，不修改任何英雄存档。</small><HeroTree key={id} id={id} progress={{level,route}} onRoute={R}/></article></div></Workspace></main>
 }

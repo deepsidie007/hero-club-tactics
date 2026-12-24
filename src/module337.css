@@ -1,0 +1,122 @@
+/* V3.0.37: client-style module shell; scoped away from the battle map and lobby. */
+html:has(.module-shell337),body:has(.module-shell337),#root:has(.module-shell337){height:100%;overflow:hidden;overscroll-behavior:none}
+main.economy-screen.module-shell337{display:flex;flex-direction:column;width:100%;max-width:none;min-width:0;height:100vh;height:100dvh;min-height:0;box-sizing:border-box;padding:clamp(8px,1.45vw,22px);margin:0;gap:clamp(5px,1vh,12px);overflow:hidden;background:radial-gradient(ellipse at 24% 15%,#40503a 0%,#27352b 47%,#1b261e 100%)}
+.module-shell337>header{flex-shrink:0;margin:0;padding:0 0 9px;border-bottom:1px solid #827b59;min-width:0;background:transparent}
+.module-shell337>header h1{font-size:clamp(18px,2.1vw,30px);margin:3px 0;line-height:1.2;overflow-wrap:anywhere}
+.module-shell337>header small{font-size:12px;line-height:1.2}
+.module-shell337>header button{flex-shrink:0;white-space:nowrap;margin:0}
+.module-shell337>header .club-crest,.module-shell337>header .club-icon{width:42px;height:42px}
+.module-shell337>.module-context337{display:flex;align-items:center;gap:12px;flex-shrink:0;margin:0;padding:7px 12px;background:#27362a}
+.module-shell337>.module-context337>b{flex-shrink:0;color:#ebd59d;font-size:13px}
+.module-shell337>.module-context337>p{margin:0;font-size:12px;line-height:1.35;color:#cbd5bd}
+.module-shell337>.module-context337>button{flex-shrink:0;margin:0}
+.module-shell337>p[role=alert],.module-shell337>p[role=status]{flex-shrink:0;margin:0;padding:6px 10px;font-size:13px;max-height:70px;overflow:auto}
+.module-shell337 .module-workspace337{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#83876a #202c24;padding:clamp(8px,1.1vw,16px);border:1px solid #73785a;background:#233027;box-shadow:inset 0 0 18px #101c1740}
+.module-workspace337:focus-visible{outline:2px solid #e7ca8b;outline-offset:-2px}
+.module-workspace337>.module-page337[hidden]{display:none!important}
+.module-workspace337>.module-page337>article{margin:0 0 10px}
+.module-workspace337>h2:first-child,.module-workspace337>article:first-child h2:first-child{margin-top:0}
+.module-shell337>.module-tabs337,.module-shell337>.econ-tabs{display:flex;flex-shrink:0;gap:6px;align-items:stretch;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;margin:0;padding:3px 1px 5px;position:static;background:transparent;scrollbar-width:thin;border:0}
+.module-shell337>.module-tabs337 button,.module-shell337>.econ-tabs button{flex:1 0 auto;white-space:nowrap;margin:0;padding:8px 13px;font-size:13px}
+.module-shell337>.module-tabs337 button[aria-pressed=true],.module-shell337>.econ-tabs button[aria-pressed=true]{background:#d3b573;color:#263020;border-color:#f8d58c}
+.module-shell337>.econ-wallet,.module-shell337>.recruit-wallets,.module-shell337>.campus-wallet333{flex-shrink:0;gap:6px;margin:0;grid-template-columns:repeat(6,minmax(0,1fr))}
+.module-shell337>.recruit-wallets{grid-template-columns:repeat(3,minmax(0,1fr))}
+.module-shell337>.econ-wallet>div,.module-shell337>.recruit-wallets>article,.module-shell337>.campus-wallet333>div{margin:0;padding:7px 10px;min-width:0;gap:2px}
+.module-shell337>.econ-wallet strong,.module-shell337>.recruit-wallets h2{font-size:clamp(16px,2vw,23px);margin:2px 0;overflow-wrap:anywhere}
+.module-shell337>.recruit-wallets p,.module-shell337>.recruit-wallets span{font-size:12px;margin:0}
+.module-shell337>.recruit-wallets small,.module-shell337>.econ-wallet small{font-size:11px}
+.module-shell337 .econ-section-title{margin:0 0 12px}
+.module-shell337 .econ-section-title h2{margin:0}
+.module-shell337 .econ-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.module-shell337 .econ-card{gap:6px;padding:10px!important}
+.module-shell337 .econ-card button{margin:0;margin-top:auto}
+.module-shell337 .econ-error,.module-shell337 .econ-notice{max-height:42px}
+.module-shell337 .recruit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,162px),1fr));gap:10px}
+.module-shell337 .recruit-card{padding:9px!important}
+.module-shell337 .recruit-card .club-hero-stage{min-height:86px}
+.module-shell337 .recruit-card .club-hero-stage>img:first-child{height:86px;width:86px}
+.module-shell337 .recruit-card p{margin:4px 0}
+.module-shell337 .recruit-card button{padding:7px;margin:2px 0;font-size:12px}
+.module-shell337 .recruit-auction{margin:0 0 10px;padding:11px}
+.module-shell337 .recruit-auction p,.module-shell337 .recruit-auction h2{margin:4px 0}
+.module-shell337 .club-section-heading{margin:0 0 10px}
+.module-shell337 .campus-toolbar333{padding:0;margin:0;flex-shrink:0}
+.module-shell337 .campus-toolbar333 button{margin-block:0}
+.module-shell337 .campus-layout333{gap:12px;align-items:start}
+.module-shell337 .campus-layout333 section{margin:0}
+.module-shell337 .campus-title333{padding:8px 12px}
+.module-shell337 .campus-title333 .club-crest{width:38px;height:38px}
+.module-shell337 .campus-map333{gap:8px;padding:10px}
+.module-shell337 .campus-building333{margin:0}
+.module-shell337 .campus-building333>div:last-child{padding:6px 8px;gap:2px}
+.module-shell337 .campus-panel333{padding:10px;margin:0}
+.module-shell337 .gallery-list-head{flex-shrink:0;margin:0}
+.module-shell337 .gallery-list-head p{margin:0}
+.module-shell337 .gallery-list-head input{margin:0}
+.module-shell337 .gallery-wall{margin:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.module-shell337 .gallery-card-art{height:clamp(80px,20vh,210px)}
+.module-shell337 .gallery-hero-card{gap:4px}
+.module-shell337 .tree-catalog-layout{margin:0;align-items:start}
+.module-shell337 .tree-catalog-layout nav{position:sticky;top:0;max-height:calc(100dvh - 140px);overflow:auto;scrollbar-width:thin}
+.module-shell337 .tree-catalog-content{margin:0}
+.module-shell337 .balance-setup337{margin:0;padding:8px 12px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.module-shell337 .balance-setup337 h2{margin:0;font-size:15px;white-space:nowrap}
+.module-shell337 .balance-controls{flex:1;gap:8px;flex-wrap:nowrap}
+.module-shell337 .balance-controls label{margin:0;min-width:0;font-size:12px}
+.module-shell337 .balance-controls select{padding:5px;font-size:13px}
+.module-shell337 .module-replay337{flex:1;min-height:0;position:relative}
+.module-shell337 .module-replay337>*{height:100%;max-height:100%}
+.module-shell337 .growth-backdrop{overscroll-behavior:contain}
+.module-shell337 .growth-modal{max-height:calc(100dvh - 18px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.module-shell337 .growth-modal>header{position:sticky;top:-1px;background:#29362b;z-index:2}
+@media(min-width:1001px){
+ .module-shell337 .campus-workspace337{overflow:hidden}
+ .module-shell337 .campus-layout333{height:100%;min-height:0;align-items:stretch}
+ .module-shell337 .campus-main333,.module-shell337 .campus-side333{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ .module-shell337 .campus-main333{display:flex;flex-direction:column}
+ .module-shell337 .campus-map333{flex:1;align-content:center}
+ .module-shell337 .campus-map333 .facility-art333{width:min(100%,calc((100dvh - 450px)*.60));min-width:110px;align-self:center}
+}
+@media(max-width:800px){
+ main.economy-screen.module-shell337{padding:7px;gap:5px}
+ .module-shell337>header .club-crest,.module-shell337>header .club-icon{height:32px;width:32px}
+ .module-shell337>header small{font-size:10px}
+ .module-shell337>header h1{font-size:18px}
+ .module-shell337>header button{padding:6px;font-size:12px}
+ .module-shell337>.module-context337{flex-wrap:wrap;padding:5px 7px;gap:4px}
+ .module-shell337>.module-context337>b{font-size:12px}
+ .module-shell337>.module-context337>p{font-size:11px;flex:1 0 100%}
+ .module-shell337>.module-context337>button{padding:5px 9px;font-size:11px}
+ .module-shell337>.econ-wallet,.module-shell337>.campus-wallet333{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .module-shell337>.econ-wallet>div,.module-shell337>.campus-wallet333>div,.module-shell337>.recruit-wallets>article{padding:4px;gap:1px}
+ .module-shell337>.recruit-wallets h2,.module-shell337>.econ-wallet strong{font-size:15px}
+ .module-shell337>.recruit-wallets span,.module-shell337>.recruit-wallets p,.module-shell337>.recruit-wallets small,.module-shell337>.econ-wallet small,.module-shell337>.campus-wallet333 small{font-size:10px}
+ .module-shell337 .club-scoreboard article>.club-crest{display:none}
+ .module-shell337>.campus-wallet333>div{grid-template-columns:18px minmax(0,1fr)}
+ .module-shell337>.campus-wallet333 img{width:18px;height:18px}
+ .module-shell337>.campus-wallet333 strong{font-size:11px}
+ .module-shell337 .module-workspace337{padding:7px}
+ .module-shell337 .module-tabs337 button,.module-shell337>.econ-tabs button{padding:6px 9px;font-size:12px}
+ .module-shell337 .recruit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .module-shell337 .gallery-wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .module-shell337 .gallery-card-art{height:clamp(56px,12vh,105px)}
+ .module-shell337 .gallery-hero-card{padding:4px;gap:2px}
+ .module-shell337 .gallery-hero-card small,.module-shell337 .gallery-hero-card>span{font-size:10px}
+ .module-shell337 .gallery-list-head p{font-size:12px}
+ .module-shell337 .gallery-list-head input{padding:6px}
+ .module-shell337 .tree-catalog-layout nav{position:static;max-height:none;overflow:visible}
+ .module-shell337 .balance-setup337 h2{display:none}
+ .module-shell337 .balance-setup337{padding:5px 7px}
+}
+@media(max-width:480px){.module-shell337 .tree-node{padding:5px!important;min-height:70px}.module-shell337 .tree-node .tree-name{font-size:12px}.module-shell337 .recruit-auction{gap:8px}.module-shell337 .recruit-auction img{width:70px;height:70px}}
+/* Hero detail stays a full-screen modal; its header remains accessible in long skill trees. */
+.module-shell337 .hero-gallery-dialog .gallery-detail-header{position:sticky;top:0;z-index:5;background:#26342b;margin:0 0 12px;padding:8px 0;border-bottom:1px solid #8d805d}
+@media(min-width:801px){
+ .module-shell337 .hero-gallery-dialog .gallery-dialog-inner{height:100dvh;max-width:none;display:flex;flex-direction:column;overflow:hidden;padding:16px 24px}
+ .module-shell337 .hero-gallery-dialog .gallery-detail-grid{flex:1;min-height:0;align-items:stretch}
+ .module-shell337 .hero-gallery-dialog .gallery-stage-panel,.module-shell337 .hero-gallery-dialog .gallery-detail-content{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ .module-shell337 .hero-gallery-dialog .gallery-tabs{position:sticky;top:-16px;background:#303d30;z-index:3;padding-block:8px}
+}
+.module-shell337 .recruit-status337{padding:6px 10px}
+.module-shell337 .recruit-status337 h2{margin:0;font-size:14px}
+.module-shell337 .recruit-status337 p{margin:3px 0;font-size:12px;color:#c9d4bc}
