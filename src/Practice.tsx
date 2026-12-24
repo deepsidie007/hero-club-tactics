@@ -17,10 +17,10 @@ import {BattleLog,heroImage} from "./BattleEffects";
 import {pixelHeroByKey} from "./pixelArt325";
 import {cycleTarget,shortcutBlocked} from "./battleFeedback";
 import {mapDef,mapChoices,featureInfo,getFeature} from "./mapFeatures";
-export function Book() {
+export function Book({initiallyOpen=false}:{initiallyOpen?:boolean}={}) {
   const [slot, set] = useState("武器");
   return (
-    <details className="book">
+    <details className="book" open={initiallyOpen}>
       <summary>战术图鉴　12 位英雄 · 72 件装备</summary>
       <p>V3.0.11 · 八名设计英雄全部48个路线节点可练习；72件装备可练习配装。</p>
       <section>

@@ -16,7 +16,7 @@ try{
  await first.getByRole("button",{name:"删除世界"}).click();const dlg=p.getByRole("dialog");await dlg.getByRole("button",{name:"取消",exact:true}).click();assert.equal(writes.length,0);
  await first.getByRole("button",{name:"删除世界"}).click();assert.equal(await dlg.getByRole("button",{name:"确认删除世界"}).isDisabled(),true);
  await dlg.getByLabel("确认世界名称").fill("独立测试世界");await dlg.getByRole("button",{name:"确认删除世界"}).click();await first.waitFor({state:"detached"});
- await second.getByRole("button",{name:"删除世界"}).click();await dlg.getByLabel("确认世界名称").fill("双人测试世界");await dlg.getByRole("button",{name:"确认删除申请"}).click();
+ await p.getByLabel("选择世界").selectOption("two");await second.getByRole("button",{name:"删除世界"}).click();await dlg.getByLabel("确认世界名称").fill("双人测试世界");await dlg.getByRole("button",{name:"确认删除申请"}).click();
  await second.getByRole("button",{name:"撤回删除申请"}).click();await dlg.getByRole("button",{name:"确认撤回"}).click();await second.getByRole("button",{name:"删除世界"}).waitFor();
  assert.equal(writes.length,3);assert.deepEqual(errors,[]);await p.close();
  }
