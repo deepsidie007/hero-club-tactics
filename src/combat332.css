@@ -1,0 +1,23 @@
+/* V3.0.32 combat presentation. No tile hitbox or rule changes. */
+.status-aura332,.skill-accent332,.impact-burst332,.cinema-impact332{pointer-events:none}
+.status-drift332{animation:status-drift332 1.6s steps(5) infinite}
+.status-flicker332{animation:status-flicker332 1s steps(3) infinite}
+@keyframes status-drift332{0%,100%{opacity:.55;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes status-flicker332{0%,100%{opacity:.6}50%{opacity:1}}
+.skill-accent332{animation:skill-accent332 .50s steps(7) both;transform-origin:0 0}
+@keyframes skill-accent332{0%{opacity:0;transform:scale(.55) rotate(-12deg)}30%{opacity:1;transform:scale(.88)}70%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.12) rotate(8deg)}}
+.skill-ultimate332{animation:ultimate332 .5s steps(6) both}
+@keyframes ultimate332{0%{opacity:0;stroke-width:7}35%{opacity:1}100%{opacity:0;stroke-width:1}}
+.impact-burst332{animation:impact-burst332 .36s steps(6) both;transform-origin:0 0}
+@keyframes impact-burst332{0%{opacity:1;transform:scale(.4)}35%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.2)}}
+.battle-map .fx-word{paint-order:stroke fill;stroke-width:4px;letter-spacing:.025em;animation:word-rise332 .48s steps(8) both}
+@keyframes word-rise332{0%{opacity:0;transform:translateY(6px)}18%{opacity:1;transform:translateY(0)}70%{opacity:1;transform:translateY(-9px)}100%{opacity:0;transform:translateY(-15px)}}
+.battle-map .fx-critical{font-size:23px;stroke:#50241e;stroke-width:5px}
+.battle-map .fx-trail{animation:route-trail332 1s linear both}
+@keyframes route-trail332{0%{stroke-dashoffset:12;opacity:.88}100%{stroke-dashoffset:0;opacity:.25}}
+.battle-map .cinema-impact332{animation:camera-pulse332 .32s steps(5) both;box-shadow:inset 0 0 22px 6px #ffdf8a66;outline:2px solid #ffdc9a66;outline-offset:-4px}
+@keyframes camera-pulse332{0%{opacity:.9;transform:translate(2px,-1px)}22%{transform:translate(-2px,1px)}45%{transform:translate(1px,0)}100%{opacity:0;transform:translate(0,0)}}
+.battle-compact332 .fx-spark,.battle-compact332 .fx-debris,.battle-compact332 .skill-accent332,.battle-compact332 .impact-burst332,.battle-compact332 .status-aura332{display:none}
+.battle-speed-off .map-canvas *{animation:none!important}
+.battle-speed-fast .skill-accent332,.battle-speed-fast .skill-ultimate332,.battle-speed-fast .impact-burst332,.battle-speed-fast .cinema-impact332{animation-duration:.22s!important}
+@media(prefers-reduced-motion:reduce){.status-aura332 *,.skill-accent332,.skill-ultimate332,.impact-burst332,.battle-map .fx-word,.battle-map .fx-trail,.cinema-impact332{animation:none!important}.cinema-impact332{display:none}}

@@ -100,7 +100,7 @@ function App() {
   </React.Fragment>;
   return (
     <main className="club-lobby">
-      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.31</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
+      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.32</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
       {!me&&lobbyIntro}
       {error && <p role="alert">{error}</p>}
       {!ready ? (

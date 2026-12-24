@@ -23,7 +23,7 @@ try{
   const state=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).battle,key);
   assert.equal(state.units[2].pos,goal);assert.equal(state.units[2].ap,5);assert.equal(state.units[2].moves,1);
   assert.equal(state.history[0].filter(e=>e.kind==="move"&&e.actor===2).length,3);
-  await svg.locator(".walking-sprite").first().waitFor();
+  await svg.locator("[data-walk-segment]").first().waitFor();
   const box=await svg.boundingBox();assert.equal(box.width,viewport.width);assert.equal(box.height,viewport.height);
   await p.getByRole("button",{name:"地图工具"}).click();await p.getByRole("button",{name:"氛围开"}).click();assert.equal(await svg.locator(".altar-glow").count(),0);
   assert.deepEqual(errors,[]);await p.close();

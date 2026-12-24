@@ -1,10 +1,12 @@
+import {appendCues,cueDuration,cueKey,impactDelay,type Cue} from "./combatVisual332";
+import {HeroSkillAccent,ImpactBurst,RouteMotion} from "./CombatVisual332";
 import React,{useState,useEffect,useRef} from "react";
 import {roster} from "./hex";
 import {allCenters as centers,type BattleView} from "./battleMapMath";
 import {skillTitle,skillTheme} from "./skillPresentation";
 import {eventKey,type BattleEvent} from "./battleEvents";
 import {pixelHero,Sprite,facing} from "./pixelArt325";
-import {playbackMs,themeColor} from "./animation328";
+import {themeColor} from "./animation328";
 const name=(id?:number)=>id===undefined?"不可见单位":roster[id]?.name||"单位";
 export const heroImage=pixelHero;
 export function describeEvent(e:BattleEvent){
@@ -32,11 +34,10 @@ export function describeEvent(e:BattleEvent){
     case "move":return name(e.actor)+" · 移动";
   }
 }
-const duration=playbackMs;
 // History on initial entry is available in the log. Only new revisions are
 // queued, so reconnecting never replays an old match or duplicates effects.
 export function useBattlePlayback(s:BattleView,speed=1){
-  const [queue,setQueue]=useState<BattleEvent[]>([]);
+  const [queue,setQueue]=useState<Cue[]>([]);
   const cursor=useRef({side:s.side,revision:s.version});
   useEffect(()=>{
     const old=cursor.current;cursor.current={side:s.side,revision:s.version};
@@ -44,17 +45,22 @@ export function useBattlePlayback(s:BattleView,speed=1){
     if(old.revision===s.version)return;
     const incoming=(s.events||[]).filter(e=>e.revision>old.revision&&e.revision<=s.version);
     if(speed===0){setQueue([]);return;}
-    if(incoming.length)setQueue(q=>[...q,...incoming].slice(-24));
+    if(incoming.length)setQueue(q=>appendCues(q,incoming));
     else if(!(s.events||[]).length)setQueue([]);
   },[s.side,s.version,speed]);
   useEffect(()=>{if(speed===0)setQueue([])},[speed]);
-  const event=speed===0?undefined:queue[0],key=event?eventKey(event):"";
+  const cue=speed===0||cursor.current.side!==s.side||cursor.current.revision>s.version?undefined:queue[0],event=cue?.event,key=cue?s.side+":"+cueKey(cue):"";
+  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
+  const delay=event?impactDelay(event,event.actor!==undefined&&roster[event.actor]?.rng>1):0;
+  const [impactKey,I]=useState("");
+  useEffect(()=>{if(!event||!delay||reduced)return;const t=setTimeout(()=>I(key),delay/Math.max(1,speed));return()=>clearTimeout(t)},[key,speed,delay,reduced]);
+  const impacted=!delay||reduced||impactKey===key;
   useEffect(()=>{
-    if(!event)return;
-    const timer=setTimeout(()=>setQueue(q=>q[0]&&eventKey(q[0])===key?q.slice(1):q),duration(event)/Math.max(1,speed));
+    if(!cue)return;
+    const timer=setTimeout(()=>setQueue(q=>q[0]&&s.side+":"+cueKey(q[0])===key?q.slice(1):q),cueDuration(cue,delay)/Math.max(1,speed));
     return()=>clearTimeout(timer)
   },[key,speed]);
-  return {event,queued:Math.max(0,queue.length-1)}
+  return {event,cue,impacted,queued:Math.max(0,queue.length-1)}
 }
 function tile(k?:number){return k===undefined?undefined:centers[k]}
 function sparks(c:string,n=8,r=28){
@@ -87,11 +93,13 @@ function Projectile({id,color,angle}:{id:number;color:string;angle:number}){
  {theme==="wind"?<path d="M-14 -2H6V-6L15 0 6 6V2H-14Z"/>:theme==="flame"?<path d="M-15 0L-6 -5 -3 -2 4 -7 12 0 4 7 -3 2 -6 5Z"/>:theme==="engine"?<path d="M-12 -4H7L12 0 7 4H-12Z M-18 -2H-15V2H-18Z"/>:theme==="bone"?<path d="M-10 -4H-5V-1H7V-4H12V4H7V1H-5V4H-10Z"/>:theme==="gravity"||theme==="mirror"?<><path d="M0 -8L10 0 0 8 -10 0Z"/><path d="M-15 -5V5" opacity=".5"/></>:theme==="water"?<path d="M-14 0L-3 -6 7 -4 13 0 7 4 -3 6Z"/>:<path d="M-12 -3H4L12 0 4 3H-12Z"/>}
  </g>
 }
-export function BattleEffect({e,animateMove=true,speed=1,moveUnitRendered=false}:{e:BattleEvent;animateMove?:boolean;speed?:number;moveUnitRendered?:boolean}){
+export function BattleEffect({e,animateMove=true,speed=1,moveUnitRendered=false,route,impacted=true,compact=false}:{e:BattleEvent;animateMove?:boolean;speed?:number;moveUnitRendered?:boolean;route?:number[];impacted?:boolean;compact?:boolean}){
   const from=tile(e.from),to=tile(e.to),point=to||from;
   const color=themeColor(e.actor??e.target);
   const motion=!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if(e.kind==="revive"||e.kind==="moveStop")return null;
+  const path=route?.map(k=>centers[k]).filter(Boolean);
+  if(e.kind==="revive")return null;
+  if(e.kind==="moveStop"&&point)return <g className="battle-fx" pointerEvents="none" transform={`translate(${point.x} ${point.y})`}><text y="-34" textAnchor="middle" fill="#ffe6ad" className="fx-word fx-small">移动中止</text></g>;
   if(e.kind==="score"){
     const p=centers[63];
     return <g pointerEvents="none" transform={`translate(${p.x} ${p.y})`} className="battle-fx">{ring(e.side===1?"#76cfee":"#ff9084",59)}{ring("#ffe3a0",84)}{sparks("#ffe5ac",18,65)}<text className="fx-word" textAnchor="middle" y="-30" fill="#fff3ad">祭坛 +1</text></g>;
@@ -100,28 +108,30 @@ export function BattleEffect({e,animateMove=true,speed=1,moveUnitRendered=false}
   if(e.kind==="appear")return <g className="battle-fx" pointerEvents="none" transform={`translate(${point.x} ${point.y})`} data-entry-effect="true">{ring(color,24)}{sparks(color,8,27)}<g className="fx-entry"><path d="M-17 16V-12M0 20V-30M17 16V-12" stroke={color} strokeWidth="3" strokeDasharray="6 5"/><ellipse cy="11" rx="23" ry="9" fill={color} fillOpacity=".18" stroke={color} strokeWidth="2"/></g></g>;
   if(e.kind==="vanish")return <g pointerEvents="none" className="battle-fx" transform={`translate(${point.x} ${point.y})`}>{sparks("#a5b4a4",5,15)}</g>;
   if(e.kind==="move"&&from&&to)return <g className="battle-fx" pointerEvents="none">
-    <path className="fx-trail" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
-    <g transform={`translate(${to.x} ${to.y})`}>{ring(color,16)}{sparks("#b6a181",5,14)}</g>
-    {motion&&animateMove&&!moveUnitRendered&&e.actor!==undefined&&<g transform={`translate(${from.x} ${from.y})`}><g><Sprite id={e.actor} direction={facing(to.x-from.x,to.y-from.y)} pose="walk" speed={speed}/><animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.26/Math.max(1,speed)+"s"} fill="freeze"/></g></g>}
+    <path data-move-trail={route?.length??2} className="fx-trail" d={path?.length?path.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" "):`M${from.x} ${from.y}L${to.x} ${to.y}`} stroke={color} strokeWidth="4" fill="none" strokeDasharray="8 7"/>
+    <g transform={`translate(${path?.at(-1)?.x??to.x} ${path?.at(-1)?.y??to.y})`}>{ring(color,16)}{sparks("#b6a181",5,14)}</g>
+    {motion&&animateMove&&!moveUnitRendered&&e.actor!==undefined&&path&&path.length>1?<RouteMotion points={path} anchor={{x:0,y:0}} speed={speed}>{direction=><Sprite id={e.actor!} direction={direction} pose="walk" speed={speed}/>}</RouteMotion>:motion&&animateMove&&!moveUnitRendered&&e.actor!==undefined&&<g transform={`translate(${from.x} ${from.y})`}><g><Sprite id={e.actor} direction={facing(to.x-from.x,to.y-from.y)} pose="walk" speed={speed}/><animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.26/Math.max(1,speed)+"s"} fill="freeze"/></g></g>}
   </g>;
-  if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{sparks("#ffb78a",7,24)}{e.kind==="wall"&&e.lethal&&<g data-wall-collapse="true">{Array.from({length:8},(_,i)=><rect key={i} className="fx-debris" x={-21+i*6} y={-12+(i%3)*7} width="8" height="7" fill={i%2?"#c0a17b":"#756a5c"} style={{"--dx":((i-3.5)*8)+"px","--dy":(-12+(i%3)*12)+"px"} as React.CSSProperties}/>)}</g>}{e.kind==="trap"&&e.lethal&&e.target!==undefined&&<g className="fx-death"><Sprite id={e.target} pose="death" speed={speed}/></g>}{e.kind==="trap"&&<path className="fx-spikes" d="M-25 12L-17 -18 -9 12 -1 -24 7 12 16 -18 25 12Z" fill="#dce1ca" stroke="#664941" strokeWidth="2"/>}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
-  if(e.kind==="portal"||e.kind==="spring")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring("#9fffee",29)}<g className="fx-portal-spin"><circle r="22" fill="none" stroke="#b8ffeb" strokeWidth="4" strokeDasharray="9 5"/><path d="M0 -25V25M-25 0H25" stroke="#d0fff0" strokeWidth="1.5"/></g><text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">{e.kind==="portal"?"传送":"圣泉"}</text></g>;
-  if(e.kind==="skill"&&from&&to&&from!==to&&motion&&e.actor!==undefined)return <g className="battle-fx" pointerEvents="none"><path className="fx-cast-trail" d={`M${from.x} ${from.y-8}L${to.x} ${to.y-8}`} stroke={color} strokeWidth="4" strokeDasharray="6 8" fill="none"/><g transform={`translate(${to.x} ${to.y})`} data-skill-theme={skillTheme(e.actor)}><SkillShape id={e.actor} push={e.push} c={color}/>{sparks(color,12,37)}<text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{skillTitle(e)}</text></g></g>;
+  if(e.kind==="wall"||e.kind==="trap")return <g pointerEvents="none" transform={`translate(${point.x} ${point.y})`} className="battle-fx">{ring(e.kind==="wall"?"#efce94":"#ff795f",27)}{!compact&&<ImpactBurst color={e.kind==="wall"?"#efce94":"#ff795f"} heavy={!!e.lethal}/>} {sparks("#ffb78a",7,24)}{e.kind==="wall"&&e.lethal&&<g data-wall-collapse="true">{Array.from({length:8},(_,i)=><rect key={i} className="fx-debris" x={-21+i*6} y={-12+(i%3)*7} width="8" height="7" fill={i%2?"#c0a17b":"#756a5c"} style={{"--dx":((i-3.5)*8)+"px","--dy":(-12+(i%3)*12)+"px"} as React.CSSProperties}/>)}</g>}{e.kind==="trap"&&e.lethal&&e.target!==undefined&&<g className="fx-death"><Sprite id={e.target} pose="death" speed={speed}/></g>}{e.kind==="trap"&&<path className="fx-spikes" d="M-25 12L-17 -18 -9 12 -1 -24 7 12 16 -18 25 12Z" fill="#dce1ca" stroke="#664941" strokeWidth="2"/>}<text y="-27" textAnchor="middle" className="fx-word" fill="#ffd09d">−{e.amount}{e.lethal?(e.kind==="trap"?" · 阵亡":" · 摧毁"):""}</text></g>;
+  if(e.kind==="portal")return <g pointerEvents="none" className="battle-fx" data-feature-fx="portal">{from&&to&&from!==to&&<g transform={`translate(${from.x} ${from.y})`}>{ring("#a7dcd2",22)}{!compact&&sparks("#a7dcd2",6,19)}</g>}<g transform={`translate(${point.x} ${point.y})`}>{ring("#9fffee",29)}<g className="fx-portal-spin"><circle r="22" fill="none" stroke="#b8ffeb" strokeWidth="4" strokeDasharray="9 5"/><path d="M0 -25V25M-25 0H25" stroke="#d0fff0" strokeWidth="1.5"/></g>{!compact&&<ImpactBurst color="#9fffee"/>}<text y="-30" textAnchor="middle" className="fx-word" fill="#bdfff0">传送</text></g></g>;
+  if(e.kind==="spring")return <g pointerEvents="none" className="battle-fx" data-feature-fx="spring" transform={`translate(${point.x} ${point.y})`}>{ring("#9bffc3",29)}<g className="fx-entry" fill="#c9ffcf"><rect x="-14" y="-10" width="4" height="13"/><rect x="-3" y="-22" width="6" height="22"/><rect x="10" y="-10" width="4" height="13"/><path d="M-13 -11H-7V-17H-13ZM7 -11H13V-17H7Z"/></g>{!compact&&sparks("#c4ffc6",8,29)}<text y="-30" textAnchor="middle" className="fx-word" fill="#c7ffc7">圣泉</text></g>;
+  if(e.kind==="skill"&&from&&to&&from!==to&&motion&&e.actor!==undefined)return <g className="battle-fx" pointerEvents="none"><path className="fx-cast-trail" d={`M${from.x} ${from.y-8}L${to.x} ${to.y-8}`} stroke={color} strokeWidth="4" strokeDasharray="6 8" fill="none"/><g transform={`translate(${to.x} ${to.y})`} data-skill-theme={skillTheme(e.actor)}><SkillShape id={e.actor} push={e.push} c={color}/>{!compact&&<HeroSkillAccent id={e.actor} level={e.skillLevel}/>} {!compact&&sparks(color,12,37)}<text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{skillTitle(e)}</text></g></g>;
   if(e.kind==="strike"&&to===undefined)return null;
   if(e.kind==="strike")return <g className="battle-fx" pointerEvents="none">
-    {from&&to&&motion&&e.actor!==undefined&&roster[e.actor].rng>1&&<g transform={`translate(${from.x} ${from.y-10})`}>
+    {!impacted&&from&&to&&motion&&e.actor!==undefined&&roster[e.actor].rng>1&&<g transform={`translate(${from.x} ${from.y-10})`}>
       <g><Projectile id={e.actor} color={color} angle={Math.atan2(to.y-from.y,to.x-from.x)*180/Math.PI}/>
       <animateTransform attributeName="transform" type="translate" from="0 0" to={`${to.x-from.x} ${to.y-from.y}`} dur={.22/Math.max(1,speed)+"s"} fill="freeze"/></g>
     </g>}
-    <g transform={`translate(${point.x} ${point.y})`}>
+    {!impacted&&e.lethal&&e.target!==undefined&&to&&<g data-preimpact-target={e.target} transform={`translate(${to.x} ${to.y})`}><Sprite id={e.target} pose="still" speed={speed} direction={from?facing(from.x-to.x,from.y-to.y):0}/></g>}
+    {impacted&&<g data-impact-ready="true" transform={`translate(${point.x} ${point.y})`}>
       {e.lethal&&e.target!==undefined&&<g className="fx-death"><Sprite id={e.target} pose="death" speed={speed} direction={from&&to?facing(from.x-to.x,from.y-to.y):0}/></g>}
-      <g className="fx-impact" data-impact={skillTheme(e.actor)}>{e.strike==="skill"&&e.actor!==undefined&&<SkillShape id={e.actor} c={color}/>}<path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
+      <g className="fx-impact" data-impact={skillTheme(e.actor)}>{!compact&&<ImpactBurst color={color} heavy={!!(e.critical||e.lethal)}/>}{e.strike==="skill"&&e.actor!==undefined&&<SkillShape id={e.actor} c={color}/>}<path d="M-20 10L-8 -6 -12 -13 13 -24 8 -8 25 -10 16 5 23 11 1 14 -4 24 -9 13Z" fill={color} fillOpacity=".8" stroke="#fff2c0" strokeWidth="2"/>{sparks(color,6,24)}</g>
       {e.amount!==undefined&&<text className={e.critical?"fx-word fx-critical":"fx-word"} data-critical={e.critical||undefined} x="0" y="-34" textAnchor="middle" fill={e.critical?"#ffe37b":"#ff9e83"}>{e.critical?"暴击 ":""}−{e.amount}{e.lethal&&e.target!==undefined?" 阵亡":""}</text>}
       {e.strike==="counter"||e.strike==="opportunity"?<text className="fx-word fx-small" y="-11" textAnchor="middle" fill="#ffdc83">{e.strike==="counter"?"反击":"借机"}</text>:null}
-    </g>
+    </g>}
   </g>;
   return <g pointerEvents="none" className="battle-fx" transform={`translate(${point.x} ${point.y})`}>
-    {e.kind==="skill"&&e.actor!==undefined?<><g data-skill-theme={skillTheme(e.actor)}><SkillShape id={e.actor} push={e.push} c={color}/>{sparks(color,12,37)}{e.skillLevel!==undefined&&<g className="fx-ring"><circle r={e.skillLevel===8?46:39} fill="none" stroke={color} strokeWidth="3" strokeDasharray="4 6"/><rect x="-3" y="-43" width="6" height="6" fill="#fff4c1"/></g>}</g><text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{skillTitle(e)}</text></>:
+    {e.kind==="skill"&&e.actor!==undefined?<><g data-skill-theme={skillTheme(e.actor)}><SkillShape id={e.actor} push={e.push} c={color}/>{!compact&&<HeroSkillAccent id={e.actor} level={e.skillLevel}/>} {!compact&&sparks(color,12,37)}{e.skillLevel!==undefined&&<g className="fx-ring"><circle r={e.skillLevel===8?46:39} fill="none" stroke={color} strokeWidth="3" strokeDasharray="4 6"/><rect x="-3" y="-43" width="6" height="6" fill="#fff4c1"/></g>}</g><text className="fx-word fx-small" textAnchor="middle" y="-35" fill={color}>{skillTitle(e)}</text></>:
      e.kind==="heal"?<>{ring("#89ffd2",26)}{sparks("#b0ffb9",10,31)}<path d="M-5 -18H5V-6H17V4H5V16H-5V4H-17V-6H-5Z" fill="#b0ffb9" className="fx-ring"/><text className="fx-word" textAnchor="middle" y="-31" fill="#a6ffba">+{e.amount}</text></>:
      e.kind==="shield"?<><SkillShape id={9} c="#8cdefc"/><text className="fx-word" textAnchor="middle" y="-35" fill="#a1eaff">护盾 +{e.amount}</text></>:
      e.kind==="control"?<>{ring("#e3aaff",32)}<path d="M-20 -15H20V15H-20Z M-10 -15V15 M0 -15V15 M10 -15V15" fill="none" stroke="#e3aaff" strokeWidth="3" className="fx-ring"/><text className="fx-word" textAnchor="middle" y="-35" fill="#e3aaff">{e.status}</text></>:
