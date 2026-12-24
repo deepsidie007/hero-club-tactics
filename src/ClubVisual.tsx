@@ -12,6 +12,7 @@ export function ClubWorldCard({world:w,open}:{world:any;open:(g:any)=>void}){
   <header><Crest slot={w.slot}/><div><small>{w.name} · 俱乐部 {w.slot===1?"A":"B"}</small><h2>{w.club}</h2><span className={"club-online "+(w.players===2?"ready":"")}>{w.players}/2 · {w.players===2?"双方已加入":"等待好友"}</span></div></header>
   <div className="club-world-wallet"><div><ClubIcon kind="coin"/><small>运营资金</small><strong>{w.operating} G</strong></div><div><ClubIcon kind="flag"/><small>选秀资金</small><strong>{w.draft} G</strong></div></div>
   <div className="club-world-actions">
+   <button className="campus-entry333" onClick={()=>open({...w,campus:true})}><ClubIcon kind="flag"/>进入俱乐部总部</button>
    <button onClick={()=>open({...w,economy:true})}><ClubIcon kind="forge"/>进入俱乐部 · 装备经营</button>
    <button onClick={()=>open({...w,recruit:true})}><ClubIcon kind="book"/>英雄选秀 · 独立测试</button>
    <button onClick={()=>open({...w,season:true})}><ClubIcon kind="trophy"/>赛事中心 · 12英雄测试</button>

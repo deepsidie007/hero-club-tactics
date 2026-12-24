@@ -1,3 +1,5 @@
+import ClubCampus from "./ClubCampus";
+import "./campus333.css";
 import HeroGallery from "./HeroGallery";
 import "./gallery331.css";
 import {HeroTreeCatalog} from "./HeroTree";
@@ -70,12 +72,23 @@ function App() {
       P("");
       await refresh();
     });
-  if(game?.heroGallery)return <HeroGallery exit={()=>open(null)}/>;
-  if(game?.heroTree)return <HeroTreeCatalog exit={()=>open(null)}/>;
+  const backFromModule=()=>{if(game?.returnCampus)open(game.returnCampus);else{open(null);run(refresh)}};
+  if(game?.campus)return <ClubCampus world={game} api={api} exit={()=>{open(null);run(refresh)}} open={target=>{
+    const {campus,...world}=game;const base={...world,returnCampus:game};
+    if(target==="ledger")open({...base,economy:true,economyTab:"资金流水"});
+    else if(target==="forge")open({...base,economy:true,economyTab:"锻造工坊"});
+    else if(target==="recruit")open({...base,season:true,seasonRecruit:true});
+    else if(target==="tree")open({...base,heroTree:true});
+    else if(target==="gallery")open({...base,heroGallery:true});
+    else if(target==="formal")open({...base,season:true,formalSeason:true});
+    else if(target==="season")open({...base,season:true});
+  }}/>;
+  if(game?.heroGallery)return <HeroGallery exit={backFromModule}/>;
+  if(game?.heroTree)return <HeroTreeCatalog exit={backFromModule}/>;
   if(game?.balanceLab)return <BalanceLab exit={()=>open(null)}/>;
-  if(game?.season)return <SeasonScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
+  if(game?.season)return <SeasonScreen world={game} api={api} exit={backFromModule}/>;
   if(game?.recruit)return <RecruitScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
-  if(game?.economy)return <EconomyScreen world={game} api={api} exit={()=>{open(null);run(refresh)}}/>;
+  if(game?.economy)return <EconomyScreen world={game} api={api} exit={backFromModule}/>;
   if (game)
     return (
       <Practice
@@ -100,7 +113,7 @@ function App() {
   </React.Fragment>;
   return (
     <main className="club-lobby">
-      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.32</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
+      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.33</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
       {!me&&lobbyIntro}
       {error && <p role="alert">{error}</p>}
       {!ready ? (

@@ -8,7 +8,7 @@ const format=(v:number)=>money(v).replace(/\.00$/,"")+"G";
 const rarity:Record<string,string>={制式:"standard",精工:"fine",特性:"feature",遗物:"relic"};
 
 export default function EconomyScreen({world,api,exit}:{world:any;api:API;exit:()=>void}){
- const [data,setData]=useState<any>(null),[tab,setTab]=useState<typeof tabs[number]>("装备商店"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[filter,setFilter]=useState("全部"),[search,setSearch]=useState(""),[selected,setSelected]=useState<any>(null),[confirm,setConfirm]=useState<{action:string;id:string;text:string}|null>(null),[prices,setPrices]=useState<Record<string,string>>({});
+ const [data,setData]=useState<any>(null),[tab,setTab]=useState<typeof tabs[number]>(tabs.includes(world.economyTab)?world.economyTab:"装备商店"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[filter,setFilter]=useState("全部"),[search,setSearch]=useState(""),[selected,setSelected]=useState<any>(null),[confirm,setConfirm]=useState<{action:string;id:string;text:string}|null>(null),[prices,setPrices]=useState<Record<string,string>>({});
  const path="worlds/"+world.id+"/economy";const lock=useRef(false),epoch=useRef(0);
  async function refresh(){if(lock.current)return;const ticket=++epoch.current;try{const next=await api(path);if(ticket===epoch.current){setData(next);setError("")}}catch(e){if(ticket===epoch.current)setError((e as Error).message)}}
  useEffect(()=>{refresh();const t=setInterval(refresh,10000);return()=>clearInterval(t)},[path]);
@@ -20,7 +20,7 @@ export default function EconomyScreen({world,api,exit}:{world:any;api:API;exit:(
  const show=(r:string[])=> (filter==="全部"||r[0]===filter)&&(!search||r[1].includes(search)||r[2].includes(search)||r[7].includes(search));
  const controls=<div className="econ-filters"><select aria-label="装备部位" value={filter} onChange={e=>setFilter(e.target.value)}>{["全部","武器","头盔","胸甲","鞋","戒指","饰品"].map(s=><option key={s}>{s}</option>)}</select><input aria-label="搜索装备" placeholder="搜索装备、品质或套系" value={search} onChange={e=>setSearch(e.target.value)}/></div>;
  const card=(r:string[],children:React.ReactNode,key=r[1])=><article key={key} className={"econ-card "+rarity[r[2]]}><div className="econ-item-head"><div className="econ-icon"><ClubIcon kind={slotArt(r[0])}/></div><div><small>{r[0]} · {r[2]}</small><h3>{r[1]}</h3></div><span>{r[7]==="散"?"散件":r[7]+"套"}</span></div><p>{r[3]}</p><small>基础评分 {r[5]} · 原价 {r[4]}G</small>{children}</article>;
- return <main className="economy-screen club-economy"><ModuleHeader title={world.club+" · 装备管理"} subtitle={"俱乐部经营 / "+world.name+" · 正式持久化资产"} kind="forge" slot={world.slot} exit={exit} back="返回世界"/>
+ return <main className="economy-screen club-economy"><ModuleHeader title={world.club+" · 装备管理"} subtitle={"俱乐部经营 / "+world.name+" · 正式持久化资产"} kind="forge" slot={world.slot} exit={exit} back={world.returnCampus?"返回总部":"返回世界"}/>
 
  {error&&<p role="alert" className="econ-error">{error}</p>}{notice&&<p role="status" className="econ-notice">{notice}</p>}
  {!data?<p>加载俱乐部资产中…</p>:<>

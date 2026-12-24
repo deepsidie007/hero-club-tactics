@@ -1,0 +1,40 @@
+.club-lobby .club-world-actions .campus-entry333{grid-column:1/-1;background:#d6b975;color:#292c21;border-color:#f3dfa0;justify-content:center;font-size:17px}
+.economy-screen.club-campus333{max-width:1480px;margin:auto;padding:18px 24px 40px;box-sizing:border-box;min-height:100vh}
+.club-campus333 h2{margin:0 0 8px;font-size:18px}.club-campus333 p{margin:5px 0 12px;line-height:1.5;color:#c4cbb7;font-size:14px}
+.campus-toolbar333{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;color:#d0d6bd;font-size:13px}.campus-toolbar333 span+span{border-left:1px solid #77775a;padding-left:10px}.campus-toolbar333 button{margin-left:auto}
+.campus-wallet333{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.campus-wallet333>div{background:#29342a;border:1px solid #6e7355;padding:10px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;align-items:center;min-width:0}
+.campus-wallet333 img{grid-row:span 2;width:28px;height:28px}.campus-wallet333 small{font-size:11px}.campus-wallet333 strong{font-size:clamp(12px,1.3vw,18px);color:#f5dfa3;overflow-wrap:anywhere}
+.campus-layout333{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(265px,1fr);gap:16px;align-items:start}
+.campus-main333{border:1px solid #7a7b58;background:#27372c;min-width:0}
+.campus-title333{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;background:#303d30;border-bottom:1px solid #757b59}.campus-title333 p{margin:0}
+.campus-map333{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;background:repeating-linear-gradient(90deg,transparent 0 38px,#9aaa6412 38px 40px),repeating-linear-gradient(0deg,#354532 0 38px,#566348 38px 40px)}
+.club-campus333 .campus-building333{padding:0;display:flex;flex-direction:column;background:#263a2b;border:1px solid #7e8963;min-width:0;overflow:hidden;text-align:left;box-shadow:0 4px 0 #162219}
+.facility-art333{width:100%;aspect-ratio:160/112;background-size:400% 600%;background-repeat:no-repeat;image-rendering:pixelated;flex:none}
+.campus-building333>div:last-child{padding:8px 10px 11px;background:#27352b;display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;flex:1}
+.campus-building333 strong{font-size:16px;color:#f3d79b}.campus-building333 small{font-size:12px}.campus-building333 span{font-size:11px;color:#d9c892}
+.campus-side333{display:flex;flex-direction:column;gap:12px;min-width:0}
+.campus-panel333{border:1px solid #77775a;background:#303b30;padding:13px 14px;min-width:0}
+.campus-panel333>button{display:block;width:100%;margin:8px 0 0}
+.campus-mini333{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.campus-mini333>div{background:#202e26;border:1px solid #58674b;padding:8px 4px;text-align:center}.campus-mini333 strong,.campus-mini333 small{display:block}.campus-mini333 strong{color:#eed69c;font-size:20px}.campus-mini333 small{font-size:11px}
+.campus-roster333{display:flex;flex-wrap:wrap;gap:4px}.campus-roster333 span{display:flex;flex-direction:column;align-items:center}.campus-roster333 img{width:34px;height:40px;object-fit:contain;image-rendering:pixelated}
+.club-campus333 dl{margin:12px 0}.club-campus333 dl div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #69705266}.club-campus333 dt{font-size:13px;color:#bdc8b3}.club-campus333 dd{margin:0;text-align:right;color:#f2d8a0;font-weight:700;overflow-wrap:anywhere}
+.club-campus333 .facility-dialog333{position:fixed;inset:0;margin:auto;width:min(1200px,96vw);max-width:96vw;height:min(850px,94dvh);max-height:94dvh;padding:0;box-sizing:border-box;border:2px solid #b6a26d;background:#1e2c24;color:#f2e8d2;box-shadow:0 0 0 5px #111b15aa;overflow:auto}
+.facility-dialog333::backdrop{background:#0d1812d9;backdrop-filter:blur(3px)}
+.facility-dialog-inner333>header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#344234;border-bottom:1px solid #948b62}.facility-head333{display:flex;align-items:center;gap:12px}.facility-head333 h1{margin:0;font-size:clamp(20px,3vw,30px)}.facility-head333 .club-icon{width:42px;height:42px}
+.facility-detail-grid333{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+.facility-large-stage333{background:#273729;border:1px solid #7d8661;padding:12px;min-width:0}.facility-large-stage333>button{width:100%;margin:8px 0 0}
+.facility-stage-caption333{display:flex;justify-content:space-between;gap:10px;padding:12px;color:#e9d7a8;background:#233328;font-size:14px}.facility-stage-caption333 strong{font-size:17px}
+.facility-levels333{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.facility-levels333 button{margin:0;padding:10px 5px}.club-campus333 .facility-levels333 button[aria-pressed=true]{color:#242d24;background:#e0c384;border-color:#f6e5b1}
+.facility-information333{min-width:0;border:1px solid #7d8661;background:#303d30;padding:16px}.facility-information333 .facility-action333{width:100%;margin:3px 0 12px}.facility-scenario333{border-top:1px solid #808567;padding-top:14px}.facility-scenario333 label{display:block;font-size:13px;margin-top:10px}.facility-scenario333 input{display:block;width:100%;padding:10px;margin:5px 0 0}
+@media(max-width:1000px){.campus-wallet333{grid-template-columns:repeat(3,minmax(0,1fr))}.campus-map333{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-layout333{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr)}}
+@media(max-width:700px){.economy-screen.club-campus333{padding:10px 10px 24px}.campus-wallet333{grid-template-columns:repeat(2,minmax(0,1fr))}.campus-layout333,.facility-detail-grid333{grid-template-columns:minmax(0,1fr)}.campus-map333{padding:8px;gap:8px}.campus-building333>div:last-child{padding:8px}.campus-building333 strong{font-size:14px}.campus-title333{padding:12px}.facility-detail-grid333{padding:9px;gap:9px}.facility-dialog-inner333>header{padding:10px}.facility-head333 .club-icon{width:30px;height:30px}.facility-dialog-inner333>header button{font-size:12px;white-space:nowrap}.facility-information333{padding:12px}}
+/* Reset legacy battle/lobby section flow within this module only. */
+.club-campus333 section:not(.campus-wallet333){display:block;margin:0;gap:0}
+.club-campus333 .campus-wallet333{margin:0 0 16px}
+.club-campus333 .campus-building333{margin:0}
+.club-campus333 .facility-large-stage333{display:block}
+.club-campus333 .facility-levels333>button,.club-campus333 .campus-panel333>button,.club-campus333 .facility-action333{margin-left:0;margin-right:0}
+.club-campus333 .facility-dialog-inner333>header{margin:0}
+.club-campus333 .facility-scenario333 label{margin:8px 0}
+.club-campus333 .campus-panel333 p{margin:5px 0 8px}

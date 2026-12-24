@@ -10,7 +10,7 @@ import BattleMap from "./BattleMap";
 import {Practice} from "./Practice";
 export default function SeasonScreen({world,api,exit}:{world:any;api:(path:string,body?:object)=>Promise<any>;exit:()=>void}){
  const formal=world.formalSeason===true;const path="worlds/"+world.id+(formal?"/formal-season":"/season");
- const [d,D]=useState<any>(null),[err,E]=useState(""),[busy,B]=useState(false),[page,P]=useState("season"),[starters,S]=useState<number[]>([]),[bench,H]=useState<number[]>([]),[positions,Q]=useState<number[]>([]);
+ const [d,D]=useState<any>(null),[err,E]=useState(""),[busy,B]=useState(false),[page,P]=useState(world.seasonRecruit===true?"recruit":"season"),[starters,S]=useState<number[]>([]),[bench,H]=useState<number[]>([]),[positions,Q]=useState<number[]>([]);
  const [replay,F]=useState<any>(null),[report,R]=useState<any>(null),[selected,K]=useState(-1),[showSkill,show]=useState(false);
  const lock=useRef(false),seq=useRef(0);
  async function replayAt(season:number,fixture:number,revision:number){B(true);E("");try{const data=await api(path+"/replay?season="+season+"&fixture="+fixture+"&revision="+revision);F({...data,season,fixture});K(-1);P("replay")}catch(e){E((e as Error).message)}finally{B(false)}}
