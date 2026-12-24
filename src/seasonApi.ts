@@ -23,7 +23,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
  const world=q.params.id,c=await db.connect(),one=async(sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
  try{
   await c.query("BEGIN");
-  if(!await one("SELECT id FROM worlds WHERE id=$1 FOR UPDATE",[world]))throw new Reject("世界不存在");
+  if(!await one("SELECT id FROM worlds WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",[world]))throw new Reject("世界不存在");
   const club=await one("SELECT id,slot FROM clubs WHERE world_id=$1 AND user_id=$2",[world,u.id]);if(!club)throw new Reject("你不属于该世界");
   const clubs=(await c.query("SELECT id,name,slot FROM clubs WHERE world_id=$1 ORDER BY slot",[world])).rows,side=(club.slot-1) as Side;
   await c.query(`INSERT INTO ${states}(world_id,state) VALUES($1,$2) ON CONFLICT DO NOTHING`,[world,JSON.stringify(initialSeason())]);

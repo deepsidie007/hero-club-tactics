@@ -1,6 +1,11 @@
+import {GpuGlowRenderer} from "./GpuGlowRenderer335";
+import {ambientGlows,eventGlows,type Glow} from "./gpuEffects335";
+import {allCenters as centers} from "./battleMapMath";
+import {eventKey,type BattleEvent} from "./battleEvents";
 import React,{useEffect,useRef} from "react";
 import {backingSize,meshVertices} from "./webgl334";
 import "./webgl334.css";
+export type GlowState={event?:BattleEvent;impacted:boolean;speed:number;ambient:boolean;reduced:boolean;compact:boolean;tiles:{x:number;y:number;terrain:string}[]};
 export type RendererStatus="webgl"|"svg"|"loading";
 type Batch={url:string;vertices:number[]};
 type Texture={image:HTMLImageElement;texture:WebGLTexture|null;failed:boolean};
@@ -27,14 +32,15 @@ function markerOpacity(el:SVGSVGElement,root:SVGSVGElement){
 }
 // DOM markers retain pointer hit regions, CSS motion and accessibility. Only PNG pixels
 // migrate to two shared GPU canvases; vector labels, paths, effects and rules remain on the overlay.
-export default function WebGLBattleLayer({svg,enabled,onStatus,layer}:{svg:React.RefObject<SVGSVGElement>;enabled:boolean;onStatus:(s:RendererStatus)=>void;layer:"ground"|"units"}){
- const canvas=useRef<HTMLCanvasElement>(null),status=useRef(onStatus);status.current=onStatus;
+export default function WebGLBattleLayer({svg,enabled,onStatus,layer,fx}:{svg:React.RefObject<SVGSVGElement>;enabled:boolean;onStatus:(s:RendererStatus)=>void;layer:"ground"|"units";fx?:GlowState}){
+ const canvas=useRef<HTMLCanvasElement>(null),status=useRef(onStatus);status.current=onStatus;const fxRef=useRef(fx);fxRef.current=fx;
  useEffect(()=>{
   const el=canvas.current,root=svg.current;if(!el||!root||!enabled){status.current("svg");return;}
   let gl:WebGLRenderingContext|null=null,p:WebGLProgram|null=null,buffer:WebGLBuffer|null=null,raf=0,stopped=false,active=false,last=-Infinity;
+  let glow:GpuGlowRenderer|null=null,fxKey="",fxStart=0;
   let maxSize=4096,terrainKey="",terrain:Batch[]=[],textures=new Map<string,Texture>(),shaderLoc:{pos:number;uv:number;alpha:number;size:WebGLUniformLocation|null}|null=null;
   const publish=(s:RendererStatus)=>{active=s==="webgl";status.current(s)};
-  const cleanup=()=>{if(gl){for(const t of textures.values())if(t.texture)gl.deleteTexture(t.texture);if(buffer)gl.deleteBuffer(buffer);if(p)gl.deleteProgram(p)}textures.clear();p=null;buffer=null;terrainKey="";terrain=[]};
+  const cleanup=()=>{if(gl){glow?.dispose();glow=null;for(const t of textures.values())if(t.texture)gl.deleteTexture(t.texture);if(buffer)gl.deleteBuffer(buffer);if(p)gl.deleteProgram(p)}textures.clear();p=null;buffer=null;terrainKey="";terrain=[]};
   const texture=(url:string)=>{
    let entry=textures.get(url);if(entry)return entry;
    const img=new Image();entry={image:img,texture:null,failed:false};textures.set(url,entry);
@@ -76,9 +82,27 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer}:{svg:React
     if(!terrainReady||!objects.ready||!heroes.ready){if(active)publish("loading");return;}
     gl.viewport(0,0,el.width,el.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(p);
     gl.uniform2f(shaderLoc.size,rect.width,rect.height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    for(const i of [shaderLoc.pos,shaderLoc.uv,shaderLoc.alpha])gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(shaderLoc.pos,2,gl.FLOAT,false,20,0);gl.vertexAttribPointer(shaderLoc.uv,2,gl.FLOAT,false,20,8);gl.vertexAttribPointer(shaderLoc.alpha,1,gl.FLOAT,false,20,16);
     const batches=[...terrain,...objects.batches,...heroes.batches];
     for(const b of batches){gl.bindTexture(gl.TEXTURE_2D,textures.get(b.url)!.texture);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b.vertices),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,b.vertices.length/5);}
+    const f=fxRef.current,mat=root.getScreenCTM();let points:Glow[]=[];
+    if(f&&mat&&glow){
+     if(layer==="ground"){
+      if(f.ambient&&!f.reduced&&f.speed>0)points.push(...ambientGlows(f.tiles,now,f.compact));
+      for(const node of root.querySelectorAll<SVGSVGElement>(".map-hero svg[data-sprite-pose]")){
+       const m=node.getScreenCTM(),v=node.viewBox.baseVal;if(!m)continue;
+       const screen=new DOMPoint(v.x+v.width/2,v.y+v.height*.925).matrixTransform(m);
+       const world=screen.matrixTransform(mat.inverse());points.push({x:world.x+3,y:world.y+3,size:55,color:[.075,.09,.08],alpha:.52,kind:2});
+      }
+     }else if(f.event&&f.speed>0&&!f.reduced){
+      const e=f.event,k=eventKey(e)+":"+f.impacted;if(k!==fxKey){fxKey=k;fxStart=now}
+      points=eventGlows(e,e.from===undefined?undefined:centers[e.from],e.to===undefined?(e.from===undefined?undefined:centers[e.from]):centers[e.to],(now-fxStart)*f.speed,f.impacted,f.compact);
+     }else fxKey="";
+     const screenPoints=points.map(p=>({...p,x:mat.a*p.x+mat.c*p.y+mat.e-rect.left,y:mat.b*p.x+mat.d*p.y+mat.f-rect.top,size:p.size*Math.hypot(mat.a,mat.b)}));
+     glow.draw(screenPoints,rect.width,rect.height,el.width/rect.width);
+    }
+    el.dataset.glowPoints=String(points.length);
     el.dataset.drawCalls=String(batches.length);el.dataset.vertices=String(batches.reduce((n,b)=>n+b.vertices.length/5,0));el.dataset.frames=String(Number(el.dataset.frames??0)+1);
     if(!active)publish("webgl");
    }catch{cancelAnimationFrame(raf);publish("svg");cleanup();}
@@ -87,7 +111,7 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer}:{svg:React
    try{
     gl=el.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false,preserveDrawingBuffer:false});
     if(!gl){publish("svg");return}
-    maxSize=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);p=program(gl);buffer=gl.createBuffer();if(!buffer)throw Error("GPU buffer");
+    maxSize=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);p=program(gl);buffer=gl.createBuffer();glow=new GpuGlowRenderer(gl);if(!buffer)throw Error("GPU buffer");
     shaderLoc={pos:gl.getAttribLocation(p,"a_position"),uv:gl.getAttribLocation(p,"a_uv"),alpha:gl.getAttribLocation(p,"a_alpha"),size:gl.getUniformLocation(p,"u_size")};
     gl.useProgram(p);for(const i of [shaderLoc.pos,shaderLoc.uv,shaderLoc.alpha])gl.enableVertexAttribArray(i);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);

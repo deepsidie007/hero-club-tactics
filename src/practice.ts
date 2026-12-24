@@ -24,6 +24,8 @@ export function practice(
     const c = await db.connect();
     try {
       await c.query("BEGIN");
+      const active=(await c.query("SELECT id FROM worlds WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",[id])).rows[0];
+      if(!active){await c.query("ROLLBACK");return r.status(404).json({error:"世界不存在或已删除"});}
       const member = (
         await c.query(
           "SELECT slot FROM clubs WHERE world_id=$1 AND user_id=$2",

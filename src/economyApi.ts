@@ -155,7 +155,7 @@ export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
   try{
    await c.query("BEGIN");
    // World-level lock serializes all actions, including first visit, two concurrent purchases and auction settlement.
-   const w=await one(c,"SELECT id FROM worlds WHERE id=$1 FOR UPDATE",[world]);
+   const w=await one(c,"SELECT id FROM worlds WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",[world]);
    if(!w)reject("世界不存在");
    const club=await one(c,"SELECT id FROM clubs WHERE world_id=$1 AND user_id=$2",[world,u.id]);if(!club)reject("你不属于该世界");
    const clubs=(await c.query("SELECT id,name,slot FROM clubs WHERE world_id=$1 ORDER BY slot",[world])).rows;

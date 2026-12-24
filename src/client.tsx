@@ -13,6 +13,7 @@ import { createRoot } from "react-dom/client";
 import {ClubIcon,Crest,ClubWorldCard,clubArt} from "./ClubVisual";
 import "./style.css";
 import "./club330.css";
+import "./world335.css";
 async function api(path: string, data?: object) {
   const r = await fetch(
     "/api/" + path,
@@ -44,6 +45,7 @@ function App() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [ready, R] = useState(false);
+  const [deleteTarget,selectDelete]=useState<any>(null),[deleteName,DN]=useState(""),[notice,Notice]=useState("");
   const refresh = async () => W(await api("worlds"));
   useEffect(() => {
     api("me")
@@ -113,9 +115,9 @@ function App() {
   </React.Fragment>;
   return (
     <main className="club-lobby">
-      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.33</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
+      <header className="club-topbar"><div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.35</small></div></div>{me&&<div className="club-manager"><span>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("")})}>退出登录</button></div>}</header>
       {!me&&lobbyIntro}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
       {!ready ? (
         <p>读取存档中…</p>
       ) : !me ? (
@@ -158,7 +160,19 @@ function App() {
       ) : (
         <>
           <div className="club-section-heading"><h2>我的游戏世界</h2><button disabled={busy} onClick={()=>run(refresh)}>刷新</button></div>
-          {worlds.length?<section className="club-world-grid">{worlds.map(w=><ClubWorldCard key={w.id} world={w} open={open}/>)}</section>:<p className="club-empty">还没有游戏世界，可创建独立世界或加入好友。</p>}
+          {worlds.length?<section className="club-world-grid">{worlds.map(w=><ClubWorldCard key={w.id} world={w} open={open} busy={busy} onDelete={w=>{selectDelete(w);DN("");E("");Notice("")}}/>)}</section>:<p className="club-empty">还没有游戏世界，可创建独立世界或加入好友。</p>}
+          {deleteTarget&&<div className="world-delete-backdrop335" onClick={()=>!busy&&selectDelete(null)}>
+           <div className="world-delete-dialog335" role="dialog" aria-modal="true" aria-label="删除世界" onClick={e=>e.stopPropagation()}>
+            <h2>{deleteTarget.deleteMine?"撤回删除申请":"删除世界"}</h2><p><strong>{deleteTarget.name}</strong> · {deleteTarget.players}/2 人</p>
+            <p>{deleteTarget.deleteMine?"撤回后另一名经理不能仅凭自己的确认删除世界。":deleteTarget.players===2?"双方经理须在24小时内分别确认。删除后世界将从双方列表移除、禁止进入和使用邀请码，所有资产与存档保留封存。":"删除后世界将从列表移除、禁止进入和使用邀请码，资产与存档保留封存。当前没有自助恢复入口。"}</p>
+            {!deleteTarget.deleteMine&&<label>请输入完整世界名称确认<input aria-label="确认世界名称" value={deleteName} onChange={e=>DN(e.target.value)} placeholder={deleteTarget.name}/></label>}
+            {error&&<p role="alert">{error}</p>}
+            <div><button disabled={busy} onClick={()=>selectDelete(null)}>取消</button><button className="world-delete-button335" disabled={busy||(!deleteTarget.deleteMine&&deleteName!==deleteTarget.name)} onClick={()=>run(async()=>{
+             const w=deleteTarget;const result=await api("worlds/"+w.id+"/delete",{action:w.deleteMine?"cancel":"confirm",name:deleteName,players:w.players});
+             selectDelete(null);DN("");S("");Notice(result.status==="deleted"?"世界已删除（存档封存）":result.status==="pending"?"已确认，等待另一位经理确认":"已撤回删除申请");await refresh();
+            })}>{deleteTarget.deleteMine?"确认撤回":deleteTarget.players===2?"确认删除申请":"确认删除世界"}</button></div>
+           </div>
+          </div>}
           {lobbyIntro}
           <section className="club-world-setup">
             <article>

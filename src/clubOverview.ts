@@ -34,7 +34,7 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     LEFT JOIN economy_materials m ON m.club_id=c.id
     LEFT JOIN season_trials_314 t ON t.world_id=w.id
     ${enabled?"LEFT JOIN formal_seasons_315 f ON f.world_id=w.id":""}
-    WHERE w.id=$1 AND c.user_id=$2`,[q.params.id,u.id]);
+    WHERE w.id=$1 AND c.user_id=$2 AND w.deleted_at IS NULL`,[q.params.id,u.id]);
   if(!result.rows[0])return r.status(404).json({error:"世界不存在或你不属于该世界"});
   return r.json(clubOverview(result.rows[0],enabled));
  }

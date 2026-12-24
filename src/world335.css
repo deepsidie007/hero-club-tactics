@@ -1,0 +1,6 @@
+.world-delete335{margin-top:12px;padding-top:10px;border-top:1px solid #77775a55;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.club-lobby .world-delete-button335{background:#583a34;border-color:#a77863;color:#ffd9ca;margin-left:auto}
+.club-lobby .world-delete-button335:hover:enabled{background:#7b493e;border-color:#e3a78d}
+.world-delete-backdrop335{position:fixed;inset:0;z-index:1200;background:#101913cc;display:grid;place-items:center;padding:14px}
+.world-delete-dialog335{box-sizing:border-box;width:min(500px,100%);background:#303a30;border:1px solid #a77863;padding:20px;box-shadow:0 12px 40px #0009}
+.world-delete-dialog335 h2{margin-top:0;color:#efbca7}.world-delete-dialog335 p{line-height:1.6}.world-delete-dialog335>div{display:flex;justify-content:flex-end;gap:8px}.world-delete-dialog335 input{width:100%}
