@@ -1,3 +1,4 @@
+import WebGLBattleLayer,{type RendererStatus} from "./WebGLBattleLayer";
 import {RouteMotion,StatusAura} from "./CombatVisual332";
 import {effectDensity} from "./combatVisual332";
 import "./combat332.css";
@@ -79,19 +80,22 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
   const hoverDamage=hover>=0?damageHint(s,hover):null;
   const hoverSkill=rangeLevel>=0&&hover>=0?skillDamageHint(s,hover,rangeLevel):null;
   const [hoverReady,setHoverReady]=useState(false);
+  const [renderChoice,setRenderChoice]=useState<"auto"|"svg">("auto"),[groundStatus,setGroundStatus]=useState<RendererStatus>("loading"),[unitStatus,setUnitStatus]=useState<RendererStatus>("loading");
+  const gpuStatus:RendererStatus=groundStatus==="svg"||unitStatus==="svg"?"svg":groundStatus==="webgl"&&unitStatus==="webgl"?"webgl":"loading";
+  const gpuEnabled=mode==="art"&&renderChoice==="auto",renderer=gpuEnabled&&gpuStatus==="webgl"?"webgl":"svg";
   useEffect(()=>{setHoverReady(false);if(hover<0)return;const t=setTimeout(()=>setHoverReady(true),220);return()=>clearTimeout(t)},[hover]);
 
-  return <div className={"battle-map "+(speed===2?"battle-speed-fast":"")+(speed===0?" battle-speed-off":"")+(density==="compact"?" battle-compact332":"")} data-fx-density={density} data-environment-theme={theme}>
+  return <div className={"battle-map "+(speed===2?"battle-speed-fast":"")+(speed===0?" battle-speed-off":"")+(density==="compact"?" battle-compact332":"")} data-map-id={s.mapId} data-renderer={renderer} data-renderer-status={gpuEnabled?gpuStatus:"svg"} data-fx-density={density} data-environment-theme={theme}>
     <div className="map-controls immersive-map-controls">
       <div className="camera-tools"><span className="map-count">{board.tiles.filter((_,k)=>onBoard(s.mapId,k)).length} 格</span><button aria-label="缩小地图" onClick={()=>zoom(1/1.2)}>−</button><span>{Math.round(camera.zoom*100)}%</span><button aria-label="放大地图" onClick={()=>zoom(1.2)}>＋</button><button onClick={focusActor} disabled={!actor}>定位</button><button onClick={()=>setCamera({...frame,zoom:1})}>全图</button><button aria-pressed={manual} disabled={!canPlan&&!manual} onClick={toggleManual}>{manual?"退出自选":"自选路线"}</button><button aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>地图工具</button></div>
-      {toolsOpen&&<div className="map-modes map-tool-popup"><strong>地图设置</strong>
+      {toolsOpen&&<div className="map-modes map-tool-popup"><strong>地图设置</strong><label>贴图引擎 <select aria-label="贴图引擎" value={renderChoice} onChange={e=>setRenderChoice(e.target.value==="svg"?"svg":"auto")}><option value="auto">自动 · WebGL</option><option value="svg">兼容 · SVG</option></select></label><small data-renderer-label>{renderer==="webgl"?"WebGL GPU 已启用":gpuEnabled&&gpuStatus==="loading"?"正在加载 GPU 贴图 · SVG 备用":"SVG 兼容渲染"}</small>
       <div><button aria-pressed={mode==="art"} onClick={()=>setMode("art")}>像素地图</button><button aria-pressed={mode==="tactical"} onClick={()=>setMode("tactical")}>战术地图</button></div>
       <div><button aria-pressed={showSkill} onClick={()=>setShowSkill(v=>!v)} disabled={!actor||actor.id===8||s.side!==s.turn||!!s.winner}>技能范围</button>
       <button aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?"音效开":"音效关"}</button><button aria-pressed={ambience} onClick={()=>setAmbience(v=>!v)}>{ambience?"氛围开":"氛围关"}</button><button aria-pressed={miniOpen} onClick={()=>setMiniOpen(v=>!v)}>缩略图</button></div>
       <small><b className="green-label">青边</b> 可达目的地　<b className="red-label">红边</b> 可攻击　<b className="gold-label">金格</b> 祭坛　<b className="skill-label">紫边</b> 施法候选 <b className="skill-label">亮紫</b> 影响格</small>
       <label>动画速度 <select aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={1}>正常</option><option value={2}>2倍</option><option value={0}>关闭特效</option></select></label><label>特效表现 <select aria-label="特效表现" value={density} onChange={e=>setDensity(effectDensity(e.target.value))}><option value="full">完整</option><option value="compact">简洁</option></select></label><button aria-pressed={cinematic} onClick={()=>setCinematic(v=>!v)}>{cinematic?"镜头跟随开":"镜头跟随关"}</button><small>跟随仅聚焦可见战斗事件 · 滚轮缩放 · 双击绿格移动</small></div>}
     </div>
-    <div className="map-canvas">{event&&cinematic&&impacted&&!reduced&&heavyImpact(event)&&<div key={eventKey(event)} className="cinema-impact cinema-impact332" data-camera-impact="true" aria-hidden="true"/>}<svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
+    <div className="map-canvas"><WebGLBattleLayer svg={svg} enabled={gpuEnabled} onStatus={setGroundStatus} layer="ground"/>{event&&cinematic&&impacted&&!reduced&&heavyImpact(event)&&<div key={eventKey(event)} className="cinema-impact cinema-impact332" data-camera-impact="true" aria-hidden="true"/>}<svg ref={svg} aria-label={board.name+"六边形战场"} className="tactics-svg" viewBox={`${camera.x} ${camera.y} ${frame.w/camera.zoom} ${frame.h/camera.zoom}`} preserveAspectRatio="xMidYMid meet"
       onPointerDown={e=>{if(e.button!==0)return;drag.current={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y,tile:target(e.target),moved:false,scale:1/(e.currentTarget.getScreenCTM()?.a||1)};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{const d=drag.current;if(!d){const k=target(e.target);if(k!==hover){setHover(k);setHoverPoint({x:e.clientX,y:e.clientY})}return}if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>5)d.moved=true;if(d.moved){cancelTap();setHover(-1);setCamera(c=>clampCamera({...c,x:d.cx-(e.clientX-d.x)*d.scale,y:d.cy-(e.clientY-d.y)*d.scale},frame))}}}
       onPointerLeave={()=>setHover(-1)} onPointerCancel={()=>{drag.current=null;cancelTap();setHover(-1)}}
@@ -175,6 +179,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       })}
       {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={true} speed={speed} route={cue?.path} impacted={impacted} compact={density==="compact"} moveUnitRendered={event.kind==="move"&&s.units.some(u=>u.id===event.actor&&!u.under&&!!centers[u.pos])}/>}
     </svg>
+    <WebGLBattleLayer svg={svg} enabled={gpuEnabled} onStatus={setUnitStatus} layer="units"/>
     {miniOpen&&<div className="minimap-box"><div className="minimap-title">战场概览</div>
       <svg className="minimap" viewBox={`${extent.x} ${extent.y} ${extent.w} ${extent.h}`} role="img" aria-label="战场缩略图，点击定位" onPointerDown={e=>{
         const m=e.currentTarget.getScreenCTM();if(!m)return;
