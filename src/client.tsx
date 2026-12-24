@@ -1,4 +1,5 @@
 import ClubCampus from "./ClubCampus";
+import LobbyHall from "./LobbyHall";
 import "./campus333.css";
 import HeroGallery from "./HeroGallery";
 import "./gallery331.css";
@@ -10,12 +11,13 @@ import EconomyScreen from "./EconomyScreen";
 import { Book, Practice } from "./Practice";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import {ClubIcon,Crest,ClubWorldCard,clubArt} from "./ClubVisual";
+import {ClubIcon,Crest,ClubWorldCard} from "./ClubVisual";
 import "./style.css";
 import "./club330.css";
 import "./world335.css";
 import "./lobby336.css";
 import "./module337.css";
+import "./hall338.css";
 async function api(path: string, data?: object) {
   const r = await fetch(
     "/api/" + path,
@@ -119,12 +121,12 @@ function App() {
   return (
     <main className="club-lobby lobby336">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.37</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.38</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
         <div className="lobby-scene336">
-          <div className="club-hall-illustration"><img src={clubArt+"club-hall.png"} alt="像素风俱乐部大厅，英雄与旗帜分列战术桌两侧"/></div>
+          <LobbyHall/>
           <div className="lobby-scene-caption336"><div><h2>俱乐部大厅</h2><p>招募英雄 · 组建战队 · 争夺赛季荣誉</p></div><button className="club-primary" onClick={openSolo}><ClubIcon kind="weapon"/>单人练习</button></div>
         </div>
         <div className="lobby-side336">
