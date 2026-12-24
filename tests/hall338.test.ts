@@ -17,3 +17,14 @@ test("reduced motion keeps all lobby heroes static; framing keeps all lanes on s
   for(const a of hallActors(0)){const x=r.x+a.x*r.width,y=r.y+a.y*r.height;assert.ok(x>0&&x<w&&y>0&&y<h)}
  }
 });
+test("leisurely lobby patrol pauses for seconds and uses slower footsteps without changing combat",()=>{
+ for(const [i,p] of hallPatrols.entries()){
+  assert.ok(p.travel>=7500&&p.pause>=2500);
+  const period=2*(p.pause+p.travel);
+  const start=(p.pause-p.offset+period)%period;
+  const a=hallActors(start)[i],b=hallActors(start+100)[i];
+  assert.equal(a.pose,"walk");assert.equal(b.pose,"walk");assert.equal(a.frame,b.frame);
+  const middle=hallActors(start+p.travel/2)[i];
+  assert.ok(Math.abs(middle.x-(p.from[0]+p.to[0])/2)<1e-8)
+ }
+});
