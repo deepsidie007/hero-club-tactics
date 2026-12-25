@@ -1,4 +1,4 @@
-// V3.0.33 planning only: facility levels and budget scenarios are never game assets.
+// Facilities, four-level visual previews and budget scenarios. Actual test upgrades are in facilityTrial344.
 export const facilities=[
  {id:"hall",name:"俱乐部总部",icon:"flag",desc:"经理办公室与财务中心",purpose:"管理两种独立钱包、俱乐部资料及经营预算。",route:"ledger",labels:["经理室","管理楼","行政大厅","俱乐部总厅"]},
  {id:"training",name:"英雄训练场",icon:"weapon",desc:"招募、签约与英雄培养",purpose:"查看签约阵容、培养属性与天赋；培养费用沿用现有规则。",route:"recruit",labels:["训练庭院","训练场","训练营","综合训练馆"]},
@@ -13,7 +13,7 @@ export type Level=1|2|3|4;
 export type PlanEntry={level:Level;cost:number|null;perMatch:number|null};
 export type Plan=Partial<Record<FacilityId,PlanEntry>>;
 export const levelOf=(n:number):Level=>Math.max(1,Math.min(4,Math.trunc(Number.isFinite(n)?n:1))) as Level;
-export const facilityArt="/art/v333/facilities.png";
+export const facilityArt="/art/v344/facilities.webp";
 export const facilityPosition=(id:FacilityId,level:Level)=>({x:(level-1)*100/3,y:facilities.findIndex(f=>f.id===id)*100/5});
 export function parseScenarioMoney(raw:string):number|null{
  if(!/^\d+(?:\.\d{1,2})?$/.test(raw.trim()))return null;

@@ -38,3 +38,7 @@
 .club-campus333 .facility-dialog-inner333>header{margin:0}
 .club-campus333 .facility-scenario333 label{margin:8px 0}
 .club-campus333 .campus-panel333 p{margin:5px 0 8px}
+.facility-build344{border:1px solid #b29b5d;padding:12px;background:#28372a;margin-bottom:16px}
+.club-campus333 .upgrade344{background:#d7b96f;color:#242d24;border-color:#f6e4a8;font-weight:700}
+.club-campus333 .upgrade344:disabled{opacity:.55}
+.facility-log344{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #69705266;font-size:12px}.facility-log344 strong{color:#f1d99f}
