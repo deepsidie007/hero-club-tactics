@@ -42,3 +42,28 @@
 .club-campus333 .upgrade344{background:#d7b96f;color:#242d24;border-color:#f6e4a8;font-weight:700}
 .club-campus333 .upgrade344:disabled{opacity:.55}
 .facility-log344{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #69705266;font-size:12px}.facility-log344 strong{color:#f1d99f}
+.facility-research345{border:1px solid #85865c;padding:12px;margin:0 0 14px;background:#26382a}
+.facility-research345>header{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.facility-research345>header span,.research-road345 small{font-size:11px;color:#c0c5a6}
+.research-road345{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.club-campus333 .research-road345 button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;padding:7px 8px;min-width:0;margin:0;border-color:#68745a}
+.research-road345 button strong{overflow-wrap:anywhere;text-align:left}
+.club-campus333 .research-road345 button[data-research-unlocked="false"]{background:#222d24;border-style:dashed;color:#929a83}
+.club-campus333 .research-road345 button[aria-pressed="true"]{border:2px solid #e2c674;background:#445138;color:#f6e5b3}
+.research-detail345{padding:9px;border:1px solid #566b4e;background:#1f2d23;margin-bottom:8px}
+.research-detail345 h3{margin:0;color:#efd79b;font-size:15px}
+.research-detail345 .research-locked345{color:#d4b578;margin:8px 0 3px}
+.research-filters345{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:7px}
+.research-filter345{display:flex;flex-direction:column;color:#d1d6c1;font-size:12px;min-width:0}
+.research-filter345 select{width:100%;min-width:0;font-size:12px;margin:3px 0}
+.research-rows345{max-height:230px;overflow:auto;overscroll-behavior:contain}
+.research-rows345>div{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-top:1px solid #5e6d4c66;font-size:12px}
+.research-rows345>div span{color:#c2cbb5;line-height:1.5}
+/* Keep the large building preview in view as the research/finance panel scrolls. */
+@media(min-width:1000px) and (min-height:800px){
+ .club-campus333 .facility-dialog-inner333{height:100%;display:flex;flex-direction:column;min-height:0}
+ .club-campus333 .facility-dialog-inner333>header{flex:none}
+ .club-campus333 .facility-detail-grid333{flex:1;min-height:0;overflow:hidden;box-sizing:border-box;align-items:stretch}
+ .club-campus333 .facility-information333{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
+ .club-campus333 .facility-large-stage333{align-self:start;max-height:100%;overflow:auto;box-sizing:border-box}
+}

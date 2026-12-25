@@ -457,3 +457,8 @@ main.immersive-battle {
 @keyframes env-altar{0%,100%{opacity:.55}50%{opacity:.95}}
 @keyframes env-flow{0%{opacity:.25;stroke-dashoffset:10}50%{opacity:.9}100%{opacity:.25;stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.env-water,.env-grass-sway,.env-altar,.env-beacon,.env-spring,.env-portal-flow{animation:none!important}}
+/* V3.0.45 original skill-family pictograms; labels remain the source of exact rules. */
+.skill-icon345{display:inline-block;width:27px;height:27px;flex:none;background-size:400% 400%;background-repeat:no-repeat;image-rendering:pixelated;border:1px solid #a58e57;border-radius:2px;vertical-align:middle;box-sizing:content-box}
+.skill-title345,.tree-name:has(.skill-icon345){display:flex;align-items:center;gap:6px;min-width:0}
+.tree-name .skill-icon345{width:23px;height:23px}
+@media(max-width:700px){.tree-name .skill-icon345{width:18px;height:18px}.skill-icon345{width:23px;height:23px}}

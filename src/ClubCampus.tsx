@@ -1,3 +1,5 @@
+import FacilityResearch from "./FacilityResearch345";
+import type {ResearchData} from "./facilityResearch345";
 import {Workspace} from "./ModuleWorkspace";
 import React,{useState,useEffect,useRef} from "react";
 import {ClubIcon,Crest,ModuleHeader} from "./ClubVisual";
@@ -12,7 +14,7 @@ const gold=(c:number|null|undefined)=>c==null?"—":money(c).replace(/\.00$/,"")
 function Art({id,level,className=""}:{id:FacilityId;level:Level;className?:string}){
  const p=facilityPosition(id,level);return <div aria-hidden="true" className={"facility-art333 "+className} style={{backgroundImage:`url(${facilityArt})`,backgroundPosition:`${p.x}% ${p.y}%`}}/>
 }
-function PlanDialog({f,entry,close,commit,open,available,construction,upgrade}:{f:Facility;entry:Plan[FacilityId];close:()=>void;commit:(entry:NonNullable<Plan[FacilityId]>)=>void;open:(target:string)=>void;available:number|null;construction:FacilityTrial|null;upgrade:(id:FacilityId,expected:Level,requestId:string)=>Promise<FacilityTrial>}){
+function PlanDialog({f,entry,close,commit,open,available,construction,upgrade,researchData}:{f:Facility;entry:Plan[FacilityId];close:()=>void;commit:(entry:NonNullable<Plan[FacilityId]>)=>void;open:(target:string)=>void;available:number|null;construction:FacilityTrial|null;upgrade:(id:FacilityId,expected:Level,requestId:string)=>Promise<FacilityTrial>;researchData:ResearchData}){
  const ref=useRef<HTMLDialogElement>(null);
  const current=construction?.levels[f.id]??1;const nextCost=nextFacilityCost(current);
  const [confirm,Q]=useState(false),[busy,U]=useState(false),[feedback,F]=useState(""),[failed,X]=useState(false);
@@ -35,7 +37,8 @@ function PlanDialog({f,entry,close,commit,open,available,construction,upgrade}:{
   <div className="facility-detail-grid333"><section className="facility-large-stage333"><Art id={f.id} level={level}/><div className="facility-stage-caption333"><span>预览等级 Lv.{level}</span><strong>{f.labels[level-1]}</strong></div><div className="facility-levels333" aria-label="预览等级">{([1,2,3,4] as Level[]).map(n=><button key={n} aria-pressed={level===n} onClick={()=>switchLevel(n)}>Lv.{n}</button>)}</div><button disabled={level===4} onClick={()=>switchLevel(levelOf(level+1))}>{level===4?"已达展示上限":"模拟升一级"}</button></section>
   <section className="facility-information333"><div className="facility-build344"><h2>建筑升级</h2><dl><div><dt>已建成等级</dt><dd>Lv.{current}</dd></div><div><dt>独立建设测试资金</dt><dd>{construction?construction.balance+" G":"—"}</dd></div><div><dt>下级费用</dt><dd>{nextCost===null?"已满级":nextCost+" G"}</dd></div></dl>
  {!construction?<p>尚未读取建设存档，请刷新总览。</p>:nextCost===null?<p>已达最高等级 Lv.4。</p>:<><button className="facility-action333 upgrade344" disabled={busy||construction.balance<nextCost} onClick={()=>{if(confirm)void doUpgrade();else Q(true)}}>{busy?"正在保存…":confirm?failed?"重试同一升级请求":"确认升级（测试）":construction.balance<nextCost?"测试资金不足":"升级至 Lv."+(current+1)+" · "+nextCost+" G"}</button>{confirm&&!busy&&!failed&&<button onClick={()=>Q(false)}>取消升级</button>}</>}
- <p>仅扣独立建设测试资金，等级永久保存在该世界的测试记录。暂不增加收益或战斗属性。</p>{feedback&&<p role={failed?"alert":"status"}>{feedback}</p>}</div><h2>设施用途</h2><p>{f.purpose}</p><button className="facility-action333" disabled={busy} onClick={()=>open(f.route)}>{f.id==="healing"?"查看英雄资料（无医疗功能）":f.id==="hall"?"查看资金流水":f.id==="training"?"进入12人测试选秀":f.id==="forge"?"进入锻造工坊":f.id==="academy"?"查看英雄科技树":"进入测试赛事与荣誉"}</button>
+ <p>仅扣独立建设测试资金，等级永久保存在该世界的测试记录。升级解锁建筑科技研究工具，暂不增加收益或战斗属性。</p>{feedback&&<p role={failed?"alert":"status"}>{feedback}</p>}</div><h2>设施用途</h2><p>{f.purpose}</p><button className="facility-action333" disabled={busy} onClick={()=>open(f.route)}>{f.id==="healing"?"查看英雄资料（无医疗功能）":f.id==="hall"?"查看资金流水":f.id==="training"?"进入12人测试选秀":f.id==="forge"?"进入锻造工坊":f.id==="academy"?"查看英雄科技树":"进入测试赛事与荣誉"}</button>
+  <FacilityResearch id={f.id} current={construction?.levels[f.id]} data={researchData}/>
   <div className="facility-scenario333"><h2>升级预算推演</h2><p>已确认逐级建设价格：50 / 100 / 200 G。收益尚未确认；以下仅为自定义预算推演，不影响任何资产。</p><label>从 Lv.1 到 Lv.{level} 的预估总费用（G）<input aria-label="预估总费用" inputMode="decimal" value={cost} onChange={e=>C(e.target.value)} placeholder="尚未确定"/></label><label>假设每场净收益（G）<input aria-label="假设每场净收益" inputMode="decimal" value={income} onChange={e=>I(e.target.value)} placeholder="尚未确定"/></label>
    {invalid&&<p role="alert">请填非负金额，最多两位小数。</p>}
    <dl><div><dt>当前可用经营资金</dt><dd>{gold(available)}</dd></div><div><dt>10场假设收益</dt><dd>{incomeN===null?"待填写":gold(incomeN*10)}</dd></div><div><dt>扣除假设费用后净收益</dt><dd>{costN===null||incomeN===null?"待填写":gold(incomeN*10-costN)}</dd></div></dl>
@@ -70,6 +73,6 @@ export default function ClubCampus({world,api,exit,open}:Props){
  <section className="campus-panel333"><h2>正式赛事</h2><p>{data?.formalEnabled?formal?.phase??"待开启":"正式赛事未开放；测试成绩不计入永久资产。"}</p>{formal&&<p>正式阵容 {formal.heroes.length} 人 · 常规赛 {formal.completed}/10</p>}<button disabled={!data?.formalEnabled} onClick={()=>open("formal")}>进入正式赛事</button></section>
  <section className="campus-panel333"><h2>设施升级预案</h2><p>{planTotals.count} 座设施已规划 · 仅本次页面</p><dl><div><dt>已填写费用合计</dt><dd>{gold(planTotals.knownCost)}{planTotals.unknownCosts?" + 待定":""}</dd></div><div><dt>假设剩余可用金币</dt><dd>{gold(planTotals.remaining)}</dd></div><div><dt>10场假设净收益</dt><dd>{gold(planTotals.net)}</dd></div></dl>{planTotals.remaining!==null&&planTotals.remaining<0&&<p role="status">假设预算超出可用经营资金。</p>}<small>预案不扣除金币、不解锁能力、不写入存档。</small><button disabled={!planTotals.count} onClick={()=>P({})}>清空预案</button></section>
  </aside></div></Workspace>
- {f&&<PlanDialog key={f.id} f={f} entry={plan[f.id]} close={()=>S(null)} commit={entry=>P(old=>({...old,[f.id]:entry}))} open={open} available={wallet?.available??null} construction={construction} upgrade={upgrade}/>}
+ {f&&<PlanDialog key={f.id} f={f} entry={plan[f.id]} close={()=>S(null)} commit={entry=>P(old=>({...old,[f.id]:entry}))} open={open} available={wallet?.available??null} construction={construction} upgrade={upgrade} researchData={data??{}}/>}
  </main>
 }

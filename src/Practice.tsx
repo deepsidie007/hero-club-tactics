@@ -4,6 +4,7 @@ import {gearOf,gearActions,skillCost,isSpell,slots} from "./equipment";
 import DraftScreen from "./DraftScreen";
 import {botLineup} from "./draft";
 import type {Lineup} from "./hex";
+import {SkillIcon} from "./SkillIcon345";
 import React, { useState, useEffect, useRef } from "react";
 import { equipment, map } from "./catalog";
 import { botStep, resume, saveKey } from "./solo";
@@ -449,7 +450,7 @@ export function Practice({ world, exit, api }: any) {
 
           {mine && actor && id !== 8 && (
             <div className="ability">
-              <div className="ability-title"><b>
+              <div className="ability-title"><b className="skill-title345"><SkillIcon id={id}/>
                 Lv.2　{unitLevel(actor)<2?"未解锁 · ":""}{"core" in roster[id] ? (roster[id] as any).core : ""}
               </b><button className="skill-range-toggle" aria-pressed={showSkill} onClick={()=>{setRangeLevel(0);setShowSkill(!(showSkill&&rangeLevel===0))}}>{showSkill&&rangeLevel===0?"隐藏范围":"显示技能范围"}</button></div>
               <div>{help[id]}</div>{coreEstimate&&<small className="skill-estimate">直击预计 {coreEstimate.min}–{coreEstimate.max} HP（不含反击、分担及后续伤害）</small>}
@@ -503,7 +504,7 @@ export function Practice({ world, exit, api }: any) {
              const second=candidates.some((v:any)=>v.pos===secondTarget)?secondTarget:candidates[0]?.pos??-1;
              const estimate=active&&focus>=0?skillDamageHint(s,focus,level):null;
              const target=active?.target==="self"?actor.pos:(active?.target==="ball"||active?.target==="line")&&focus>=0?packTargets(focus,ballAxis):pair&&focus>=0&&second>=0?packTargets(focus,second):focus;
-             return <div className="branch-skill" key={name}><strong>Lv.{level} {name}</strong><small>{unitLevel(actor)<level?"等级未解锁":!node?"规则待确认 · 暂未接入":node.desc}</small>{(active?.target==="ball"||active?.target==="line")&&<><small>点击地图选中心，再选轴向</small><select aria-label="引斥球轴向" value={ballAxis} onChange={e=>{setBallAxis(Number(e.target.value));setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}><option value={0}>轴向Ⅰ</option><option value={1}>轴向Ⅱ</option><option value={2}>轴向Ⅲ</option></select><button onClick={()=>{setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}>{active.target==="line"?"预览3格":"预览9格"}</button></>}{active&&actor.id===3&&active.route===1&&level===8&&<button onClick={()=>{setBallPreview(8);setRangeLevel(8);setShowSkill(true)}}>预览19格</button>}{pair&&<><small>{active.target==="burrow"?"先点击地图选择出洞空格":"先点击地图选择第一目标"}</small><select aria-label={active.target==="burrow"?"出洞攻击目标":"第二攻击目标"} value={second} onChange={e=>setSecondTarget(Number(e.target.value))}><option value={-1}>请选择合法目标</option>{candidates.map((v:any)=><option key={v.id} value={v.pos}>{v.id===-1?"格子 "+v.pos:roster[v.id].name}</option>)}</select></>}{active&&<><button className="skill-range-toggle" aria-pressed={showSkill&&rangeLevel===level} onClick={()=>{setRangeLevel(level);setShowSkill(!(showSkill&&rangeLevel===level))}}>{showSkill&&rangeLevel===level?"关闭路线预览":"预览路线范围"}</button>{estimate&&<small className="skill-estimate">直击预计 {estimate.min}–{estimate.max} HP（不含反击、分担及后续伤害）</small>}{button("branch"+level,name+" · "+skillCost(actor,active.ap!,isSpell(id))+" AP",pair&&second<0||!branchHint(s,target,level),target)}<small>冷却 {actor.branchCd?.[level]||0}/{active.cd}</small></>}</div>})}</div>}
+             return <div className="branch-skill" key={name}><strong className="skill-title345"><SkillIcon id={id} kind={node?.ap?"hero":"passive"}/>Lv.{level} {name}</strong><small>{unitLevel(actor)<level?"等级未解锁":!node?"规则待确认 · 暂未接入":node.desc}</small>{(active?.target==="ball"||active?.target==="line")&&<><small>点击地图选中心，再选轴向</small><select aria-label="引斥球轴向" value={ballAxis} onChange={e=>{setBallAxis(Number(e.target.value));setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}><option value={0}>轴向Ⅰ</option><option value={1}>轴向Ⅱ</option><option value={2}>轴向Ⅲ</option></select><button onClick={()=>{setBallPreview(4);setRangeLevel(level);setShowSkill(true)}}>{active.target==="line"?"预览3格":"预览9格"}</button></>}{active&&actor.id===3&&active.route===1&&level===8&&<button onClick={()=>{setBallPreview(8);setRangeLevel(8);setShowSkill(true)}}>预览19格</button>}{pair&&<><small>{active.target==="burrow"?"先点击地图选择出洞空格":"先点击地图选择第一目标"}</small><select aria-label={active.target==="burrow"?"出洞攻击目标":"第二攻击目标"} value={second} onChange={e=>setSecondTarget(Number(e.target.value))}><option value={-1}>请选择合法目标</option>{candidates.map((v:any)=><option key={v.id} value={v.pos}>{v.id===-1?"格子 "+v.pos:roster[v.id].name}</option>)}</select></>}{active&&<><button className="skill-range-toggle" aria-pressed={showSkill&&rangeLevel===level} onClick={()=>{setRangeLevel(level);setShowSkill(!(showSkill&&rangeLevel===level))}}>{showSkill&&rangeLevel===level?"关闭路线预览":"预览路线范围"}</button>{estimate&&<small className="skill-estimate">直击预计 {estimate.min}–{estimate.max} HP（不含反击、分担及后续伤害）</small>}{button("branch"+level,name+" · "+skillCost(actor,active.ap!,isSpell(id))+" AP",pair&&second<0||!branchHint(s,target,level),target)}<small>冷却 {actor.branchCd?.[level]||0}/{active.cd}</small></>}</div>})}</div>}
 
           {(!mine || !actor || id === 8&&!activeBranch(actor,4))&&<small>当前没有可操作的英雄技能</small>}
           </div>
@@ -520,7 +521,7 @@ export function Practice({ world, exit, api }: any) {
             <p>移动 <b>{unitStats(detailed).mov}</b></p><p>射程 <b>{unitStats(detailed).rng}</b></p>
             <p>视野 <b>{unitStats(detailed).vis}</b></p><p>AP <b>{detailed.ap}</b></p>
           </div>
-          {detailed.id!==8&&<div className="ability"><b>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
+          {detailed.id!==8&&<div className="ability"><b className="skill-title345"><SkillIcon id={detailed.id}/>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
           {detailed.id!==8&&<HeroTree key={detailed.id} id={detailed.id} progress={detailed.build??{level:unitLevel(detailed),route:null}}/>}
           {detailed.id!==8&&detailed.build?.equipment&&<div className="ability"><b>装备 · {gearOf(detailed).score}/100</b>{slots.map(slot=>{const g=detailed.build.equipment.items[slot];return <p key={slot}>{slot}：{g?g.name+" +"+g.level:"未穿戴"}</p>})}<small>{gearOf(detailed).effects.join(" · ")}</small>{detailed.build.equipment.medkit&&<p>应急药包：{detailed.gearUsed?.["药包"]?"已使用":"可用"}</p>}</div>}
           <p>{statuses(detailed)}</p>

@@ -16,7 +16,7 @@ try{
  const svg=p.locator(".tactics-svg");await svg.waitFor();
  const t=environmentTheme(id),board=p.locator("[data-environment-theme]");assert.equal(await board.getAttribute("data-environment-theme"),t);
  const cells=svg.locator("[role=button][data-cell]");assert.equal(await cells.count(),MAPS[id].tiles.filter((_,k)=>onBoard(id,k)).length);
- assert.equal(await svg.locator("[data-terrain-art] image").first().getAttribute("href"),"/art/v329/"+t+".png");
+ assert.equal(await svg.locator("[data-terrain-art] image").first().getAttribute("href"),"/art/v345/"+t+".png");
  if(!id.startsWith("duel")){assert.equal(await svg.locator('[data-altar-cell="core"]').count(),1);assert.equal(await svg.locator('[data-altar-cell="ring"]').count(),6);assert.equal((await svg.locator("[data-shore-edge]").count())>0,MAPS[id].tiles.some(t=>t.terrain==="深水"))}
  if(["river","ruins","grove","frontier"].includes(id))assert.ok(await svg.locator('[data-object-variant="wallCritical"]').count()>0);
  if(["river","grove","ruins","frontier"].includes(id))await p.screenshot({path:"/tmp/hct329-"+id+".png"});
