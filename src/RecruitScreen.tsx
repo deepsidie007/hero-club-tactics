@@ -39,7 +39,7 @@ export default function RecruitScreen({world,api,exit}:{world:any;api:(p:string,
  const availableCash=data?.availableCash??s?.cash??0;
  const available=s?.pool.filter((id:number)=>s.attempts[id]===Math.min(...s.pool.map((i:number)=>s.attempts[i])))??[];
  const changeBuild=(fn:(b:HeroBuild)=>HeroBuild)=>T(prev=>prev?{...prev,build:fn(prev.build)}:null);
- const heroCard=(id:number,extra:React.ReactNode,owner?:number)=><article className="recruit-card" key={id} data-owner={owner===undefined?"unsigned":owner===side?"mine":"other"}><div className="club-hero-stage"><img src={heroImage(id)} alt=""/>{owner!==undefined&&<Crest slot={owner+1}/>}</div><h3>{name(id)}</h3><button onClick={()=>H(id)}>英雄详情</button>{extra}</article>;
+ const heroCard=(id:number,extra:React.ReactNode,owner?:number)=><article className="recruit-card" key={id} data-owner={owner===undefined?"unsigned":owner===side?"mine":"other"}><div className="club-hero-stage"><img src={heroImage(id)} alt=""/>{owner!==undefined&&<Crest slot={owner+1}/>}</div><h3>{name(id)}</h3><small>基础 {roster[id].ap} AP</small><button onClick={()=>H(id)}>英雄详情</button>{extra}</article>;
  return <main className="economy-screen module-shell337 recruit-screen club-recruit"><ModuleHeader title={world.name+(formal?" · 永久英雄管理":" · 英雄选秀")} subtitle={(formal?"永久资产":trial12?"12英雄测试":"8英雄测试")+" · 招募中心"} kind="market" slot={world.slot} exit={exit} back={world.returnCampus?"返回总部":"返回俱乐部"}/>
 
  <article className="module-context337"><b>{formal?"永久俱乐部管理":"独立测试赛季"} · {trial12?"12名英雄 · 每队5–7人":"8名英雄 · 每队3–5人"}</b><p>{formal?"此入口使用正式游戏金币、永久装备和英雄存档，双方确认后开启独立于测试的永久选秀。正式比赛仍按赛事开关控制。":"本页金币、签约和成长均为隔离测试数据，不会改变正式钱包或装备仓库，也不计正式比赛场次。"}</p></article>

@@ -192,7 +192,6 @@ export function plan(v:BattleView,policy:Policy="objective"):Choice[]{
   }
  }
  if(!a.under&&!choices.some(c=>c.score>=27&&c.action!=="move"))choices.push(...walk(v,a,foes,policy));
- if(!a.under&&!a.guard&&a.id!==8&&a.ap>=2&&foes.some(t=>near(t.pos,a.pos)<=unitStats(t).rng+unitStats(t).mov))add("guard",0,7);
  add("end",0,0);
  return choices.sort((x,y)=>y.score-x.score||x.action.localeCompare(y.action)||x.k-y.k);
 }

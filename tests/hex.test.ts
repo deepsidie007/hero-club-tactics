@@ -21,20 +21,19 @@ test("private turns, blocked water and no mutation", () => {
   assert.equal(play(s, 1, "move", pos(0, 0)).units[2].pos,pos(0,0));
   const t = play(s, 1, "move", pos(-3, 0));
   assert.throws(() => play(t, 1, "move", pos(-2, -1)));
-  assert.equal(s.units[2].ap, 8);
-  assert.equal(t.units[2].ap, 7);
+  assert.equal(s.units[2].ap, 9);
+  assert.equal(t.units[2].ap, 8);
   assert.equal(play(t, 1, "end", 0).order[0], 5);
 });
-test("defense, handoff, protection", () => {
+test("retired guard, handoff, protection", () => {
   const s = fresh();
   const t = play(s, 1, "swap", 4);
   assert.equal(t.units[4].ready, 2);
   assert.equal(t.units[2].pos, -1);
   assert.equal(t.units[4].protection, true);
   assert.ok(!t.order.includes(4));
-  const v = play(t, 2, "guard", 0);
-  assert.equal(v.units[5].ap, 6);
-  assert.throws(() => play(v, 2, "guard", 0));
+  assert.equal(t.units[5].ap, 5);
+  assert.throws(() => play(t, 2, "guard", 0), /主动防御已取消/);
 });
 test("attack quota, counter, opportunity and independent charges", () => {
   const s = fresh();

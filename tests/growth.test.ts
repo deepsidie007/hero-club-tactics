@@ -58,13 +58,13 @@ test("iron route changes cooldown and applies confirmed taunt statuses",()=>{
  assert.equal(t.units[0].cd,2);assert.ok(t.units[5].tauntWeak);assert.ok(t.units[5].tauntVulnerable);
 });
 test("blood regeneration heals exactly 20% max HP and spends 2 AP",()=>{
- const {s,a}=board(5,4,1);a.hp=10;const t=play(s,2,"branch4",a.pos);assert.equal(t.units[5].hp,10+Math.floor(unitStats(a).hp*.2));assert.equal(t.units[5].ap,6);
+ const {s,a}=board(5,4,1);a.hp=10;a.ap=unitStats(a).ap;const t=play(s,2,"branch4",a.pos);assert.equal(t.units[5].hp,10+Math.floor(unitStats(a).hp*.2));assert.equal(t.units[5].ap,unitStats(a).ap-2);
 });
 test("sacrifice costs current HP and creates shield without spending attack quota",()=>{
  const {s,a}=board(5,8,1);a.hp=40;
  const t=play(s,2,"branch8",a.pos);assert.equal(t.units[5].hp,32);assert.equal(t.units[5].shield,Math.floor(unitStats(a).hp*.2));assert.equal(t.units[5].ap,5);assert.equal(t.units[5].hit,false);
 });
 test("blood finisher returns AP only for direct lethal hero strike",()=>{
- const {s,a,target}=board(5,8,0);target.hp=1;
- const t=play(s,2,"branch8",target.pos);assert.equal(t.units[5].ap,6);assert.equal(t.units[5].hit,true);assert.equal(t.units[0].hp,0);
+ const {s,a,target}=board(5,8,0);target.hp=1;a.ap=unitStats(a).ap;
+ const t=play(s,2,"branch8",target.pos);assert.equal(t.units[5].ap,unitStats(a).ap-4+2);assert.equal(t.units[5].hit,true);assert.equal(t.units[0].hp,0);
 });

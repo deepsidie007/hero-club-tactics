@@ -42,5 +42,5 @@ export function routeSample(points:readonly Point[],ms:number){
 }
 export const effectDensity=(x:unknown):"full"|"compact"=>x==="compact"?"compact":"full";
 export function visualStatus(u:{bleed?:number;burn?:number;stun?:number;root?:number;guard?:boolean;shield?:number;wards?:{amount:number}[];slow?:number;slows?:{amount:number}[];hot?:number;rage?:number}){
- return [u.bleed?"bleed":null,u.burn?"burn":null,u.stun?"stun":null,u.root?"root":null,u.guard||((u.shield??0)+(u.wards??[]).reduce((a,w)=>a+w.amount,0)>0)?"shield":null,(u.slow??0)>0||(u.slows??[]).some(s=>s.amount>0)?"slow":null,u.hot?"heal":null,u.rage?"rage":null].filter((k):k is string=>!!k);
+ return [u.bleed?"bleed":null,u.burn?"burn":null,u.stun?"stun":null,u.root?"root":null,((u.shield??0)+(u.wards??[]).reduce((a,w)=>a+w.amount,0)>0)?"shield":null,(u.slow??0)>0||(u.slows??[]).some(s=>s.amount>0)?"slow":null,u.hot?"heal":null,u.rage?"rage":null].filter((k):k is string=>!!k);
 }

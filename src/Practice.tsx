@@ -39,7 +39,7 @@ export function Book({initiallyOpen=false}:{initiallyOpen?:boolean}={}) {
                   <br />
                   双防 {h.def} / {h.mdef}　速度 {h.spd}
                   <br />
-                  移动 {h.mov}　射程 {h.rng}　视野 {h.vis}
+                  AP {h.ap}　移动 {h.mov}　射程 {h.rng}　视野 {h.vis}
                 </p>
                 {h.routes.map((r) => (
                   <p key={r.name}>
@@ -76,7 +76,6 @@ export function Book({initiallyOpen=false}:{initiallyOpen?:boolean}={}) {
 }
 function statuses(u: any) {
   return [
-    u.guard && "防御",
     u.taunt && "嘲讽",
     u.rage > 0 && "血怒 " + u.rage,
     u.hot > 0 && "潮汐 " + u.hot,
@@ -362,7 +361,7 @@ export function Practice({ world, exit, api }: any) {
       {err&&<div className="battle-toast" role="alert">{err}<button aria-label="关闭提示" onClick={()=>error("")}>×</button></div>}
       {!panelOpen&&<button className="action-launcher" onClick={()=>{setPanelOpen(true);setPanelSide("left");setPopup(null)}} aria-label="打开人物操作">
         {actor&&<img src={heroImage(actor.id)} className="pixel-art" alt=""/>}
-        <span><b>{s.winner?"对局结束":mine&&actor?roster[actor.id].name:solo?"电脑行动中":"等待对方行动"}</b><small>{mine&&actor&&!s.winner?actor.ap+" AP · 点击操作":"点击查看"} </small></span><span className="launcher-arrow">⌃</span>
+        <span><b>{s.winner?"对局结束":mine&&actor?roster[actor.id].name:solo?"电脑行动中":"等待对方行动"}</b><small>{mine&&actor&&!s.winner?actor.ap+"/"+unitStats(actor).ap+" AP · 点击操作":"点击查看"} </small></span><span className="launcher-arrow">⌃</span>
       </button>}
       {panelOpen&&<article className={"battle-dock command-popup command-"+panelSide} role="dialog" aria-label="人物操作">
         <header className="popup-heading"><div><small>{focus>=0?"目标操作":"英雄操作"}</small><strong>{focus>=0&&cell?selected?roster[selected.id].name:feature?featureInfo[feature.kind].name:cell.terrain:actor?roster[actor.id].name:"战场行动"}</strong></div><button className="popup-close" aria-label="关闭人物操作" onClick={()=>{setPanelOpen(false);pick(-1);setShowSkill(false)}}>×</button></header>
@@ -386,11 +385,11 @@ export function Practice({ world, exit, api }: any) {
             <div className="dock-actor"><button className="actor-portrait-button" aria-label="行动英雄详情" onClick={()=>setDetail(actor.id)}><img className="pixel-art" src={heroImage(actor.id)} alt={roster[actor.id].name}/></button><p>
               {roster[actor.id].name}　HP {actor.hp}
               <br />
-              AP {actor.ap}　剩余移动 {actor.moves}　
+              AP {actor.ap}/{unitStats(actor).ap}　剩余移动 {actor.moves}　
               {actor.hit ? "已攻击" : "未攻击"}
               {actor.protection ? " · 保护中" : ""}
               <br />
-              <span className="ap-pips" aria-label={"剩余 AP "+actor.ap}>{Array.from({length:actor.id===8?4:8},(_,i)=><i key={i} className={i<actor.ap?"available":""}/>)}</span>
+              <span className="ap-pips" aria-label={"剩余 AP "+actor.ap+" / "+unitStats(actor).ap}>{Array.from({length:Math.max(unitStats(actor).ap,actor.ap)},(_,i)=><i key={i} className={i<actor.ap?"available":""}/>)}</span>
               <small>{statuses(actor)}</small>
             </p></div>
           )}
@@ -435,11 +434,6 @@ export function Practice({ world, exit, api }: any) {
                 focus,
               )}
               {feature&&(feature.kind==="portal"||feature.kind==="spring")&&button("interact",feature.kind==="portal"?"传送 · 2":"圣泉治疗 · 2",!interactHint(s,focus),focus)}
-              {button(
-                "guard",
-                "防御 · 2",
-                !actor || actor.ap<2 || actor.guard || actor.id === 8 || !!actor.under,
-              )}
               {button("end", "结束行动")}
               </div>
             </>
@@ -520,7 +514,7 @@ export function Practice({ world, exit, api }: any) {
             <p>法术攻击 <b>{unitStats(detailed).matk}</b></p><p>物理防御 <b>{unitStats(detailed).def}</b></p>
             <p>法术防御 <b>{unitStats(detailed).mdef}</b></p><p>速度 <b>{unitStats(detailed).spd}</b></p>
             <p>移动 <b>{unitStats(detailed).mov}</b></p><p>射程 <b>{unitStats(detailed).rng}</b></p>
-            <p>视野 <b>{unitStats(detailed).vis}</b></p><p>AP <b>{detailed.ap}</b></p>
+            <p>视野 <b>{unitStats(detailed).vis}</b></p><p>AP <b>{detailed.ap}/{unitStats(detailed).ap}</b></p>
           </div>
           {detailed.id!==8&&<div className="ability"><b className="skill-title345"><SkillIcon id={detailed.id}/>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
           {detailed.id!==8&&<HeroTree key={detailed.id} id={detailed.id} progress={detailed.build??{level:unitLevel(detailed),route:null}}/>}

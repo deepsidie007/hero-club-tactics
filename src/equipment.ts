@@ -57,7 +57,7 @@ export function validLoadout(id:number,l:unknown):l is Loadout{
  return !gearSummary(id,x).issues.length;
 }
 export type GearState={gearUsed:Record<string,number>;gearAim:boolean;gearFree:boolean;gearEscape:boolean;gearLifesteal:number;gearLifestealRound:number;gearAP:number};
-export const gearState=():GearState=>({gearUsed:{},gearAim:false,gearFree:false,gearEscape:false,gearLifesteal:0,gearLifestealRound:0,gearAP:8});
+export const gearState=(baseAP=8):GearState=>({gearUsed:{},gearAim:false,gearFree:false,gearEscape:false,gearLifesteal:0,gearLifestealRound:0,gearAP:baseAP});
 type Gu={id:number;build?:{equipment?:Loadout};gearUsed?:Record<string,number>;gearAim?:boolean;gearFree?:boolean;gearEscape?:boolean;moved?:boolean};
 export const gearOf=(u:Gu)=>gearSummary(u.id,u.id===8?undefined:u.build?.equipment);
 export const hasGear=(u:Gu,e:string)=>gearOf(u).effects.includes(e);

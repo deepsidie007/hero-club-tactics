@@ -108,12 +108,13 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup],options
       ready: 1,
       deaths: 0,
       skip: 0,
-      ...effects(),...statuses310(),...gearState(),
+      ...effects(),...statuses310(),...gearState(h.ap),
     };
   });
   const s = {
     units,
     mapId,
+    actionRulesVersion:349,
     mode:options?.mode??3 as 1|3|5,
     objects:newFeatures(mapId),
     round: 1,
@@ -141,7 +142,14 @@ export function upgrade(s: State) {
   s.history ??= [[],[]];
   s.metrics??=newMetrics(s.version);
   s.scan ??= { pos: -1, until: 0 };
-  for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState()))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
+  for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState(roster[u.id].ap)))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
+  // Migrate legacy saved battles once. Preserve the AP already spent by the active unit.
+  if(s.actionRulesVersion!==349){
+    const active=s.units[s.order[0]];
+    if(active){const oldBase=active.id===8?4:8;active.ap=Math.max(0,active.ap+roster[active.id].ap-oldBase);}
+    for(const u of s.units){u.gearAP=roster[u.id].ap;u.guard=false;}
+    s.actionRulesVersion=349;
+  }
   return s;
 }
 const deployed = (s: State) => s.units.filter((u) => u.pos >= 0 && u.hp > 0);
@@ -251,7 +259,7 @@ function begin(s: State) {
   s.zones=s.zones.filter(z=>z.owner!==u.id||--z.turns>0);
   s.objects=s.objects.filter(f=>f.owner!==u.id||(f.turns=Math.max(0,(f.turns??1)-1))>0);
   fireStep(s,u);if(!u.hp){advance(s);return;}
-  u.ap = u.id === 8 ? 4 : 8;u.gearAP=u.ap;
+  u.ap = unitStats(u).ap;u.gearAP=u.ap;
   u.cd = Math.max(0, u.cd - 1);
   for(const key of Object.keys(u.branchCd))u.branchCd[Number(key)]=Math.max(0,u.branchCd[Number(key)]-1);
   u.moved=false;u.bloodHealRound=0;
@@ -371,7 +379,7 @@ function strike(s: State, u: Unit, t: Unit, mult: number, kind:StrikeKind="attac
     opts.snapshot?.attack??(attackStat(u,magic)+(u.id===8&&kind==="attack"&&hasNode(u,0,6)&&s.units[1].pos>=0&&canHit(s,s.units[1],t)?2:0)),
     hp,
     a.hp,
-    (magic ? Math.max(0,b.mdef-(t.magicBreak?2:0)) : b.def) + 3 * Number(t.guard),
+    (magic ? Math.max(0,b.mdef-(t.magicBreak?2:0)) : b.def),
     pen.percent,
     pen.flat,
     env,
@@ -813,7 +821,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
   }
  }else if(u.id===5){
   if(n.target==="self"){if(level===4)recover(s,u,Math.floor(unitStats(u).hp*.2));else{u.hp-=Math.max(1,Math.floor(u.hp*.2));u.shield=Math.max(u.shield,Math.floor(unitStats(u).hp*.2));u.shieldTurns=2;}}
-  else{const t=target!;strike(s,u,t,level===4?1.5:t.hp<unitStats(t).hp/2?2.5:2,"skill");if(level===4&&t.hp)t.bleed=2;if(level===8&&!t.hp)u.ap=Math.min(8,u.ap+2);respond(s,u,t);}
+  else{const t=target!;strike(s,u,t,level===4?1.5:t.hp<unitStats(t).hp/2?2.5:2,"skill");if(level===4&&t.hp)t.bleed=2;if(level===8&&!t.hp)u.ap=Math.min(unitStats(u).ap,u.ap+2);respond(s,u,t);}
  }else if(u.id===6){
   const m=unitStats(u).matk;
   if(n.route===0){for(const t of allies(s,u,2)){recover(s,t,m*1.8,u);t.slows=[];t.extraMoveAP=0;}}
@@ -907,6 +915,7 @@ export function play(original: State, side: number, action: string, k: number, e
   const s = upgrade(structuredClone(original)),
     u = s.units[s.order[0]];
   if (s.winner || !u || u.side !== side) throw Error("尚未轮到你");
+  if(action==="guard")throw Error("主动防御已取消");
   const fxBefore=s.units.map(t=>({visible:seenSides(s,t),shield:totalShield(t),root:t.root,stun:t.stun,taunt:t.taunt,slow:Math.max(t.slow,strongestSlow(t))}));
   const cell = Number.isInteger(k)&&onBoard(s.mapId,k) ? tile(s,k) : null;
   if (u.under && action !== "exitHole" && action !== "end" && !/^branch[48]$/.test(action))
@@ -1010,10 +1019,6 @@ export function play(original: State, side: number, action: string, k: number, e
     u.ap -= 2;
     u.hit = true;
     u.exposed = u.pos >= 0 && forest(s,u.pos);
-  } else if (action === "guard" && u.id !== 8 && !u.guard && u.ap >= 2) {
-    u.ap -= 2;
-    u.guard = true;
-    for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"guard",actor:u.id,to:u.pos});
   } else if (
     action === "swap" &&
     tile(s,u.pos).spawn &&

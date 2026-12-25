@@ -82,7 +82,7 @@ export function damageHint(s:BattleView,k:number){
   const extra=(u.id===8&&hasNode(u,0,4)&&t.id!==8?1.3+(hasNode(u,0,8)&&t.hp<b.hp/2?.15:0):1)*(u.id===4&&u.hunt&&hasNode(u,0,6)?(t.hp<b.hp/2?1.4:1.3):1)*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1);
   const pen=penetration(u,magic,true,distance(u.pos,k));
   const raw=damage(attackStat(u,magic)+combo,u.hp,a.hp,
-    (magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def)+3*Number(t.guard),pen.percent,pen.flat,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
+    (magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def),pen.percent,pen.flat,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
   const shield=totalShield({...t,wards:t.wards.filter(w=>!w.magicOnly||magic)})+(hasGear(t,"铁壁4")&&unused(t,"铁壁4")?5:0);
   return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-shield),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05*(gearOf(u).bonus.crit>0?1.5:1))))-shield)};
 }
@@ -193,7 +193,7 @@ export function skillDamageHint(s:BattleView,k:number,level=0){
  else if(u.id===12&&n?.route===1){mult=level===4?1.3:1.6;flat=level===4?2:0;}
  if(!mult)return null;
  const magic=isMagic(u.id),pen=penetration(u,magic,false,distance(u.pos,k),flat);
- const raw=damage(attackStat(u,magic),u.hp,a.hp,(magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def)+3*Number(t.guard),pen.percent,pen.flat,terrainDefense(tileOf(s,k).terrain),mult*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1)*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&low?1.15:1)*(t.id===5&&hasNode(t,1,6)&&low?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,tileOf(s,k).terrain));
+ const raw=damage(attackStat(u,magic),u.hp,a.hp,(magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def),pen.percent,pen.flat,terrainDefense(tileOf(s,k).terrain),mult*(s.zones?.some(z=>z.kind==="wood"&&z.side===t.side&&z.cells.includes(k))?.85:1)*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&low?1.15:1)*(t.id===5&&hasNode(t,1,6)&&low?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,tileOf(s,k).terrain));
  const shield=totalShield({...t,wards:t.wards.filter(w=>!w.magicOnly||magic)})+(hasGear(t,"铁壁4")&&unused(t,"铁壁4")?5:0);
  const hp=(f:number)=>Math.min(t.hp,Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*f)))-shield));
  return {min:hp(.95),max:hp(1.05)};

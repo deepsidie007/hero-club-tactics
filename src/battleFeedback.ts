@@ -9,7 +9,7 @@ export function statusBadges(u:Unit,terrain:string):StatusBadge[]{
  const add=(condition:unknown,label:string,glyph:string,color:string)=>{if(condition)out.push({label,glyph,color})};
  add(u.stun>0,"眩晕","晕","#c3a3ff");add(u.root>0,"禁锢","缚","#a4e47e");add(u.taunt,"嘲讽","嘲","#ffbe83");
  const shield=totalShield(u);add(shield>0,"护盾 "+shield,"盾","#9ceaff");
- add(u.guard,"防御","防","#ffe6a0");add(u.bleed>0,"流血 "+u.bleed,"血","#ff8d91");add(u.burn>0,"灼烧","火","#ffac61");
+ add(u.bleed>0,"流血 "+u.bleed,"血","#ff8d91");add(u.burn>0,"灼烧","火","#ffac61");
  add(Math.max(u.slow,strongestSlow(u))>0,"减速","缓","#c6b3ff");add(u.rage>0,"血怒 "+u.rage,"怒","#ff9b87");
  add(u.hot>0,"持续治疗","愈","#a7ffb4");add(u.healCut||u.woundTurns>0,"重伤","伤","#ffa2bf");
  add(conceal(terrain)&&!u.exposed,"遮蔽地形","隐","#b5de9d");add(u.exposed,"暴露","显","#f4cf93");

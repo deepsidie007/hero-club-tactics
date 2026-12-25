@@ -73,7 +73,7 @@ test("tide root control does not spend attack, frost attack costs extra AP only 
  const {s,a,t}=board(7,0);const out=play(s,1,"branch4",t.pos);assert.equal(out.units[7].hit,false);assert.equal(out.units[t.id].slows[0].amount,2);
  const blast=play(out,1,"branch8",t.pos);assert.equal(blast.units[7].ap,2);assert.equal(blast.units[t.id].extraMoveAP,2);assert.ok(blast.units[7].hit);
  const next=play(blast,1,"end",0);assert.equal(next.units[t.id].moves,unitStats(t).mov-2);
- const dest=pos(2,0);assert.ok(moveHint(view(next,2),dest));const moved=play(next,2,"move",dest);assert.equal(moved.units[t.id].extraMoveAP,0);assert.equal(moved.units[t.id].ap,8-map.tiles[dest].ap-2);
+ const dest=pos(2,0);assert.ok(moveHint(view(next,2),dest));const moved=play(next,2,"move",dest);assert.equal(moved.units[t.id].extraMoveAP,0);assert.equal(moved.units[t.id].ap,unitStats(t).ap-map.tiles[dest].ap-2);
 });
 test("tide heal snapshot and second target scales with MATK",()=>{
  const {s,a}=board(7,1);a.hp=10;a.build.points.matk=2;const ally=s.units[2];ally.side=1;ally.pos=pos(-1,0);ally.hp=20;
@@ -88,7 +88,7 @@ test("lv8 AI practice stress test: 4 maps, branch operations and end turn never 
   const a=[0,2,4,7,9],b=[1,3,5,6,11],builds=(ids:number[],route:0|1)=>Object.fromEntries(ids.filter(i=>i<8).map(i=>[i,level(i,route)]));
   const s0=fresh(mapId as any,[{starters:a.slice(0,3),bench:a.slice(3),builds:builds(a,1)},{starters:b.slice(0,3),bench:b.slice(3),builds:builds(b,0)}]);let s=s0;
   for(let i=0;i<200&&!s.winner;i++){
-   const out=botStep(s);assert.ok(out.version>s.version);for(const u of out.units){assert.ok(u.ap>=0&&u.ap<=(u.id===8?4:8));assert.ok(u.hp>=0&&u.hp<=unitStats(u).hp);}s=out;
+   const out=botStep(s);assert.ok(out.version>s.version);for(const u of out.units){assert.ok(u.ap>=0&&u.ap<=unitStats(u).ap);assert.ok(u.hp>=0&&u.hp<=unitStats(u).hp);}s=out;
   }
  }
 });

@@ -160,7 +160,6 @@ export function legacyBotStep(s: Battle) {
   }
   const wall=sensed.objects.find(f=>f.kind==="wall"&&f.hp&&attackHint(sensed,f.pos));
   if(wall&&!tiles[a.pos].zone)try{return play(s,side,"attack",wall.pos)}catch{}
-  if (!a.guard && a.id !== 8 && a.ap >= 2) return play(s, side, "guard", 0);
   return play(s, side, "end", 0);
 }
 

@@ -5,7 +5,7 @@ import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.48-candidate";
+export const version="3.0.49-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];

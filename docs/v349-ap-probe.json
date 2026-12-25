@@ -1,0 +1,2325 @@
+{
+  "note": "Both configurations disable guard. 48 matched duels, 6 3v3 and 4 5v5 games each; cap at 30 rounds or 600 actions for diagnostics only; no automatic draw in game.",
+  "runs": [
+    {
+      "mode": "equal",
+      "cases": [
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 55,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 35,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 8,
+          "actions": 35,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 4,
+          "actions": 35,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 4,
+          "actions": 39,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 62,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 61,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 60,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 45,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 52,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 8,
+          "actions": 52,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 63,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 63,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 43,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 10,
+          "actions": 43,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 5,
+          "actions": 21,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 31,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 11,
+          "actions": 48,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 11,
+          "actions": 48,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 37,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 6,
+          "actions": 37,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 10,
+          "actions": 70,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 70,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 46,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 46,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 17,
+          "actions": 128,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 17,
+          "actions": 128,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 0,
+          "round": 31,
+          "actions": 198,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 0,
+          "round": 31,
+          "actions": 198,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 16,
+          "actions": 65,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 16,
+          "actions": 65,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 64,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 55,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 66,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 11,
+          "actions": 74,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 38,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 6,
+          "actions": 38,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 36,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 37,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 12,
+          "actions": 78,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 12,
+          "actions": 79,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 42,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 42,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0,
+            1,
+            2
+          ],
+          "b": [
+            6,
+            7,
+            9
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 28,
+          "actions": 423,
+          "score": [
+            5,
+            12
+          ]
+        },
+        {
+          "a": [
+            6,
+            7,
+            9
+          ],
+          "b": [
+            0,
+            1,
+            2
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 27,
+          "actions": 412,
+          "score": [
+            3,
+            12
+          ]
+        },
+        {
+          "a": [
+            2,
+            3,
+            4
+          ],
+          "b": [
+            9,
+            10,
+            11
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 0,
+          "round": 31,
+          "actions": 409,
+          "score": [
+            11,
+            10
+          ]
+        },
+        {
+          "a": [
+            9,
+            10,
+            11
+          ],
+          "b": [
+            2,
+            3,
+            4
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 25,
+          "actions": 370,
+          "score": [
+            1,
+            12
+          ]
+        },
+        {
+          "a": [
+            4,
+            5,
+            6
+          ],
+          "b": [
+            11,
+            12
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 1,
+          "round": 13,
+          "actions": 124,
+          "score": [
+            12,
+            1
+          ]
+        },
+        {
+          "a": [
+            11,
+            12
+          ],
+          "b": [
+            4,
+            5,
+            6
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 14,
+          "actions": 145,
+          "score": [
+            0,
+            12
+          ]
+        },
+        {
+          "a": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "b": [
+            5,
+            6,
+            7,
+            9,
+            10
+          ],
+          "format": 5,
+          "map": "arena5",
+          "winner": 2,
+          "round": 17,
+          "actions": 444,
+          "score": [
+            4,
+            12
+          ]
+        },
+        {
+          "a": [
+            5,
+            6,
+            7,
+            9,
+            10
+          ],
+          "b": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "format": 5,
+          "map": "arena5",
+          "winner": 0,
+          "round": 24,
+          "actions": 600,
+          "score": [
+            8,
+            7
+          ]
+        },
+        {
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "b": [
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "format": 5,
+          "map": "arena5Grove",
+          "winner": 1,
+          "round": 18,
+          "actions": 452,
+          "score": [
+            12,
+            2
+          ]
+        },
+        {
+          "a": [
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "format": 5,
+          "map": "arena5Grove",
+          "winner": 2,
+          "round": 15,
+          "actions": 401,
+          "score": [
+            1,
+            12
+          ]
+        }
+      ],
+      "heroes": [
+        {
+          "id": 0,
+          "name": "铁城·岳沉",
+          "ap": 8,
+          "wins": 2,
+          "losses": 4,
+          "unresolved": 2
+        },
+        {
+          "id": 1,
+          "name": "驭骸·闻骨",
+          "ap": 8,
+          "wins": 8,
+          "losses": 0,
+          "unresolved": 0
+        },
+        {
+          "id": 2,
+          "name": "听风",
+          "ap": 8,
+          "wins": 0,
+          "losses": 8,
+          "unresolved": 0
+        },
+        {
+          "id": 3,
+          "name": "星坠",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 4,
+          "name": "岩牙",
+          "ap": 8,
+          "wins": 6,
+          "losses": 2,
+          "unresolved": 0
+        },
+        {
+          "id": 5,
+          "name": "血怒",
+          "ap": 8,
+          "wins": 8,
+          "losses": 0,
+          "unresolved": 0
+        },
+        {
+          "id": 6,
+          "name": "织叶",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 7,
+          "name": "沧澜",
+          "ap": 8,
+          "wins": 2,
+          "losses": 4,
+          "unresolved": 2
+        },
+        {
+          "id": 9,
+          "name": "镜卫·玄镜",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 10,
+          "name": "夜刃·无影",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 11,
+          "name": "烬羽·赤瞳",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 12,
+          "name": "机枢·墨工",
+          "ap": 8,
+          "wins": 0,
+          "losses": 8,
+          "unresolved": 0
+        }
+      ],
+      "formats": [
+        {
+          "format": 1,
+          "total": 48,
+          "settled": 46
+        },
+        {
+          "format": 3,
+          "total": 6,
+          "settled": 5
+        },
+        {
+          "format": 5,
+          "total": 4,
+          "settled": 3
+        }
+      ]
+    },
+    {
+      "mode": "varied",
+      "cases": [
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 55,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 35,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 8,
+          "actions": 35,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 4,
+          "actions": 36,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 4,
+          "actions": 40,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 62,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 61,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 60,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 45,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 52,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 8,
+          "actions": 52,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 63,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 63,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 43,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 10,
+          "actions": 43,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 5,
+          "actions": 21,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 31,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 11,
+          "actions": 48,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 11,
+          "actions": 48,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            5
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 58,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            5
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 58,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 10,
+          "actions": 67,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 67,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            6
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 46,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            6
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 45,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 17,
+          "actions": 122,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 17,
+          "actions": 122,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            7
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 0,
+          "round": 31,
+          "actions": 197,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            7
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 0,
+          "round": 31,
+          "actions": 198,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 16,
+          "actions": 65,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 16,
+          "actions": 65,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            9
+          ],
+          "b": [
+            1
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 8,
+          "actions": 64,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            1
+          ],
+          "b": [
+            9
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 55,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 10,
+          "actions": 66,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 11,
+          "actions": 74,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            10
+          ],
+          "b": [
+            2
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 6,
+          "actions": 40,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            2
+          ],
+          "b": [
+            10
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 6,
+          "actions": 40,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 9,
+          "actions": 36,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 9,
+          "actions": 37,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            11
+          ],
+          "b": [
+            3
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 12,
+          "actions": 78,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            3
+          ],
+          "b": [
+            11
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 12,
+          "actions": 79,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            0
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 41,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 42,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            12
+          ],
+          "b": [
+            4
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 2,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            4
+          ],
+          "b": [
+            12
+          ],
+          "format": 1,
+          "map": "duel",
+          "winner": 1,
+          "round": 7,
+          "actions": 44,
+          "score": [
+            0,
+            0
+          ]
+        },
+        {
+          "a": [
+            0,
+            1,
+            2
+          ],
+          "b": [
+            6,
+            7,
+            9
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 26,
+          "actions": 412,
+          "score": [
+            6,
+            12
+          ]
+        },
+        {
+          "a": [
+            6,
+            7,
+            9
+          ],
+          "b": [
+            0,
+            1,
+            2
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 23,
+          "actions": 353,
+          "score": [
+            8,
+            12
+          ]
+        },
+        {
+          "a": [
+            2,
+            3,
+            4
+          ],
+          "b": [
+            9,
+            10,
+            11
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 0,
+          "round": 31,
+          "actions": 410,
+          "score": [
+            11,
+            10
+          ]
+        },
+        {
+          "a": [
+            9,
+            10,
+            11
+          ],
+          "b": [
+            2,
+            3,
+            4
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 25,
+          "actions": 372,
+          "score": [
+            1,
+            12
+          ]
+        },
+        {
+          "a": [
+            4,
+            5,
+            6
+          ],
+          "b": [
+            11,
+            12
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 1,
+          "round": 13,
+          "actions": 124,
+          "score": [
+            12,
+            1
+          ]
+        },
+        {
+          "a": [
+            11,
+            12
+          ],
+          "b": [
+            4,
+            5,
+            6
+          ],
+          "format": 3,
+          "map": "river",
+          "winner": 2,
+          "round": 14,
+          "actions": 150,
+          "score": [
+            0,
+            12
+          ]
+        },
+        {
+          "a": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "b": [
+            5,
+            6,
+            7,
+            9,
+            10
+          ],
+          "format": 5,
+          "map": "arena5",
+          "winner": 2,
+          "round": 17,
+          "actions": 432,
+          "score": [
+            4,
+            12
+          ]
+        },
+        {
+          "a": [
+            5,
+            6,
+            7,
+            9,
+            10
+          ],
+          "b": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "format": 5,
+          "map": "arena5",
+          "winner": 0,
+          "round": 25,
+          "actions": 600,
+          "score": [
+            8,
+            7
+          ]
+        },
+        {
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "b": [
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "format": 5,
+          "map": "arena5Grove",
+          "winner": 1,
+          "round": 21,
+          "actions": 525,
+          "score": [
+            12,
+            7
+          ]
+        },
+        {
+          "a": [
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "format": 5,
+          "map": "arena5Grove",
+          "winner": 2,
+          "round": 21,
+          "actions": 491,
+          "score": [
+            5,
+            12
+          ]
+        }
+      ],
+      "heroes": [
+        {
+          "id": 0,
+          "name": "铁城·岳沉",
+          "ap": 7,
+          "wins": 2,
+          "losses": 4,
+          "unresolved": 2
+        },
+        {
+          "id": 1,
+          "name": "驭骸·闻骨",
+          "ap": 5,
+          "wins": 8,
+          "losses": 0,
+          "unresolved": 0
+        },
+        {
+          "id": 2,
+          "name": "听风",
+          "ap": 9,
+          "wins": 0,
+          "losses": 8,
+          "unresolved": 0
+        },
+        {
+          "id": 3,
+          "name": "星坠",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 4,
+          "name": "岩牙",
+          "ap": 8,
+          "wins": 6,
+          "losses": 2,
+          "unresolved": 0
+        },
+        {
+          "id": 5,
+          "name": "血怒",
+          "ap": 5,
+          "wins": 8,
+          "losses": 0,
+          "unresolved": 0
+        },
+        {
+          "id": 6,
+          "name": "织叶",
+          "ap": 6,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 7,
+          "name": "沧澜",
+          "ap": 7,
+          "wins": 2,
+          "losses": 4,
+          "unresolved": 2
+        },
+        {
+          "id": 9,
+          "name": "镜卫·玄镜",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 10,
+          "name": "夜刃·无影",
+          "ap": 9,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 11,
+          "name": "烬羽·赤瞳",
+          "ap": 8,
+          "wins": 4,
+          "losses": 4,
+          "unresolved": 0
+        },
+        {
+          "id": 12,
+          "name": "机枢·墨工",
+          "ap": 9,
+          "wins": 0,
+          "losses": 8,
+          "unresolved": 0
+        }
+      ],
+      "formats": [
+        {
+          "format": 1,
+          "total": 48,
+          "settled": 46
+        },
+        {
+          "format": 3,
+          "total": 6,
+          "settled": 5
+        },
+        {
+          "format": 5,
+          "total": 4,
+          "settled": 3
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import type {HeroBuild} from "./growth";
 type Slot=typeof slots[number];
 type Item={id:string;name:string;unlocked:number;mod?:Gear["mod"];listing?:string|null;equipped_hero?:number|null;equipped_slot?:Slot;equipped_level?:number};
 type Chosen=Record<string,{id:string;level:number}>;
-const metrics=[["生命","hp"],["物攻","atk"],["法攻","matk"],["物防","def"],["法防","mdef"],["速度","spd"],["移动","mov"],["视野","vis"]] as const;
+const metrics=[["生命","hp"],["物攻","atk"],["法攻","matk"],["物防","def"],["法防","mdef"],["速度","spd"],["移动","mov"],["视野","vis"],["行动点","ap"]] as const;
 function loadout(items:Item[],chosen:Chosen):Loadout{
  const result:Loadout={items:{}};
  for(const slot of slots){const i=items.find(i=>i.id===chosen[slot]?.id);if(i)result.items[slot]={name:i.name,unlocked:i.unlocked,level:chosen[slot].level,...(i.mod?{mod:i.mod}:{})}}

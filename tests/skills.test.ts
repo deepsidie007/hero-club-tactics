@@ -25,7 +25,7 @@ test("old saves preserve round and HP; scout lasts two rounds and blocks recast"
   assert.equal(view(r, 1).scan.length, 7);
   assert.equal(view(r, 2).scan.length, 0);
   assert.equal(r.units[2].hp, 51);
-  assert.equal(r.units[2].ap, 6);
+  assert.equal(r.units[2].ap, roster[2].ap-2);
   assert.throws(() => play(r, 1, "skill", pos(-1, 0)));
   r.round += 2;
   assert.equal(view(r, 1).scan.length, 0);
@@ -117,3 +117,4 @@ test("two bots can use the core engine across rounds without losing a turn", () 
   }
   assert.ok(s.round >= 5);
 });
+

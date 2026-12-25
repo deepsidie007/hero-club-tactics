@@ -93,6 +93,8 @@ export function damage(
     Math.floor(Math.max(1, Math.floor((a * 40) / (d + 20))) * multiplier),
   );
 }
+// Per-activation AP; indexed by the 12 selectable heroes (not the wolf).
+export const heroActionPoints = [7,5,9,8,8,5,6,7,8,9,8,9] as const;
 export const heroes = [
   {
     id: "iron",
@@ -214,5 +216,5 @@ export const heroes = [
   {id:"night",name:"夜刃·无影",hp:70,atk:9,matk:0,def:5,mdef:5,mov:4,rng:1,spd:105,vis:3},
   {id:"flame",name:"烬羽·赤瞳",hp:73,atk:0,matk:8,def:5,mdef:6,mov:3,rng:3,spd:78,vis:3},
   {id:"mechanic",name:"机枢·墨工",hp:78,atk:7,matk:0,def:7,mdef:6,mov:3,rng:3,spd:82,vis:3},
-].map((hero, i) => ({ ...hero, ...skills[i] }));
+].map((hero, i) => ({ ...hero, ...skills[i], ap:heroActionPoints[i] }));
 
