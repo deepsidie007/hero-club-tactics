@@ -15,7 +15,7 @@ try{
     await route.fulfill({status,contentType:"application/json",body:JSON.stringify(data)});
   });
   await p.goto("http://127.0.0.1:5176/");await p.getByRole("heading",{name:"俱乐部经理登录"}).waitFor();
-  assert.ok(await p.locator(".club-hall-illustration img").evaluate(i=>i.complete&&i.naturalWidth===400));
+  await p.waitForFunction(()=>document.querySelector(".club-hall-illustration img")?.naturalWidth===1536);assert.ok(await p.locator(".club-hall-illustration img").evaluate(i=>i.complete&&i.naturalWidth===1536));
   await p.screenshot({path:"/tmp/hct330-lobby-"+viewport.width+".png"});
   await p.getByLabel("账号").fill("manager");await p.getByLabel("密码").fill("disposable-test");await p.getByRole("button",{name:"登录",exact:true}).click();
   await p.locator(".club-world-card").waitFor();assert.equal(await p.locator(".club-world-card .club-crest").getAttribute("src"),"/art/v330/crest-a.png");assert.ok(await p.locator(".club-world-wallet").getByText("500 G").count());

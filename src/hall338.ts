@@ -26,9 +26,10 @@ export function hallActors(ms:number,reduced=false){
  })
 }
 /** Keep every character within the width. Wider slots crop architecture above the floor;
- * narrower slots add letterboxing rather than cutting off either patrol lane. */
+ * narrower slots allow gentle vertical fit (up to 20%) rather than cutting off either patrol lane. */
 export function hallRect(width:number,height:number,aspect:number){
  const w=Math.max(0,width),h=Math.max(0,height),a=aspect>0?aspect:1.5;
- const artHeight=w/a;
+ const naturalHeight=w/a;
+ const artHeight=Math.max(naturalHeight,Math.min(h,naturalHeight*1.2));
  return {x:0,y:artHeight<h?(h-artHeight)/2:h-artHeight,width:w,height:artHeight};
 }

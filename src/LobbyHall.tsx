@@ -1,6 +1,7 @@
 import React,{useEffect,useRef} from "react";
 import {hallActors,hallPatrols,hallRect} from "./hall338";
-const bg="/art/v338/guild-hall.webp";
+const bg="/art/v347/guild-hall.webp";
+const oldBg="/art/v338/guild-hall.webp";
 const fallback="/art/v330/club-hall.png";
 function loaded(src:string){return new Promise<HTMLImageElement>((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error(src));i.src=src})}
 export default function LobbyHall(){
@@ -18,16 +19,16 @@ export default function LobbyHall(){
    if(cv!.width!==w||cv!.height!==h){cv!.width=w;cv!.height=h;force=true}
    if(!force&&now-lastPaint<1000/30)return;
    lastPaint=now;const c=ctx!;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
-   c.fillStyle="#202b23";c.fillRect(0,0,w,h);
+   c.fillStyle="#17291f";c.fillRect(0,0,w,h);
    const r=hallRect(w,h,scene.naturalWidth/scene.naturalHeight);
    c.drawImage(scene,r.x,r.y,r.width,r.height);
    // Subtle warm atmospheric illumination, no game-state effects.
    const glow=c.createRadialGradient(w*.5,Math.max(0,r.y+r.height*.57),0,w*.5,Math.max(0,r.y+r.height*.57),w*.52);
    glow.addColorStop(0,"rgba(255,202,119,"+(media.matches ? .025 : .025+.008*Math.sin(elapsed/590)) +")");glow.addColorStop(1,"rgba(255,202,119,0)");
    c.fillStyle=glow;c.fillRect(0,0,w,h);
-   // Match the two painted wall sconces with restrained local flicker.
-   for(const [i,fx] of [.226,.774].entries()){
-    const gx=r.width*fx,gy=r.y+r.height*.275,rad=r.width*.092;
+   // Match the new painting’s two wall sconces and two table candles.
+   for(const [i,[fx,fy,scale]] of [[.24,.16,.08],[.809,.16,.08],[.407,.409,.045],[.613,.409,.045]].entries()){
+    const gx=r.x+r.width*fx,gy=r.y+r.height*fy,rad=r.width*scale;
     if(gy+rad<0||gy-rad>h)continue;
     const light=c.createRadialGradient(gx,gy,0,gx,gy,rad);
     const intensity=media.matches ? .075 : .075+.025*Math.sin(elapsed/135+i)+.009*Math.sin(elapsed/67+i*3);
@@ -63,8 +64,8 @@ export default function LobbyHall(){
   function start(){stop();if(disposed||!scene||document.hidden||!cv!.clientWidth||!cv!.clientHeight)return;paint(performance.now(),true);if(!media.matches)frame=requestAnimationFrame(tick)}
   const resize=new ResizeObserver(start);resize.observe(cv);
   document.addEventListener("visibilitychange",start);media.addEventListener("change",start);
-  Promise.all([loaded(bg),...hallPatrols.map(p=>loaded("/art/v327/atlas/"+p.key+".png"))]).then(([background,...sprites])=>{if(disposed)return;scene=background;atlases=sprites;start()}).catch(()=>{/* static image fallback remains visible */});
+  Promise.all([loaded(bg).catch(()=>loaded(oldBg)),...hallPatrols.map(p=>loaded("/art/v327/atlas/"+p.key+".png"))]).then(([background,...sprites])=>{if(disposed)return;scene=background;atlases=sprites;start()}).catch(()=>{/* static image fallback remains visible */});
   return()=>{disposed=true;stop();resize.disconnect();document.removeEventListener("visibilitychange",start);media.removeEventListener("change",start)}
  },[]);
- return <div className="club-hall-illustration hall338"><img src={fallback} alt="" aria-hidden="true"/><canvas ref={ref} role="img" aria-label="像素风动态俱乐部大厅，四名英雄待机呼吸和来回巡游"/></div>
+ return <div className="club-hall-illustration hall338"><img src={bg} onError={e=>{const img=e.currentTarget;if(img.getAttribute("src")===bg)img.src=oldBg;else if(img.getAttribute("src")===oldBg)img.src=fallback}} alt="" aria-hidden="true"/><canvas ref={ref} role="img" aria-label="像素风动态俱乐部大厅，四名英雄待机呼吸和来回巡游"/></div>
 }

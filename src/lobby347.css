@@ -1,0 +1,110 @@
+/* V3.0.47: approved forest-green / antique-gold lobby. Scoped to the home screen. */
+.club-lobby.lobby336.lobby347 {
+ --club-bg:#12261e;--club-panel:#193027;--club-deep:#10241d;--club-edge:#9e8754;
+ --club-gold:#e9c77e;--club-text:#f2e5c6;--club-muted:#bdc9b4;
+ --lobby-gold:#caac68;--lobby-heading:#f6d899;
+ background:radial-gradient(ellipse at 30% 0,#243d30 0%,#152c23 43%,#0b2019 100%);
+ padding:clamp(9px,1.25vw,23px);gap:clamp(8px,1.6vh,15px);
+}
+.lobby347 .club-topbar{position:relative;isolation:isolate;padding-bottom:11px;border-bottom:1px solid #b99b5b;box-shadow:0 2px #0a1711;}
+.lobby347 .club-topbar::after{content:"";position:absolute;right:0;left:0;bottom:-3px;height:1px;background:linear-gradient(90deg,#e3c17a,transparent 40%,#e3c17a80);pointer-events:none}
+.lobby347 .club-brand{gap:12px}
+.lobby347 .club-brand h1,.lobby347 .lobby-scene-caption336 h2,.lobby347 .club-section-heading h2,.lobby347 .club-world-card h2,.lobby347 .club-login h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:800;color:var(--lobby-heading);text-shadow:0 2px 2px #06160f;letter-spacing:.045em}
+.lobby347 .club-brand small{color:#d9bc7c;letter-spacing:.16em;font-size:clamp(9px,.75vw,13px)}
+.lobby347 .club-brand .club-crest{width:clamp(38px,3.45vw,58px);height:clamp(38px,3.45vw,58px);filter:drop-shadow(0 2px 2px #07150e)}
+.lobby347 .club-manager span{color:#f4e5c3}
+.lobby347 .lobby-board336{gap:clamp(10px,1.1vw,18px)}
+.lobby347 .lobby-scene336,.lobby347 .lobby-side336{border:1px solid #c0a065;border-radius:5px 5px 4px 4px;box-shadow:0 3px 0 #081711,0 0 0 1px #080f0b,inset 0 0 0 2px #6b633d48}
+.lobby347 .lobby-scene336{background:#10261d}
+.lobby347 .lobby-side336{background:linear-gradient(145deg,#1d3429,#11271e 78%);padding:clamp(10px,1.25vw,20px)}
+.lobby347 .lobby-scene-caption336{background:linear-gradient(110deg,#1e382b,#13291f);border-top:1px solid #b89c5a;padding:clamp(10px,1.2vw,20px);min-height:0}
+.lobby347 .lobby-scene-caption336 h2{margin:0;font-size:clamp(21px,2vw,34px);white-space:nowrap}
+.lobby347 .lobby-scene-caption336 p{font-size:clamp(10px,1vw,14px);color:#c6c1a4}
+.lobby347 .lobby-world-picker336 select,.lobby347 .club-login input{background:#10271e;border:1px solid #9c8855;border-radius:4px;color:#f4e6c5;box-shadow:inset 0 1px 3px #071910}
+.lobby347 .club-world-card{position:relative;justify-content:flex-start;background:linear-gradient(140deg,#23392e,#142b21 74%);border:1px solid #8c815b!important;border-top:3px solid #87c5d4!important;border-radius:6px;box-shadow:inset 0 0 0 1px #091b13,0 3px 6px #0819103b;gap:clamp(8px,1.1vh,13px)}
+.lobby347 .club-world-card[data-club-slot="2"]{border-top-color:#d99480!important}
+.lobby347 .club-world-card header{background:radial-gradient(ellipse at 0 40%,#33524580,transparent 75%);padding:clamp(5px,1vh,11px) 3px clamp(8px,1.2vh,14px);border-bottom:1px solid #a38e5e85}
+.lobby347 .club-world-card header .club-crest{width:clamp(40px,4.6vw,75px);height:clamp(40px,4.6vw,75px);filter:drop-shadow(0 3px 2px #07150e)}
+.lobby347 .club-world-card header h2{font-size:clamp(19px,2.1vw,31px);line-height:1.15}
+.lobby347 .club-world-card header small{color:#c5c7ac}
+.lobby347 .club-world-wallet>div{background:linear-gradient(#122a20,#10241c);border:1px solid #9b8858;border-radius:4px;box-shadow:inset 0 1px 2px #07190f;padding:clamp(7px,1.1vh,13px) 9px}
+.lobby347 .club-world-wallet strong{font-size:clamp(18px,1.7vw,27px);font-family:Georgia,serif;color:#f6d88d;line-height:1.02}
+.lobby347 .club-world-wallet small{color:#c9c8aa}
+.lobby347 .club-world-actions{gap:clamp(6px,.9vh,10px)}
+.lobby347 .club-world-actions button{justify-content:center;min-height:clamp(37px,5vh,52px);font-size:clamp(12px,1vw,15px);text-align:center;padding:6px;line-height:1.25}
+.lobby347 .club-world-actions .campus-entry333,.lobby347 .club-world-actions button:last-child{font-size:clamp(14px,1.25vw,20px)}
+.lobby347 .world-delete335{margin-top:auto;padding-top:8px}
+.lobby347 .lobby-world-buttons336{padding-top:4px}
+.lobby347 button:not(.club-primary):not(.campus-entry333):not(.world-delete-button335){background:linear-gradient(180deg,#334a35 0%,#21392c 48%,#182e23 100%);border:1px solid #aa915a;color:#f1ddb3;box-shadow:inset 0 1px #e4c58735,inset 0 -2px #0a1a12,0 2px #071910;border-radius:4px}
+.lobby347 button:not(.club-primary):not(.campus-entry333):not(.world-delete-button335):hover:enabled{background:linear-gradient(#466248,#294536);border-color:#ecd08c;color:#fff0cd}
+.lobby347 button.club-primary,.lobby347 .club-world-actions .campus-entry333{color:#251d10;background:linear-gradient(180deg,#fff0bc 0%,#e7c17a 16%,#d1a657 53%,#bf924b 91%,#f0ce83 100%);border:1px solid #ffdfa1;box-shadow:inset 0 0 0 2px #f8d89470,0 2px 0 #6f5128,0 4px 6px #09150c50;border-radius:4px;font-weight:750;text-shadow:0 1px #ffe2a25e}
+.lobby347 button.club-primary:hover:enabled,.lobby347 .club-world-actions .campus-entry333:hover:enabled{background:linear-gradient(#fff4cb,#edca82);color:#201a0e}
+.lobby347 button:active:enabled{transform:translateY(1px)}
+.lobby347 button:disabled{opacity:.54;cursor:not-allowed}
+.lobby347 .world-delete-button335{border-color:#b57d61;border-radius:4px;background:linear-gradient(#633d33,#462921);color:#ffe4d0}
+.lobby347 .lobby-dock336 button{min-height:clamp(44px,7vh,70px);font-size:clamp(14px,1.35vw,21px);font-weight:750;gap:clamp(6px,1.1vw,15px);text-shadow:0 2px #091810;padding:clamp(7px,1.05vh,13px)}
+.lobby347 .lobby-dock336 .club-icon{width:clamp(28px,3.1vw,45px);height:clamp(28px,3.1vw,45px);filter:drop-shadow(1px 2px 0 #08170f)}
+.lobby347 .club-login,.lobby347 .lobby-dialog336{background:linear-gradient(140deg,#253c30,#142a1f);border-color:#b19559;color:#f1e2be}
+.lobby347 .club-login{padding:clamp(15px,2vw,28px);box-shadow:0 3px #071a12,inset 0 0 0 2px #b99c5b24}
+.lobby347 .lobby-dialog-inner336>header{border-color:#947d4a}
+.lobby347 .lobby-dialog-inner336>header h2{color:var(--lobby-heading)}
+.lobby347 .lobby-empty336{background:#11291f;border-color:#93804e}
+.lobby347 .hall338::after{box-shadow:inset 0 0 0 1px #f0d39b4a,inset 0 0 30px #10181138}
+@media(min-width:1050px) and (min-height:820px){
+ .lobby347 .lobby-scene-caption336>div{display:flex;gap:17px;align-items:center;min-width:0}
+ .lobby347 .lobby-scene-caption336 p{margin:0;border-left:1px solid #ad965966;padding-left:16px}
+ .lobby347 .lobby-scene-caption336 button{min-height:44px}
+}
+@media(min-width:801px) and (max-height:820px){
+ .lobby347 .club-world-card{gap:6px}
+ .lobby347 .club-world-card header{padding:3px 2px 7px}
+ .lobby347 .club-world-card header .club-crest{width:43px;height:43px}
+ .lobby347 .club-world-card header h2{font-size:19px}
+ .lobby347 .club-world-wallet>div{padding:5px 7px}
+ .lobby347 .club-world-actions{gap:5px}
+ .lobby347 .club-world-actions button{min-height:32px;padding:5px}
+ .lobby347 .club-world-actions .campus-entry333,.lobby347 .club-world-actions button:last-child{font-size:14px}
+ .lobby347 .world-delete335{padding-top:4px}
+ .lobby347 .lobby-dock336 button{min-height:42px;padding:5px}
+}
+@media(max-width:800px){
+ .club-lobby.lobby336.lobby347{padding:9px;gap:7px}
+ .lobby347 .club-brand{gap:6px}
+ .lobby347 .club-brand h1{font-size:clamp(14px,4.3vw,22px);letter-spacing:.015em}
+ .lobby347 .club-brand .club-crest{width:30px;height:30px}
+ .lobby347 .club-brand small{font-size:9px;letter-spacing:.04em}
+ .lobby347 .club-topbar{padding-bottom:7px}
+ .lobby347 .lobby-scene-caption336{padding:6px 9px}
+ .lobby347 .lobby-scene-caption336 h2{font-size:19px}
+ .lobby347 .lobby-scene-caption336 p{font-size:10px}
+ .lobby347 .lobby-side336{padding:8px}
+ .lobby347 .club-world-card{gap:6px;padding:8px!important}
+ .lobby347 .club-world-card header{padding:4px 2px 6px}
+ .lobby347 .club-world-card header .club-crest{width:38px;height:38px}
+ .lobby347 .club-world-card header h2{font-size:18px}
+ .lobby347 .club-world-wallet>div{padding:5px}
+ .lobby347 .club-world-wallet strong{font-size:17px}
+ .lobby347 .club-world-actions{gap:5px}
+ .lobby347 .club-world-actions button{font-size:11px;min-height:31px;padding:4px;justify-content:flex-start}
+ .lobby347 .club-world-actions .campus-entry333,.lobby347 .club-world-actions button:last-child{font-size:12px;justify-content:center}
+ .lobby347 .world-delete335{padding-top:5px}
+ .lobby347 .lobby-dock336 button{font-size:11px;min-height:45px;gap:3px;padding:4px 1px}
+ .lobby347 .lobby-dock336 .club-icon{width:25px;height:25px}
+}
+@media(max-width:800px) and (max-height:730px){
+ .club-lobby.lobby336.lobby347{padding:7px;gap:5px}
+ .lobby347 .lobby-side336{padding:6px}
+ .lobby347 .lobby-scene-caption336{padding:5px 8px}
+ .lobby347 .lobby-scene-caption336 h2{font-size:17px}
+ .lobby347 .club-world-card{gap:4px;padding:6px!important}
+ .lobby347 .club-world-card header{padding:1px 1px 4px}
+ .lobby347 .club-world-card header .club-crest{width:32px;height:32px}
+ .lobby347 .club-world-card header h2{font-size:16px}
+ .lobby347 .club-world-wallet>div{padding:3px}
+ .lobby347 .club-world-actions button{min-height:28px;padding:3px}
+}
+@media(prefers-reduced-motion:reduce){.lobby347 button{transition:none}}
+/* Give the hall extra room on tall handheld screens; short screens keep the compact mode. */
+@media(max-width:800px) and (min-height:780px){
+ .lobby347 .lobby-board336{grid-template-rows:minmax(0,.92fr) minmax(0,2fr)}
+}

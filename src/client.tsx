@@ -18,6 +18,7 @@ import "./world335.css";
 import "./lobby336.css";
 import "./module337.css";
 import "./hall338.css";
+import "./lobby347.css";
 async function api(path: string, data?: object) {
   const r = await fetch(
     "/api/" + path,
@@ -32,6 +33,9 @@ async function api(path: string, data?: object) {
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "请求失败");
   return j;
+}
+function LobbyDockIcon({kind,fallback}:{kind:string;fallback:string}){
+  return <img className="club-icon pixel-art" src={"/art/v347/dock-"+kind+".png"} alt="" aria-hidden="true" onError={e=>{const i=e.currentTarget;const old="/art/v330/"+fallback+".png";if(i.getAttribute("src")!==old)i.src=old}}/>;
 }
 function LobbyDialog({title,close,busy,children}:{title:string;close:()=>void;busy?:boolean;children:React.ReactNode}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -119,9 +123,9 @@ function App() {
     );
   const openSolo=()=>{history.replaceState(null,"","?solo=1");open(solo)};
   return (
-    <main className="club-lobby lobby336">
+    <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.46</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.47</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
@@ -150,10 +154,10 @@ function App() {
         </div>
       </div>
       <nav className="lobby-dock336" aria-label="游戏功能">
-        <button onClick={()=>open({heroGallery:true})}><ClubIcon kind="book"/><span>英雄收藏馆</span></button>
-        <button onClick={()=>open({heroTree:true})}><ClubIcon kind="flag"/><span>英雄科技树</span></button>
-        <button onClick={()=>showSetup("book")}><ClubIcon kind="helmet"/><span>战术图鉴</span></button>
-        <button onClick={()=>open({balanceLab:true})}><ClubIcon kind="forge"/><span>平衡报告</span></button>
+        <button onClick={()=>open({heroGallery:true})}><LobbyDockIcon kind="codex" fallback="book"/><span>英雄收藏馆</span></button>
+        <button onClick={()=>open({heroTree:true})}><LobbyDockIcon kind="flag" fallback="flag"/><span>英雄科技树</span></button>
+        <button onClick={()=>showSetup("book")}><LobbyDockIcon kind="helmet" fallback="helmet"/><span>战术图鉴</span></button>
+        <button onClick={()=>open({balanceLab:true})}><LobbyDockIcon kind="balance" fallback="forge"/><span>平衡报告</span></button>
       </nav>
       {!setup&&!deleteTarget&&(error||notice)&&<div className="lobby-toast336" role={error?"alert":"status"}><span>{error||notice}</span><button aria-label="关闭提示" onClick={()=>{E("");Notice("")}}>×</button></div>}
       {setup&&<LobbyDialog title={setup==="create"?"创建世界":setup==="join"?"加入好友世界":"战术图鉴"} close={closeSetup} busy={busy}>
