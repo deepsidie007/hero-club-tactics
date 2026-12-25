@@ -1,3 +1,4 @@
+import {FeatureGlow346} from "./FeatureGlow346";
 import WebGLBattleLayer,{type RendererStatus} from "./WebGLBattleLayer";
 import {RouteMotion,StatusAura} from "./CombatVisual332";
 import {effectDensity} from "./combatVisual332";
@@ -123,6 +124,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {t.zone&&<g pointerEvents="none" data-altar-cell={core?"core":"ring"}>
             <polygon points={hex} fill="#e4b751" fillOpacity=".12" stroke="#dabc72" strokeWidth="1.8"/>
             {mode==="art"&&<ObjectArt kind={core?"altarCore":"altar"} size={core?52:38} x={core?-26:-19} y={core?-30:-21}/>}
+            {mode==="art"&&ambient&&!reduced&&core&&<FeatureGlow346 kind="altar"/>}
             {ambient&&<g className="altar-glow env-altar" style={{animationDelay:(tileVariant(t.q,t.r)*.17)+"s"}}><circle r={core?24:16} fill="none" stroke="#ffe5a4" strokeWidth={core?2:1.4} strokeDasharray="5 4"/>{core&&<><path d="M0 -30V-22M-24 0H-18M24 0H18M0 22V28" stroke="#fff0bd" strokeWidth="2"/><rect x="-2" y="-34" width="4" height="4" fill="#fff0bd" className="env-beacon"/></>}</g>}
           </g>}
           {s.zones?.filter(z=>z.cells.includes(k)).map(z=><polygon key={z.kind+z.side} points={hex} fill={z.kind==="fire"?"#df751f":z.kind==="wood"?"#74d783":z.kind==="ice"?"#8fe7ff":z.kind==="ball"?"#e175fc":"#ae89ed"} fillOpacity=".2" stroke={z.kind==="fire"?"#ffb14b":z.kind==="wood"?"#8be891":z.kind==="ice"?"#afeaff":z.kind==="ball"?"#f9abff":"#cba8fc"} strokeWidth="2" strokeDasharray="4 4"/>)}
@@ -137,6 +139,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
           {f&&<g pointerEvents="none">
             <g opacity={f.kind==="spring"&&(f.readyRound??1)>s.round ? .65 : 1}><ObjectArt kind={f.kind==="wall"?wallArt(f.hp??0,f.maxHP??24):f.kind}/></g>
+            {mode==="art"&&ambient&&!reduced&&(f.kind==="portal"||f.kind==="spring"&&(f.readyRound??1)<=s.round)&&<FeatureGlow346 kind={f.kind}/>}
             {f.kind==="portal"&&ambience&&<g className="portal-ready" data-feature-state="portal"><ellipse cy="10" rx="23" ry="12" fill="none" stroke="#a5fff1" strokeWidth="2" strokeDasharray="5 5"/><path d="M-8 -7V-20M8 -7V-20M0 -5V-25" stroke="#a5fff1" strokeWidth="1.5" strokeDasharray="3 5" className="env-portal-flow"/></g>}{f.kind==="trap"&&<g data-feature-state="trap"><path d="M-28 -21L-18 -21 -23 -11Z M18 -21H28L23 -11Z" fill="#ffb16e" stroke="#422a23" strokeWidth="1.2"/></g>}{f.kind==="spring"&&<g data-feature-state={(f.readyRound??1)>s.round?"cooldown":"ready"}>{ambience&&(f.readyRound??1)<=s.round&&<g className="env-spring"><path d="M-10 1L-5 -7M10 1L5 -7M0 -1V-11" stroke="#b1ffc8" strokeWidth="2" strokeDasharray="2 4"/></g>}<circle cx="21" cy="-20" r="8" fill={(f.readyRound??1)>s.round?"#526b6d":"#267f61"} stroke="#b1ffc8" strokeWidth="1.5"/><path d="M17 -20H25M21 -24V-16" stroke="#dcffe5" strokeWidth="2"/></g>}{f.kind==="wall"&&!!f.hp&&<><rect x="-17" y="18" width="34" height="5" fill="#172026"/><rect x="-16" y="19" width={32*Math.min(1,f.hp/(f.maxHP??24))} height="3" fill="#e0b57a"/><text y="-25" textAnchor="middle" fill="#fff3ca" className="map-tile-label" fontSize="11">{f.hp}</text></>}
             {f.kind==="spring"&&(f.readyRound??1)>s.round&&<text y="-25" textAnchor="middle" className="map-tile-label" fill="#a9dfdb" fontSize="12">{f.readyRound!-s.round}轮</text>}
             {mode==="tactical"&&!u&&<text y="29" textAnchor="middle" className="map-tile-label" fontSize="11" fill="#fff3ca">{fname}</text>}

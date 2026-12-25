@@ -462,3 +462,50 @@ main.immersive-battle {
 .skill-title345,.tree-name:has(.skill-icon345){display:flex;align-items:center;gap:6px;min-width:0}
 .tree-name .skill-icon345{width:23px;height:23px}
 @media(max-width:700px){.tree-name .skill-icon345{width:18px;height:18px}.skill-icon345{width:23px;height:23px}}
+/* V3.0.46 — vertical shared trunk and chronological parallel branches. */
+.hero-tree-vertical346{container-type:inline-size}
+.hero-tree-vertical346 .tree-layout346{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+.hero-tree-vertical346 .tree-flow346{min-width:0;max-width:720px;width:100%;margin:auto}
+.hero-tree-vertical346 .tree-trunk{display:flex;flex-direction:column;gap:0;width:min(100%,320px);margin:auto}
+.hero-tree-vertical346 .tree-arrow,.hero-tree-vertical346 .tree-down{position:relative;display:block;height:20px;width:2px;background:#a1a880;border:0;margin:0 auto;flex:none}
+.hero-tree-vertical346 .tree-arrow:after,.hero-tree-vertical346 .tree-down:after{content:"";position:absolute;top:auto;right:auto;bottom:-2px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom:0;border-top-color:#a1a880}
+.hero-tree-vertical346 .tree-node{position:relative;margin:0;min-height:78px;gap:3px}
+.hero-tree-vertical346 .tree-node .tree-level{color:#e5c98b;font-weight:600}
+.hero-tree-vertical346 .tree-node .tree-name{width:100%;display:flex;align-items:center;gap:7px}
+.hero-tree-vertical346 .tree-node .tree-name .skill-icon345{width:29px;height:29px}
+.hero-tree-vertical346 .tree-fork{height:29px;width:50%;border-bottom-color:#a1a880;margin:0 auto}
+.hero-tree-vertical346 .tree-fork i{border-color:#a1a880!important}
+.hero-tree-vertical346 .tree-branches{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:10px}
+.hero-tree-vertical346 .tree-branch{display:flex;flex-direction:column;padding:9px}
+.hero-tree-vertical346 .tree-branch header{min-height:46px;align-items:center;flex-wrap:wrap}
+.hero-tree-vertical346 .tree-branch .tree-select{margin:0 0 8px;min-height:37px;padding:5px;font-size:12px}
+.hero-tree-vertical346 .tree-branch .tree-node{min-height:94px}
+.hero-tree-vertical346 .tree-detail{margin:0!important;min-width:0;flex-direction:column}
+.hero-tree-vertical346 .tree-meta{flex-direction:row;flex-wrap:wrap}
+@container (min-width: 690px){
+ .hero-tree-vertical346 .tree-layout346{grid-template-columns:minmax(0,1.45fr) minmax(220px,1fr)}
+ .hero-tree-vertical346 .tree-detail{position:sticky;top:8px}
+}
+@container (max-width: 689px){
+ .hero-tree-vertical346 .tree-detail{grid-row:1}
+}
+@container (max-width: 390px){
+ .hero-tree-vertical346 .tree-trunk{width:80%}
+ .hero-tree-vertical346 .tree-branches{gap:6px}
+ .hero-tree-vertical346 .tree-branch{padding:6px}
+ .hero-tree-vertical346 .tree-branch header{min-height:50px}
+ .hero-tree-vertical346 .tree-branch .tree-node{min-height:100px}
+ .hero-tree-vertical346 .tree-node .tree-name{font-size:12px;gap:4px;flex-wrap:wrap}
+ .hero-tree-vertical346 .tree-node .tree-name .skill-icon345{width:20px;height:20px}
+}
+.equipment-icon346{display:inline-block;width:28px;height:28px;flex:none;background-size:600% 600%;background-repeat:no-repeat;image-rendering:pixelated;border:1px solid #9c8a64;box-sizing:border-box;border-radius:2px;vertical-align:middle}
+.econ-icon .equipment-icon346{width:100%;height:100%;border:none}
+.club-gear-label .equipment-icon346{width:34px;height:34px}
+.feature-mote346{animation:feature-mote346 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.feature-ripple346{animation:feature-ripple346 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes feature-mote346{0%{opacity:0;transform:translateY(5px)}25%{opacity:.85}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes feature-ripple346{0%{opacity:0;transform:scale(.65)}20%{opacity:.7}100%{opacity:0;transform:scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.feature-glow346{display:none}}
+/* Override the battle/management module's generic section flex layout. */
+.hero-tree.hero-tree-vertical346{display:block!important;width:100%;box-sizing:border-box}
+.hero-tree-vertical346 .tree-layout346{width:100%}

@@ -1,3 +1,4 @@
+import {EquipmentIcon} from "./EquipmentIcon346";
 import HeroTree from "./HeroTree";
 import MatchReport from "./MatchReport";
 import {gearOf,gearActions,skillCost,isSpell,slots} from "./equipment";
@@ -523,7 +524,7 @@ export function Practice({ world, exit, api }: any) {
           </div>
           {detailed.id!==8&&<div className="ability"><b className="skill-title345"><SkillIcon id={detailed.id}/>{(roster[detailed.id] as any).core}</b><p>{help[detailed.id]}</p><small>{costs[detailed.id]} AP · 冷却 {detailed.cd||0}</small></div>}
           {detailed.id!==8&&<HeroTree key={detailed.id} id={detailed.id} progress={detailed.build??{level:unitLevel(detailed),route:null}}/>}
-          {detailed.id!==8&&detailed.build?.equipment&&<div className="ability"><b>装备 · {gearOf(detailed).score}/100</b>{slots.map(slot=>{const g=detailed.build.equipment.items[slot];return <p key={slot}>{slot}：{g?g.name+" +"+g.level:"未穿戴"}</p>})}<small>{gearOf(detailed).effects.join(" · ")}</small>{detailed.build.equipment.medkit&&<p>应急药包：{detailed.gearUsed?.["药包"]?"已使用":"可用"}</p>}</div>}
+          {detailed.id!==8&&detailed.build?.equipment&&<div className="ability"><b>装备 · {gearOf(detailed).score}/100</b>{slots.map(slot=>{const g=detailed.build.equipment.items[slot];return <p key={slot} className="skill-title345"><EquipmentIcon name={g?.name} slot={slot}/>{slot}：{g?g.name+" +"+g.level:"未穿戴"}</p>})}<small>{gearOf(detailed).effects.join(" · ")}</small>{detailed.build.equipment.medkit&&<p>应急药包：{detailed.gearUsed?.["药包"]?"已使用":"可用"}</p>}</div>}
           <p>{statuses(detailed)}</p>
         </article>
       </div>}
