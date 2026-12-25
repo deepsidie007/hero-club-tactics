@@ -8,11 +8,12 @@ import HeroTree from "./HeroTree";
 import {treeHeroIds,treeState} from "./heroTree";
 import {directionLabels,radarAxes,radarMax,galleryStats,skillNodes,skillGeometry,keyOf,hexArea,type Axial} from "./heroGallery";
 import {slots,gearSummary} from "./equipment";
+import {EquipmentIcon} from "./EquipmentIcon346";
 import {blankPoints,type HeroBuild} from "./growth";
 import {CareerContent} from "./CareerPanel";
 const poses:[Pose,string][]=[["idle","待机"],["walk","移动"],["attack","攻击"],["cast","施法"],["hurt","受击"],["death","阵亡"]];
 type Tab="属性"|"技能"|"装备"|"科技树"|"履历";
-type Context={build?:HeroBuild;level?:number;owner?:number;ownerName?:string;data?:any;onTrain?:()=>void;onGear?:()=>void;onCareer?:()=>void;formal?:boolean};
+type Context={build?:HeroBuild;level?:number;owner?:number;ownerName?:string;data?:any;onTrain?:()=>void;onGear?:(slot?:typeof slots[number])=>void;onCareer?:()=>void;formal?:boolean};
 function AnimationStage({id}:{id:number}){
  const [pose,P]=useState<Pose>("idle"),[dir,D]=useState(0),[replay,R]=useState(0),[wolf,W]=useState(false);
  const shown=wolf&&id===1?8:id;
@@ -44,9 +45,9 @@ function Skills({id,build}:{id:number;build?:HeroBuild}){
 function GearSlots({id,context}:{id:number;context?:Context}){
  const build=context?.build,hidden=context?.owner!==undefined&&!build,s=build?gearSummary(id,build.equipment):null;
  return <><p>{hidden?"对手配装未公开，不显示装备细节。":build?"当前存档配装 · 只读":"图鉴基础模板 · 未配置装备"}</p>
- <div className="gallery-gear-grid">{slots.map(slot=>{const item=build?.equipment?.items?.[slot];return <div key={slot}><ClubIcon kind={slotArt(slot)}/><div><small>{slot}</small><strong>{hidden?"未公开":item?item.name:"未装备"}</strong>{item&&<small>强化 +{item.level} / 已解锁 +{item.unlocked}</small>}</div></div>})}</div>
+ <div className="gallery-gear-grid">{slots.map(slot=>{const item=build?.equipment?.items?.[slot];return <div key={slot}><EquipmentIcon name={hidden?undefined:item?.name} slot={slot}/><div><small>{slot}</small><strong>{hidden?"未公开":item?item.name:"未装备"}</strong>{item&&<small>强化 +{item.level} / 已解锁 +{item.unlocked}</small>}{context?.onGear&&context.formal&&<button onClick={()=>context.onGear?.(slot)} aria-label={"配置"+slot}>配置</button>}</div></div>})}</div>
  {s&&<p>装备评分 {s.score}/100 · {s.effects.length?s.effects.join("、"):"无额外装备特效"}{build?.equipment?.medkit?" · 应急药包":""}</p>}
- {context?.onGear&&<button onClick={context.onGear}>{context.formal?"仓库配装":"模拟配装"}</button>}</>
+ {context?.onGear&&<button onClick={()=>context.onGear?.()}>{context.formal?"仓库配装":"模拟配装"}</button>}</>
 }
 export function HeroDetail({id,context,close,onNavigate}:{id:number;context?:Context;close:()=>void;onNavigate?:(id:number)=>void}){
  const dialog=useRef<HTMLDialogElement>(null),[tab,T]=useState<Tab>("属性"),[level,L]=useState(1),[route,R]=useState<0|1|null>(null);

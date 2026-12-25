@@ -16,10 +16,11 @@ export function seasonOverview(state:Season|null|undefined,side:Side){
 }
 export function clubOverview(row:any,enabled:boolean){
  const side=(row.slot-1) as Side,balance=cents(row.operating),frozen=Number(row.frozen);
+ const official=seasonOverview(row.official,side);
  return {name:row.name,club:row.club,slot:row.slot,players:Number(row.players),formalEnabled:enabled,
  wallet:{balance,frozen,available:balance-frozen,draft:Number(row.draft),fragments:Number(row.fragments),cores:Number(row.cores),items:Number(row.items),listed:Number(row.listed)},
  facilityTest:facilityTrialSnapshot(row.facility_levels??{},row.facility_history??[]),
- trial:seasonOverview(row.trial,side),formal:enabled?seasonOverview(row.official,side):null,asOf:Date.now()};
+ trial:seasonOverview(row.trial,side),permanent:{exists:official.exists,phase:official.phase,heroes:official.heroes},formal:enabled?official:null,asOf:Date.now()};
 }
 export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
  return async(q:Request,r:Response)=>{
@@ -32,11 +33,11 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     (SELECT COALESCE(sum(a.high),0) FROM economy_auctions a WHERE a.world_id=w.id AND a.leader_id=c.id AND a.state='open') AS frozen,
     (SELECT count(*)::int FROM economy_items i WHERE i.world_id=w.id AND i.owner_id=c.id AND i.state='owned') AS items,
     (SELECT count(*)::int FROM economy_listings l WHERE l.world_id=w.id AND l.seller_id=c.id AND l.state='open') AS listed,
-    t.state AS trial,${enabled?"f.state":"NULL::jsonb"} AS official, ${facilityTrialColumns}
+    t.state AS trial,f.state AS official, ${facilityTrialColumns}
     FROM worlds w JOIN clubs c ON c.world_id=w.id JOIN wallets wa ON wa.club_id=c.id
     LEFT JOIN economy_materials m ON m.club_id=c.id
     LEFT JOIN season_trials_314 t ON t.world_id=w.id
-    ${enabled?"LEFT JOIN formal_seasons_315 f ON f.world_id=w.id":""}
+    LEFT JOIN formal_seasons_315 f ON f.world_id=w.id
     WHERE w.id=$1 AND c.user_id=$2 AND w.deleted_at IS NULL`,[q.params.id,u.id]);
   if(!result.rows[0])return r.status(404).json({error:"世界不存在或你不属于该世界"});
   return r.json(clubOverview(result.rows[0],enabled));

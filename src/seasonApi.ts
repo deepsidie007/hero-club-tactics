@@ -17,7 +17,7 @@ class Reject extends Error{}
 export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season"|"recruit"|"battle"|"replay",formal=false){
  const states=formal?"formal_seasons_315":"season_trials_314",requests=formal?"formal_requests_315":"season_trial_requests_314",events=formal?"formal_events_315":"season_trial_events_314";
  return async(q:Request,r:Response)=>{
- if(formal&&!formalEnabled())return r.status(403).json({error:"正式赛事仍在验收，暂未开放"});
+ if(formal&&kind!=="recruit"&&!formalEnabled())return r.status(403).json({error:"正式赛事仍在验收，暂未开放"});
  const u=await user(q);if(!u)return r.status(401).json({error:"请登录"});
  if(!uuid(q.params.id))return r.status(404).json({error:"世界不存在"});
  const world=q.params.id,c=await db.connect(),one=async(sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
@@ -90,8 +90,8 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
    await c.query(`UPDATE ${states} SET state=$2 WHERE world_id=$1`,[world,JSON.stringify(s)]);
   }
   const v=seasonView(s,side,kind==="season"||kind==="recruit");
-  let result:any={...v,clubs,formalLocked:!formal,formal};
-  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?h:{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal,formal,locked:!!s.current};}
+  let result:any={...v,clubs,formalLocked:!formal||!formalEnabled(),formal};
+  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?h:{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
   if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,version:1000000+s.version};}}
   await c.query("COMMIT");return r.json(result);
  }catch(e){await c.query("ROLLBACK");if(e instanceof Reject)return r.status(422).json({error:e.message});throw e;}finally{c.release();}

@@ -1,5 +1,5 @@
 import {applyTrade,lockedByOffer} from "./trade.js";
-import {blankPoints,validBuild,growthCosts,type HeroBuild,type Attribute,attributes} from "./growth.js";
+import {blankPoints,validBuild,trainingCost,type HeroBuild} from "./growth.js";
 import {validLoadout} from "./equipment.js";
 export type Side=0|1;
 export type Signed={id:number;owner:Side;price:number;build:HeroBuild;played:number;history:{side:Side;price:number;at:number;tradeId?:string;exchangeHero?:number;cash?:number;cashPayer?:Side}[]};
@@ -53,10 +53,8 @@ function skip(s:Recruit,now:number){s.nominee=other(s.nominee);s.deadline=now+da
 export function train(s:Recruit,h:Signed,b:HeroBuild){
  if(!validBuild(h.id,b)||b.equipment!==undefined)throw Error("成长配置无效");
  const old=h.build;if(b.level<old.level)throw Error("不能降级");
- let fee=growthCosts[b.level-1]-growthCosts[old.level-1];
- if(attributes.some(k=>b.points[k]<old.points[k]||(b.wolf?.[k]??0)<(old.wolf?.[k]??0)))fee+=30;
- if(old.route!==null&&b.route!==old.route)fee+=50;
- if(s.cash[h.owner]<fee)throw Error("测试经营资金不足");
+ const fee=trainingCost(old,b).total;
+ if(s.cash[h.owner]<fee)throw Error("经营资金不足");
  s.cash[h.owner]=Math.round((s.cash[h.owner]-fee)*100)/100;h.build={...b,...(old.equipment?{equipment:old.equipment}:{})};s.log.push("培养 #"+h.id+" · "+fee+"G");
 }
 export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recruit{

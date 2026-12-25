@@ -16,7 +16,7 @@ export function ClubWorldCard({world:w,open,onDelete,busy=false}:{world:any;open
    <button onClick={()=>open({...w,economy:true})}><ClubIcon kind="forge"/>进入俱乐部 · 装备经营</button>
    <button onClick={()=>open({...w,recruit:true})}><ClubIcon kind="book"/>英雄选秀 · 独立测试</button>
    <button onClick={()=>open({...w,season:true})}><ClubIcon kind="trophy"/>赛事中心 · 12英雄测试</button>
-   <button onClick={()=>open({...w,season:true,formalSeason:true})}><ClubIcon kind="flag"/>正式赛事 · 验收候选</button>
+   {w.formalEnabled?<button onClick={()=>open({...w,season:true,formalSeason:true})}><ClubIcon kind="flag"/>正式赛事 · 验收候选</button>:<button onClick={()=>open({...w,recruit:true,seasonRecruit:true,formalSeason:true})}><ClubIcon kind="flag"/>永久英雄管理</button>}
    <button className="club-primary" disabled={w.players!==2} onClick={()=>open(w)}><ClubIcon kind="weapon"/>{w.players===2?"进入双河平原 · 练习战":"满两人后可练习"}</button>
   </div>
   {onDelete&&<div className="world-delete335">

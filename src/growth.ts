@@ -21,6 +21,12 @@ export function validBuild(id:number,b:unknown):b is HeroBuild{
  (x.level<4?x.route===null:x.route===0||x.route===1)&&validPoints(id,x.points)&&
  (id===1?validPoints(8,x.wolf):x.wolf===undefined)&&spent(x)<=x.level-1&&(x.equipment===undefined||validLoadout(id,x.equipment));
 }
+export function trainingCost(old:HeroBuild,next:HeroBuild){
+ const upgrade=growthCosts[next.level-1]-growthCosts[old.level-1];
+ const respec=attributes.some(k=>next.points[k]<old.points[k]||(next.wolf?.[k]??0)<(old.wolf?.[k]??0))?30:0;
+ const route=old.route!==null&&next.route!==old.route?50:0;
+ return {upgrade,respec,route,total:upgrade+respec+route};
+}
 export function hasNode(u:{build?:HeroBuild},route:0|1,level:number){
  return !!u.build&&u.build.level>=level&&u.build.route===route;
 }
