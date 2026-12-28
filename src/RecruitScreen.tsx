@@ -1,3 +1,4 @@
+import {retrySeasonRequest} from "./battleSync356";
 import {trainingQuote,noBenefits} from "./facilityBenefits354";
 import {ExperienceBar,ExperienceRules} from "./Experience352";
 import {experienceProgress,xpRequired,canUpgradeXP} from "./experience352";
@@ -26,10 +27,10 @@ export default function RecruitScreen({world,api,exit,openTrade}:{world:any;api:
  const [detail,H]=useState<number|null>(null);
  const [view,V]=useState("");
  const [ownership,O]=useState<"all"|"mine"|"other">("all");
- const lock=useRef(false),seq=useRef(0);
- async function refresh(){if(lock.current)return;const n=++seq.current;try{const d=await api(path);if(n===seq.current)D(d)}catch(e){if(n===seq.current)E((e as Error).message)}}
- useEffect(()=>{refresh();const t=setInterval(refresh,5000);return()=>clearInterval(t)},[path]);
- async function act(body:object,version?:number){if(lock.current)return;lock.current=true;seq.current++;B(true);E("");try{D(await api(path,{requestId:crypto.randomUUID(),version:version??data?.state?.version,...body}));return true}catch(e){E((e as Error).message);return false}finally{lock.current=false;B(false);}}
+ const lock=useRef(false),seq=useRef(0),polling=useRef(false);
+ async function refresh(){if(lock.current||polling.current||document.hidden)return;polling.current=true;const n=++seq.current;try{const d=await api(path);if(n===seq.current)D(d)}catch(e){if(n===seq.current)E((e as Error).message)}finally{polling.current=false}}
+ useEffect(()=>{refresh();const t=setInterval(refresh,5000);window.addEventListener("online",refresh);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{seq.current++;clearInterval(t);window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh)}},[path]);
+ async function act(body:object,version?:number){if(lock.current)return;lock.current=true;seq.current++;B(true);E("");try{D(await retrySeasonRequest(api,path,{requestId:crypto.randomUUID(),version:version??data?.state?.version,...body}));return true}catch(e){E((e as Error).message);return false}finally{lock.current=false;B(false);}}
  const s=data?.state,side=data?.side,a=s?.auction;
  const club=(i:number)=>data?.clubs[i]?.name??("俱乐部 "+(i+1));
  const pages=s?.phase==="draft"?["竞拍大厅","已签约阵容","签约记录"]:trial12&&s?.phase==="management"?["已签约阵容","转会市场","签约记录"]:["已签约阵容","签约记录"];

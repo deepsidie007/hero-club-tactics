@@ -1,0 +1,7 @@
+.battle-link356{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#202c25ed;border:1px solid #85936d;color:#e5e9cb;padding:7px 11px;max-width:min(540px,92vw);font-size:12px;box-shadow:0 3px 0 #111b18;z-index:24}
+.immersive-battle>.battle-link356{position:absolute;top:78px;right:18px;max-width:min(440px,70vw)}
+.battle-link356 small{color:#d4cfaf;max-width:300px;line-height:1.4}.battle-link356 button{font-size:12px;padding:4px 7px}
+.link-dot356{height:8px;width:8px;background:#b9a36b;box-shadow:0 0 0 2px #4f4936;flex-shrink:0}
+.battle-link356.connected .link-dot356{background:#83c481;box-shadow:0 0 0 2px #3b6845}
+.battle-link356.offline .link-dot356,.battle-link356.auth .link-dot356,.battle-link356.ended .link-dot356{background:#e27f69;box-shadow:0 0 0 2px #754436}
+@media(max-width:760px){.immersive-battle>.battle-link356{top:108px;right:7px;max-width:68vw}.battle-link356 small{font-size:11px}}

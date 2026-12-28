@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-28",
+  "database": "local isolated PostgreSQL 17.12",
+  "cases": [
+    {
+      "mode": "trial",
+      "duplicateRequests": 32,
+      "competingRequests": 16,
+      "acceptedCompeting": 1,
+      "firstFixture": 1,
+      "format": 1,
+      "completedActions": 44,
+      "staleFixtureRejected": true,
+      "responseLossAndRestartRecovered": true
+    },
+    {
+      "mode": "formal",
+      "duplicateRequests": 32,
+      "competingRequests": 16,
+      "acceptedCompeting": 1,
+      "firstFixture": 1,
+      "format": 3,
+      "completedActions": 85,
+      "staleFixtureRejected": true,
+      "responseLossAndRestartRecovered": true
+    }
+  ],
+  "unitTests": 252,
+  "note": "Controlled clients; no public Internet load test.",
+  "browser": "PASS: two real Chromium contexts, 1V1, dropped successful POST, same request ID, offline/online, reload and roster UI"
+}

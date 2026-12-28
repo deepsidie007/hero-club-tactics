@@ -1,3 +1,4 @@
+import {requireBattleScope} from "./battleSync356.js";
 import {loadFacilityBenefits} from "./facilityBenefitsDb354.js";
 import {noBenefits,type FacilityBenefits} from "./facilityBenefits354.js";
 import {experienceOf,XP_PER_MATCH,XP_THRESHOLDS} from "./experience352.js";
@@ -65,7 +66,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
        const old=structuredClone(s);
        let command:any=b;
        if(kind==="recruit"){if(b.action==="joinTrial"){if(b.confirm!==true)throw new Reject("需双方明确确认");command={action:"joinTrial"};}else command={action:"recruit",recruitVersion:b.version,command:{...b,...(b.action==="offer"?{offerId:randomUUID()}:b.action==="counter"?{newOfferId:randomUUID()}:{})}};}
-       else if(kind==="battle"){if(formal&&(b.seasonNumber!==s.number||b.fixtureId!==s.current?.fixture))throw new Reject("赛事编号已变化，请重新进入");command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0,movePath:b.movePath};}
+       else if(kind==="battle"){try{requireBattleScope(b,s.number,s.current?.fixture)}catch(e){throw new Reject((e as Error).message)};command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0,movePath:b.movePath};}
        else if(!["openSeason","prepare","ban","lineup","deploy"].includes(b.action)||b.version!==s.version)throw new Reject("操作无效或状态已刷新");
        try{
         if(formal&&kind==="recruit"&&["equip","train"].includes(b.action)&&bundleLocks.includes(b.hero))throw Error("英雄已被组合报价锁定");
@@ -104,7 +105,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   const v=seasonView(s,side,kind==="season"||kind==="recruit",formal);
   let result:any={...v,clubs,formalLocked:!formal||!formalEnabled(),formal};
   if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?(formal?{...h,experience:experienceOf(h)}:h):{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),facilityBenefits:formal?benefits[side]:undefined,experienceEnabled:formal,experienceRules:formal?{perMatch:XP_PER_MATCH,thresholds:XP_THRESHOLDS}:undefined,bundleLocks,availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
-  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,xpAwards:last.xpAwards,facilityRewards:last.facilityRewards,version:1000000+s.version};}}
+  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",seasonNumber:s.number,fixtureId:last.id,fixture:last.id,winner:last.result,report:last.report,xpAwards:last.xpAwards,facilityRewards:last.facilityRewards,version:1000000+s.version};}}
   await c.query("COMMIT");return r.json(result);
  }catch(e){await c.query("ROLLBACK");if(e instanceof Reject)return r.status(422).json({error:e.message});throw e;}finally{c.release();}
  };

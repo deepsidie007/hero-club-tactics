@@ -1,3 +1,4 @@
+import {useBattleConnection,BattleLink} from "./useBattleConnection356";
 import {EquipmentIcon} from "./EquipmentIcon346";
 import HeroTree from "./HeroTree";
 import MatchReport from "./MatchReport";
@@ -125,10 +126,15 @@ export function Practice({ world, exit, api }: any) {
   const [noSave, warn] = useState(false);
   const [remote, set] = useState<any>(null),
     [err, error] = useState(""),
-    [busy, lock] = useState(false),
+    [legacyBusy, lock] = useState(false),
     [focus, pick] = useState(-1);
   const [manual,setManual]=useState(false),[waypoints,setWaypoints]=useState<number[]>([]),[postPreview,setPostPreview]=useState(false);
-  const s = local ? local.battle?view(local.battle, local.side):null : remote;
+  const seasonBattle=world.seasonBattle===true;
+  const path = "worlds/" + world.id + (seasonBattle?(world.formalSeason?"/formal-season/battle":"/season/battle"):"/practice");
+  const connection=useBattleConnection(seasonBattle,path,{seasonNumber:world.seasonNumber,fixtureId:world.fixtureId},world.slot,api);
+  const busy=seasonBattle?connection.state.busy:legacyBusy;
+  const s = local ? local.battle?view(local.battle, local.side):null : seasonBattle?connection.state.snapshot:remote;
+  const link=seasonBattle?<BattleLink state={connection.state} retry={connection.retry} exit={exit}/>:null;
   function chooseCell(k:number,point?:{x:number;y:number}){
     pick(k);setPopup(null);setPanelOpen(k>=0);if(k<0)setShowSkill(false);
     if(point)setPanelSide(point.x<window.innerWidth*.42?"right":"left");
@@ -152,7 +158,6 @@ export function Practice({ world, exit, api }: any) {
     }catch{error("浏览器未允许全屏，请使用浏览器的全屏功能。")}
   }
 
-  const path = "worlds/" + world.id + (world.seasonBattle?(world.formalSeason?"/formal-season/battle":"/season/battle"):"/practice");
   function update(next: any) {
     if (next)
       set((old: any) => (old && old.version > next.version ? old : next));
@@ -172,11 +177,12 @@ export function Practice({ world, exit, api }: any) {
       }
       return;
     }
+    if(seasonBattle){if(await connection.send({action,target,lineup,movePath},s?.version)){pick(-1)}return}
     if (busy) return;
     lock(true);
     error("");
     try {
-      update(await api(path, { action, target,lineup,movePath, version: s?.version, ...(world.seasonBattle?{requestId:crypto.randomUUID(),...(world.formalSeason?{seasonNumber:s?.seasonNumber,fixtureId:s?.fixtureId}:{})}: {}) }));
+      update(await api(path, { action, target,lineup,movePath, version: s?.version,  }));
       pick(-1);if(action==="again"){setPanelOpen(false);setPopup(null);setShowSkill(false)}
     } catch (e: any) {
       error(e.message);
@@ -185,7 +191,7 @@ export function Practice({ world, exit, api }: any) {
     }
   }
   useEffect(() => {
-    if (solo) return;
+    if (solo||seasonBattle) return;
     act("start");
     const timer = setInterval(() => {
       if (!document.hidden)
@@ -261,7 +267,8 @@ export function Practice({ world, exit, api }: any) {
     return (
       <main>
         {top}
-        <p>正在进入双河平原…</p>
+        {link}
+        <p>{seasonBattle?"正在恢复服务器战场…":"正在进入双河平原…"}</p>
       </main>
     );
   const actor = s.units.find((u: any) => u.id === s.actor),
@@ -332,6 +339,7 @@ export function Practice({ world, exit, api }: any) {
       <div className="arena new-arena">
         <BattleMap s={s} focus={focus} pick={chooseMapCell} quickMove={manual?undefined:k=>{if(!busy&&mine&&movementRoutes(s).has(k))void act("move",k)}} manual={manual} manualRoute={manualRoute??undefined} nextSteps={manual?nextMoveSteps(s,waypoints):undefined} toggleManual={toggleManual} canPlan={mine&&!!actor&&!busy} postAttacks={postAttacks} postSkills={postSkills} busy={busy} showSkill={showSkill} setShowSkill={setShowSkill} previewCells={previewCells} castTargets={castTargets} rangeLevel={rangeActive?rangeLevel:-1}/>
       </div>
+      {link}
       <nav className="immersive-nav" aria-label="战场菜单">
         <button aria-expanded={popup==="menu"} onClick={()=>setPopup(p=>p==="menu"?null:"menu")}><span className="hud-glyph">☰</span> 菜单</button>
         <button aria-expanded={popup==="roster"} onClick={()=>setPopup(p=>p==="roster"?null:"roster")}>阵容</button>
