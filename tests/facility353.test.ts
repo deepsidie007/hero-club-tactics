@@ -16,7 +16,7 @@ test('24 permanent research tools gate on actual permanent level, never test or 
  assert.ok(permanentResearchReport('training',1,d));assert.equal(permanentResearchReport('training',2,d),null);assert.equal(permanentResearchReport('hall',4,d),null);
  d.facilityPermanent=permanentFacilitySnapshot(Object.fromEntries(facilityIds.map(id=>[id,4])),[],50000,3000);
  const before=JSON.stringify(d);for(const id of facilityIds){assert.equal(permanentResearchNodes[id].length,4);for(const level of [1,2,3,4] as const)assert.ok(permanentResearchReport(id,level,d))}
- const r=permanentResearchReport('training',3,d,{hero:0,level:4})!;assert.equal(r.facts.find(f=>f.label==='经验缺口')?.value,'100 XP');assert.equal(r.facts.find(f=>f.label==='升级金币')?.value,'90 G');assert.equal(r.facts.find(f=>f.label==='预计还需出场')?.value,'5 场');assert.match(permanentResearchReport('honors',1,d)!.note!,/测试赛不计入/);assert.equal(JSON.stringify(d),before);
+ const r=permanentResearchReport('training',3,d,{hero:0,level:4})!;assert.equal(r.facts.find(f=>f.label==='经验缺口')?.value,'100 XP');assert.equal(r.facts.find(f=>f.label==='升级金币')?.value,'76.5 G');assert.equal(r.facts.find(f=>f.label==='预计还需出场')?.value,'5 场');assert.match(permanentResearchReport('honors',1,d)!.note!,/测试赛不计入/);assert.equal(JSON.stringify(d),before);
 });
 test('legacy test levels never become permanent levels',()=>{
  const row={name:'W',club:'A',slot:1,players:2,operating:'500.00',frozen:0,draft:600,items:0,listed:0,fragments:0,cores:0,facility_levels:{hall:4},facility_history:[]};

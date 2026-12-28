@@ -1,3 +1,5 @@
+import {loadFacilityBenefits} from "./facilityBenefitsDb354.js";
+import {noBenefits,type FacilityBenefits} from "./facilityBenefits354.js";
 import {experienceOf,XP_PER_MATCH,XP_THRESHOLDS} from "./experience352.js";
 import {lockedHeroes351} from "./bundleTrade351.js";
 import {offeredBy} from "./trade.js";
@@ -35,6 +37,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   if(formal)await prepareFormalEconomy(c,world,clubs);
   const balances=formal?await loadBalances(c,clubs):null;
   if(balances)hydrateWallet(s,balances);
+  const benefits:[FacilityBenefits,FacilityBenefits]=[noBenefits,noBenefits];if(formal)for(const cl of clubs)benefits[cl.slot-1 as Side]=await loadFacilityBenefits(c,cl.id);
   const bundleLocks=formal?await lockedHeroes351(c,world):[];
   const before=structuredClone(s);let persisted=false;
   if(s.recruit&&!s.current&&advanceExpired(s.recruit,now)){s.version++;}
@@ -71,7 +74,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
          await equipOwned(c,world,clubs,s,side,b.hero,b.slots);
         }else{
          if(formal&&(b.action==="prepare"||kind==="recruit"&&b.action==="accept"))await verifyGear(c,world,clubs,s);
-         s=applySeason(s,side,command,now,randomInt,formal);
+         s=applySeason(s,side,command,now,randomInt,formal,benefits);
          if(formal&&kind==="recruit"&&["offer","counter","accept"].includes(b.action)){
           if(s.recruit?.signed.some(h=>bundleLocks.includes(h.id)&&old.recruit?.signed.find(v=>v.id===h.id)?.owner!==h.owner))throw Error("英雄已被组合报价锁定");
           if(s.recruit?.offers.some(o=>o.state==="open"&&!old.recruit?.offers.some(v=>v.id===o.id)&&bundleLocks.includes((offeredBy(o)===o.seller?o.hero:o.requestedHero)??-1)))throw Error("英雄已被组合报价锁定");
@@ -100,8 +103,8 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   }
   const v=seasonView(s,side,kind==="season"||kind==="recruit",formal);
   let result:any={...v,clubs,formalLocked:!formal||!formalEnabled(),formal};
-  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?(formal?{...h,experience:experienceOf(h)}:h):{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),experienceEnabled:formal,experienceRules:formal?{perMatch:XP_PER_MATCH,thresholds:XP_THRESHOLDS}:undefined,bundleLocks,availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
-  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,xpAwards:last.xpAwards,version:1000000+s.version};}}
+  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?(formal?{...h,experience:experienceOf(h)}:h):{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),facilityBenefits:formal?benefits[side]:undefined,experienceEnabled:formal,experienceRules:formal?{perMatch:XP_PER_MATCH,thresholds:XP_THRESHOLDS}:undefined,bundleLocks,availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
+  if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,xpAwards:last.xpAwards,facilityRewards:last.facilityRewards,version:1000000+s.version};}}
   await c.query("COMMIT");return r.json(result);
  }catch(e){await c.query("ROLLBACK");if(e instanceof Reject)return r.status(422).json({error:e.message});throw e;}finally{c.release();}
  };

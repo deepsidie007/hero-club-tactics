@@ -32,6 +32,6 @@ export default function FacilityResearch({id,current,data,permanent=false}:{id:F
  {report&&<><dl className="research-facts345">{report.facts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>{report.rows&&<div className="research-rows345">{report.rows.length?report.rows.map((r,i)=><div key={i}><b>{r.label}</b><span>{r.detail}</span></div>):<small>暂无对应记录。</small>}</div>}{report.note&&<small>{report.note}</small>}</>}
  </>}
  </div>
- <small>{permanent?"永久建筑 · 研究工具使用真实俱乐部数据，不改变收益、战斗属性或培养价格。":"独立建设测试 · 仅提供只读管理辅助，无收益、战斗属性或正式资产变化。"}</small>
+ <small>{permanent?"永久建筑 · 研究工具只读；建筑经营优惠按实际等级计算，不改变战斗属性。":"独立建设测试 · 仅提供只读管理辅助，无收益、战斗属性或正式资产变化。"}</small>
  </div>
 }

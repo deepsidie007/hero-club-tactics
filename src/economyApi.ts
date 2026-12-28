@@ -1,3 +1,5 @@
+import {loadFacilityBenefits} from "./facilityBenefitsDb354.js";
+import {equipmentUpgradeQuote} from "./facilityBenefits354.js";
 import {DealError,mutateDeal351,dealSnapshot351,expireDeals351,itemLocked351} from "./bundleTrade351.js";
 import {randomUUID} from "node:crypto";
 import type {Request,Response} from "express";
@@ -122,8 +124,8 @@ export async function mutate(c:C,x:Context,b:Record<string,any>){
  }else if(["upgrade","modify","sell","salvage","list"].includes(action)){
   const a=await own(c,x,b.id),r=itemRule(a.name);
   if(action==="upgrade"){
-   if(a.unlocked>=3)reject("已强化至+3");const level=a.unlocked+1,fee=upgradeCost(r.price,level);
-   await change(c,x,x.club,-fee,"强化",r.name+" +"+level);await c.query("UPDATE economy_items SET unlocked=$2,upgrade_paid=upgrade_paid+$3 WHERE id=$1",[a.id,level,fee]);
+   if(a.unlocked>=3)reject("已强化至+3");const level=a.unlocked+1,benefits=await loadFacilityBenefits(c,x.club),fee=equipmentUpgradeQuote(r.price,level,benefits);
+   await change(c,x,x.club,-fee,"强化",r.name+" +"+level+(benefits.forge?"（工坊减免 "+benefits.forge+"%）":""));await c.query("UPDATE economy_items SET unlocked=$2,upgrade_paid=upgrade_paid+$3 WHERE id=$1",[a.id,level,fee]);
   }else if(action==="modify"){
    if(a.unlocked!==3||!["def","mdef"].includes(b.mod)||a.mod===b.mod)reject("仅+3装备可改造，且需选择不同分支");
    await change(c,x,x.club,-r.price/2,"改造",r.name+" "+b.mod);await c.query("UPDATE economy_items SET mod=$2 WHERE id=$1",[a.id,b.mod]);
@@ -182,7 +184,7 @@ async function snapshot(c:C,x:Context){
  const pool=await availability(c,x),unique=uniqueSnapshot(x.world,x.club,pool.items,pool.auctions);
  const occupied=unique.filter(v=>!v.unissued).map(v=>v.name);
  const ledger=(await c.query("SELECT id,action,detail,amount,balance,created_at FROM economy_ledger WHERE club_id=$1 ORDER BY id DESC LIMIT 100",[x.club])).rows.map(r=>({...r,amount:Number(r.amount),balance:Number(r.balance)}));
- return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,unique,ledger,deals:await dealSnapshot351(c,x)};
+ return {facilityBenefits:await loadFacilityBenefits(c,x.club),club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,unique,ledger,deals:await dealSnapshot351(c,x)};
 }
 export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
  return async(q:Request,r:Response)=>{

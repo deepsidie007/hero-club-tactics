@@ -1,3 +1,4 @@
+import {benefitsForLevels,discountGold} from "./facilityBenefits354.js";
 // Real-club research: read-only planning over the current authenticated snapshot.
 import {facilities,type FacilityId,type Level} from './clubFacilities.js';
 import {facilityIds,facilityTrialSnapshot} from './facilityTrial344.js';
@@ -10,7 +11,7 @@ export type PermanentResearchData=ResearchData&{facilityPermanent?:PermanentFaci
 export const permanentResearchNodes:Record<FacilityId,readonly [ResearchNode,ResearchNode,ResearchNode,ResearchNode]>={
  ...researchNodes,
  hall:[researchNodes.hall[0],researchNodes.hall[1],{title:'建设预算计算',description:'以永久设施实际等级、经营可用金币及已确认建设费计算资金缺口。'},{title:'全建筑建设规划',description:'一次核对全部永久建筑升至 Lv.4 的剩余预算。'}],
- training:[{title:'永久签约阵容',description:'查看永久签约英雄及经验进度。'},{title:'经验与等级报告',description:'查看实际等级、已达标及满级人数。'},{title:'单英雄培养规划',description:'计算目标等级所需经验、预计出场次数和原有升级费。'},{title:'全队培养计划',description:'计算全队经验与金币缺口，区分当前可升级和未达标英雄。'}],
+ training:[{title:'永久签约阵容',description:'查看永久签约英雄及经验进度。'},{title:'经验与等级报告',description:'查看实际等级、已达标及满级人数。'},{title:'单英雄培养规划',description:'计算目标等级所需经验、预计出场次数和当前实际升级费。'},{title:'全队培养计划',description:'计算全队经验与金币缺口，区分当前可升级和未达标英雄。'}],
  healing:[{title:'阵容档案',description:'只读查看永久阵容；无额外治疗或伤病。'},{title:'参赛人数检查',description:'按目标赛制检查永久阵容人数。'},{title:'赛况记录',description:'查看已开放的正式赛季记录。'},{title:'赛前后勤清单',description:'核对永久阵容、装备资产与正式比赛状态。'}],
  honors:[{title:'正式赛季积分',description:'查阅正式赛事积分；锁定时不计测试赛成绩。'},{title:'正式比赛概览',description:'正式赛进度、胜场和剩余场次。'},{title:'正式荣誉档案',description:'历史冠军、共同冠军及归档。'},{title:'俱乐部总成就',description:'汇总正式历史荣誉，不发放额外奖励。'}],
 };
@@ -35,14 +36,14 @@ export function permanentResearchReport(id:FacilityId,level:Level,data:Permanent
  if(id==='training'){
   if(level===1)return {facts:facts(['永久签约',heroes.length+' 人'],['阵容上限','7 人']),rows:rows.length?rows:heroes.map(h=>({label:name(h.id),detail:'Lv.'+h.level}))};
   if(level===2)return {facts:facts(['平均等级',heroes.length?(heroes.reduce((n,h)=>n+h.level,0)/heroes.length).toFixed(1):'—'],['经验达标待升级',growth.filter(h=>h.maxLevel>h.level).length],['满级英雄',heroes.filter(h=>h.level===8).length]),rows};
-  const plan=(h:GrowthRow)=>({h,dest:Math.max(h.level,target),cost:growthBudget(h.level,target),missing:Math.max(0,xpRequired(Math.max(h.level,target))-h.total)});
+  const plan=(h:GrowthRow)=>({h,dest:Math.max(h.level,target),cost:discountGold(growthBudget(h.level,target),benefitsForLevels(s.levels).training),missing:Math.max(0,xpRequired(Math.max(h.level,target))-h.total)});
   if(level===3){const h=growth.find(h=>h.id===selection.hero)??growth[0];if(!h)return {facts:[],note:'先签约永久英雄。'};const p=plan(h);
    return {facts:facts(['英雄',name(h.id)],['目标等级','Lv.'+p.dest],['所需经验',xpRequired(p.dest)+' XP'],['当前经验',h.total+' XP'],['经验缺口',p.missing+' XP'],['预计还需出场',Math.ceil(p.missing/XP_PER_MATCH)+' 场'],['升级金币',g(p.cost)],['金币缺口',g(Math.max(0,p.cost-available))]),note:'常规正式比赛出场才产生经验，不含属性或路线重置费。'};}
   const plans=growth.map(plan),cost=plans.reduce((n,p)=>n+p.cost,0),ready=plans.filter(p=>p.cost>0&&!p.missing);
   return {facts:facts(['目标等级','Lv.'+target],['全部升级费',g(cost)],['可用经营金币',g(available)],['总资金缺口',g(Math.max(0,cost-available))],['经验达标待升',ready.length+' 人'],['尚缺经验',plans.filter(p=>p.missing>0).length+' 人']),rows:plans.map(p=>({label:name(p.h.id),detail:'Lv.'+p.h.level+' → Lv.'+p.dest+' · '+g(p.cost)+' · '+(p.missing?'缺 '+p.missing+' XP':'经验达标')})),note:'只算升级费，不执行培养、不消耗经验。'};
  }
  // Public catalogs and maps remain the existing rules, never altered by the building.
- if(id==='forge'||id==='academy')return researchReport(id,level,{wallet:w,facilityTest:facilityTrialSnapshot(s.levels)},selection);
+ if(id==='forge'||id==='academy'){const r=researchReport(id,level,{wallet:w,facilityTest:facilityTrialSnapshot(s.levels)},selection);return r&&id==='forge'?{...r,note:'目录为基础价格；当前强化金币费减免 '+benefitsForLevels(s.levels).forge+'%，购买、锻造及改造原价不变。'}:r;}
  if(id==='healing'){
   if(level===1)return {facts:facts(['永久签约英雄',heroes.length]),rows:heroes.map(h=>({label:name(h.id),detail:'Lv.'+h.level})),note:'无赛外伤病或额外复活。'};
   if(level===2)return {facts:facts(['赛制',team+'V'+team],['签约人数',heroes.length],['人数检查',heroes.length>=team?'人数足够':'还需 '+(team-heroes.length)+' 人']),note:'仅核对人数，正式资格仍由赛制判定。'};
