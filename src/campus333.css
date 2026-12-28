@@ -67,3 +67,12 @@
  .club-campus333 .facility-information333{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
  .club-campus333 .facility-large-stage333{align-self:start;max-height:100%;overflow:auto;box-sizing:border-box}
 }
+/* V3.0.53: permanent and test campuses share art, never balances or levels. */
+.facility-mode353{display:flex;gap:4px;flex-wrap:wrap}
+.club-campus333 .facility-mode353 button{margin:0;min-width:0}
+.club-campus333 .facility-mode353 button[aria-pressed="true"]{color:#f4e1ac;border-color:#d5b66f;background:#4b593c}
+.facility-confirm353{padding:9px;border:1px solid #ae9151;background:#3c3524;color:#f3d995}
+.club-campus333 .research-road345{grid-template-columns:minmax(0,1fr);gap:13px}
+.club-campus333 .research-road345 button{position:relative;padding:9px 12px 9px 16px}
+.club-campus333 .research-road345 button:not(:last-child)::after{content:"";position:absolute;left:25px;bottom:-14px;width:2px;height:13px;background:#8a926a;pointer-events:none}
+.club-campus333 .research-road345 button[data-research-unlocked="true"]:not(:last-child)::after{background:#d6bd76}

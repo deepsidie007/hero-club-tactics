@@ -1,3 +1,5 @@
+import {permanentFacilityColumns} from "./facilityApi353.js";
+import {permanentFacilitySnapshot} from "./facility353.js";
 import {experienceProgress} from "./experience352.js";
 // Single snapshot SELECT; no initialization, expiry settlement, wallet changes or server writes.
 import {facilityTrialColumns} from "./facilityTrialApi344.js";
@@ -20,6 +22,7 @@ export function clubOverview(row:any,enabled:boolean){
  const official=seasonOverview(row.official,side);
  return {name:row.name,club:row.club,slot:row.slot,players:Number(row.players),formalEnabled:enabled,
  wallet:{balance,frozen,available:balance-frozen,draft:Number(row.draft),fragments:Number(row.fragments),cores:Number(row.cores),items:Number(row.items),listed:Number(row.listed)},
+ facilityPermanent:permanentFacilitySnapshot(row.permanent_facility_levels??{},row.permanent_facility_history??[],balance,frozen),
  facilityTest:facilityTrialSnapshot(row.facility_levels??{},row.facility_history??[]),
  trial:seasonOverview(row.trial,side),permanent:{exists:official.exists,phase:official.phase,heroes:official.heroes,growth:(row.official?.recruit?.signed??[]).filter((h:any)=>h.owner===side).map((h:any)=>({id:h.id,...experienceProgress(h)}))},formal:enabled?official:null,asOf:Date.now()};
 }
@@ -34,7 +37,7 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     (SELECT COALESCE(sum(a.high),0) FROM economy_auctions a WHERE a.world_id=w.id AND a.leader_id=c.id AND a.state='open') + (SELECT COALESCE(sum(d.give_gold),0) FROM economy_deals_351 d WHERE d.world_id=w.id AND d.proposer_id=c.id AND d.state='open' AND d.closes_at>now()) AS frozen,
     (SELECT count(*)::int FROM economy_items i WHERE i.world_id=w.id AND i.owner_id=c.id AND i.state='owned') AS items,
     (SELECT count(*)::int FROM economy_listings l WHERE l.world_id=w.id AND l.seller_id=c.id AND l.state='open') AS listed,
-    t.state AS trial,f.state AS official, ${facilityTrialColumns}
+    t.state AS trial,f.state AS official, ${facilityTrialColumns}, ${permanentFacilityColumns}
     FROM worlds w JOIN clubs c ON c.world_id=w.id JOIN wallets wa ON wa.club_id=c.id
     LEFT JOIN economy_materials m ON m.club_id=c.id
     LEFT JOIN season_trials_314 t ON t.world_id=w.id
