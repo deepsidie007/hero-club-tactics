@@ -133,3 +133,5 @@ body:has(.club-lobby),body:has(.economy-screen),body:has(.draft-board){backgroun
 @media(max-width:440px){
  .club-topbar{align-items:flex-start;flex-direction:column;gap:8px}.club-manager{width:100%;justify-content:space-between}.club-quick-nav{grid-template-columns:1fr}.club-quick-nav button{padding:10px}.club-quick-nav .club-icon{width:34px;height:34px}.club-welcome{margin-top:14px}.club-welcome-copy h2{font-size:24px}.club-login{padding:15px}.club-world-wallet>div{padding:7px}.club-world-wallet strong{font-size:17px}.club-world-actions button{font-size:12px}.club-section-heading{flex-wrap:wrap}.club-scoreboard article:has(>.club-crest){padding-right:55px}.club-scoreboard article>.club-crest{width:36px;height:36px;right:10px}
 }
+/* V3.0.50 public name-level circulation status. */
+.econ-card .econ-unique350{color:#e4d3a0;font-size:12px;border:1px solid #6d7658;background:#26392d;padding:5px 8px;border-radius:3px;margin:7px 0}

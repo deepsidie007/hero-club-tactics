@@ -25,6 +25,22 @@ CREATE TABLE IF NOT EXISTS economy_items (
  CHECK(mod IS NULL OR unlocked=3), UNIQUE(world_id,id), FOREIGN KEY(world_id,owner_id) REFERENCES clubs(world_id,id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS economy_unique_relic ON economy_items(world_id,name) WHERE relic AND state <> 'destroyed';
+-- Existing duplicates remain intact. Only the creation/reactivation of additional live copies is forbidden.
+CREATE INDEX IF NOT EXISTS economy_live_name350 ON economy_items(world_id,name) WHERE state<>'destroyed';
+CREATE OR REPLACE FUNCTION economy_unique_issue350() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF NEW.state='destroyed' THEN RETURN NEW; END IF;
+ IF TG_OP='UPDATE' THEN
+  IF OLD.world_id=NEW.world_id AND OLD.name=NEW.name AND OLD.state<>'destroyed' THEN RETURN NEW; END IF;
+ END IF;
+ PERFORM id FROM worlds WHERE id=NEW.world_id FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM economy_items WHERE world_id=NEW.world_id AND name=NEW.name AND state<>'destroyed' AND id<>NEW.id) THEN
+  RAISE EXCEPTION 'equipment name already exists in this world' USING ERRCODE='23505';
+ END IF;
+ RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS economy_unique_issue350 ON economy_items;
+CREATE TRIGGER economy_unique_issue350 BEFORE INSERT OR UPDATE OF world_id,name,state ON economy_items FOR EACH ROW EXECUTE FUNCTION economy_unique_issue350();
 CREATE TABLE IF NOT EXISTS economy_auctions (
  id uuid PRIMARY KEY, world_id uuid NOT NULL REFERENCES worlds(id), period integer NOT NULL, name text NOT NULL, item_id uuid REFERENCES economy_items(id),
  base bigint NOT NULL CHECK(base>0), high bigint NOT NULL DEFAULT 0 CHECK(high>=0), leader_id uuid REFERENCES clubs(id),

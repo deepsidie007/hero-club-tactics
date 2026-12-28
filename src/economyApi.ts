@@ -2,7 +2,7 @@ import {randomUUID} from "node:crypto";
 import type {Request,Response} from "express";
 import type pg from "pg";
 import {templates} from "./equipment.js";
-import {itemRule,cents,money,rotation,auctionChoice,orderPool,availableRelic,upgradeCost,sellValue,bidAllowed,fingerprint} from "./economy.js";
+import {itemRule,cents,money,circulation,circulationPrice,uniqueRotation,uniqueAuctionChoice,uniqueSnapshot,type UniqueItem,type NameAuction,upgradeCost,sellValue,bidAllowed,fingerprint} from "./economy.js";
 type C=pg.PoolClient;
 type Context={world:string;club:string;clubs:{id:string;name:string;slot:number}[];period:number};
 class Rejected extends Error{}
@@ -19,13 +19,51 @@ async function change(c:C,x:Context,club:string,delta:number,action:string,detai
  await c.query("UPDATE wallets SET operating=$2 WHERE club_id=$1",[club,money(next)]);
  await c.query("INSERT INTO economy_ledger(world_id,club_id,action,detail,amount,balance) VALUES($1,$2,$3,$4,$5,$6)",[x.world,club,action,detail,delta,next]);
 }
+async function availability(c:C,x:Context){
+ const items:UniqueItem[]=(await c.query("SELECT id,name,state,owner_id,unlocked,upgrade_paid,mod FROM economy_items WHERE world_id=$1 AND state<>'destroyed'",[x.world])).rows;
+ const auctions:NameAuction[]=(await c.query("SELECT id,name,item_id FROM economy_auctions WHERE world_id=$1 AND state='open' ORDER BY id",[x.world])).rows;
+ return {items,auctions};
+}
 async function issue(c:C,x:Context,name:string,owner:string|null){
+ const {items,auctions}=await availability(c,x);if(!circulation(name,items,auctions).unissued)reject("本世界同名装备已存在或正在拍卖");
  const r=itemRule(name),id=randomUUID();
  await c.query("INSERT INTO economy_items(id,world_id,owner_id,name,relic,state) VALUES($1,$2,$3,$4,$5,$6)",[id,x.world,owner,name,r.relic,owner?"owned":"system"]);return id;
 }
-async function openAuction(c:C,x:Context,name:string,item?:string){
- const r=itemRule(name);
- await c.query("INSERT INTO economy_auctions(id,world_id,period,name,item_id,base,closes_at) VALUES($1,$2,$3,$4,$5,$6,now()+interval '24 hours')",[randomUUID(),x.world,x.period,name,item??null,r.price]);
+async function claim(c:C,x:Context,id:string,owner:string){
+ const result=await c.query("UPDATE economy_items SET owner_id=$2,state='owned' WHERE id=$1 AND world_id=$3 AND state='system'",[id,owner,x.world]);
+ if(!result.rowCount)reject("装备流通状态已改变");
+}
+async function openAuction(c:C,x:Context,choice:{name:string;item?:UniqueItem}|null){
+ if(!choice)return;
+ const {name,item}=choice,id=item?.id??await issue(c,x,name,null);
+ await c.query("INSERT INTO economy_auctions(id,world_id,period,name,item_id,base,closes_at) VALUES($1,$2,$3,$4,$5,$6,now()+interval '24 hours')",[randomUUID(),x.world,x.period,name,id,circulationPrice(name,item)]);
+}
+// Migrate only unresolved legacy auctions that had no reserved instance; never touch owned gear.
+async function reserveLegacyAuctions(c:C,x:Context){
+ const {auctions}=await availability(c,x);
+ for(const a of auctions.filter(a=>!a.item_id)){
+  const now=await availability(c,x),status=circulation(a.name,now.items,now.auctions.filter(v=>v.id!==a.id));
+  if(!status.available){
+   await c.query("UPDATE economy_auctions SET state='unsold' WHERE id=$1",[a.id]);continue;
+  }
+  let id=status.recycled?.id;
+  if(!id){
+   // Existing legacy auction itself is the reservation, and must not block its own issuance.
+   const r=itemRule(a.name);id=randomUUID();
+   await c.query("INSERT INTO economy_items(id,world_id,owner_id,name,relic,state) VALUES($1,$2,NULL,$3,$4,'system')",[id,x.world,a.name,r.relic]);
+  }
+  // Existing bids retain their original auction price. A returned upgraded item is not silently awarded at an old quote.
+  if(status.recycled&&circulationPrice(a.name,status.recycled)>itemRule(a.name).price){await c.query("UPDATE economy_auctions SET state='unsold' WHERE id=$1",[a.id]);continue;}
+  await c.query("UPDATE economy_auctions SET item_id=$2 WHERE id=$1 AND state='open'",[a.id,id]);
+ }
+}
+async function fillPeriod(c:C,x:Context,withRelic:boolean){
+ const first=await availability(c,x),names=[...uniqueRotation(x.world,x.period,"精工",first.items,first.auctions),...uniqueRotation(x.world,x.period,"特性",first.items,first.auctions)];
+ for(const n of names)await c.query("INSERT INTO economy_stock(world_id,period,name,remaining) VALUES($1,$2,$3,1) ON CONFLICT DO NOTHING",[x.world,x.period,n]);
+ if(x.clubs.length===2){
+  await openAuction(c,x,uniqueAuctionChoice(x.world,x.period,["精工","特性"],names,first.items,first.auctions));
+  if(withRelic){const next=await availability(c,x);await openAuction(c,x,uniqueAuctionChoice(x.world,x.period,["遗物"],[],next.items,next.auctions));}
+ }
 }
 async function init(c:C,x:Context){
  const created=await c.query("INSERT INTO economy_worlds(world_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING period",[x.world]);
@@ -34,23 +72,20 @@ async function init(c:C,x:Context){
   const added=await c.query("INSERT INTO economy_materials(club_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING club_id",[m.id]);
   if(added.rowCount)await change(c,x,m.id,0,"期初余额","沿用原经营钱包");
  }
- if(created.rowCount){
- const names=[...rotation(x.world,1,"精工"),...rotation(x.world,1,"特性")];
- for(const n of names)await c.query("INSERT INTO economy_stock(world_id,period,name,remaining) VALUES($1,1,$2,1)",[x.world,n]);
- }
- // Open the first two auctions only once both managers have joined. No client refresh or reconnect can recreate them.
- if(x.clubs.length===2&&!await one(c,"SELECT id FROM economy_auctions WHERE world_id=$1 LIMIT 1",[x.world])){
-  const names=[...rotation(x.world,1,"精工"),...rotation(x.world,1,"特性")];
-  await openAuction(c,x,auctionChoice(x.world,1,names));
-  const relic=orderPool(x.world,"遗物",0)[0];const id=await issue(c,x,relic,null);await openAuction(c,x,relic,id);
+ await reserveLegacyAuctions(c,x);
+ if(created.rowCount)await fillPeriod(c,x,true);
+ // If the first visit was single-player, create initial auctions after the opponent joins.
+ if(!created.rowCount&&x.clubs.length===2&&!await one(c,"SELECT id FROM economy_auctions WHERE world_id=$1 LIMIT 1",[x.world])){
+  const names=(await c.query("SELECT name FROM economy_stock WHERE world_id=$1 AND period=$2",[x.world,x.period])).rows.map(r=>r.name);
+  const first=await availability(c,x);await openAuction(c,x,uniqueAuctionChoice(x.world,x.period,["精工","特性"],names,first.items,first.auctions));
+  const next=await availability(c,x);await openAuction(c,x,uniqueAuctionChoice(x.world,x.period,["遗物"],[],next.items,next.auctions));
  }
 }
 async function settle(c:C,x:Context,a:any){
  if(a.state!=="open")return;
  if(a.leader_id){
   await change(c,x,a.leader_id,-Number(a.high),"拍卖成交",a.name,a.id);
-  if(a.item_id){const r=await c.query("UPDATE economy_items SET owner_id=$2,state='owned' WHERE id=$1 AND world_id=$3 AND state='system'",[a.item_id,a.leader_id,x.world]);if(!r.rowCount)reject("拍卖装备状态异常");}
-  else await issue(c,x,a.name,a.leader_id);
+  if(!a.item_id)reject("拍卖尚未保留装备实例");await claim(c,x,a.item_id,a.leader_id);
   await c.query("UPDATE economy_auctions SET state='sold' WHERE id=$1",[a.id]);
  }else await c.query("UPDATE economy_auctions SET state='unsold' WHERE id=$1",[a.id]);
 }
@@ -62,10 +97,7 @@ export async function prepareFormalEconomy(c:C,world:string,clubs:Context["clubs
 }
 export async function rotateFormalShop(c:C,world:string,clubs:Context["clubs"],relic:boolean){
  const x:Context={world,club:clubs[0].id,clubs,period:Number((await one(c,"UPDATE economy_worlds SET period=period+1 WHERE world_id=$1 RETURNING period",[world])).period)};
- const names=[...rotation(world,x.period,"精工"),...rotation(world,x.period,"特性")];
- for(const n of names)await c.query("INSERT INTO economy_stock(world_id,period,name,remaining) VALUES($1,$2,$3,1)",[world,x.period,n]);
- await openAuction(c,x,auctionChoice(world,x.period,names));
- if(relic){const items=(await c.query("SELECT i.name,i.id,i.state,EXISTS(SELECT 1 FROM economy_auctions a WHERE a.item_id=i.id AND a.state='open') AS auction_open FROM economy_items i WHERE i.world_id=$1 AND i.relic AND i.state<>'destroyed'",[world])).rows;const choice=availableRelic(world,x.period,items);if(choice)await openAuction(c,x,choice.name,choice.id??await issue(c,x,choice.name,null));}
+ await fillPeriod(c,x,relic);
 }
 async function own(c:C,x:Context,id:unknown){
  if(!uuid(id))return reject("装备编号无效");
@@ -75,14 +107,15 @@ async function own(c:C,x:Context,id:unknown){
  return a;
 }
 const actions=["buy","upgrade","modify","sell","salvage","forge","bid","pass","list","cancel","accept"];
-async function mutate(c:C,x:Context,b:Record<string,any>){
+export async function mutate(c:C,x:Context,b:Record<string,any>){
  const action=b.action;
  if(action==="buy"){
   const r=itemRule(String(b.name));if(r.relic)reject("遗物不在普通商店出售");
+  const pool=await availability(c,x),status=circulation(r.name,pool.items,pool.auctions);if(!status.available)reject("本世界同名装备已持有或正在拍卖");
   if(r.quality!=="制式"){
-   const result=await c.query("UPDATE economy_stock SET remaining=remaining-1 WHERE world_id=$1 AND period=$2 AND name=$3 AND remaining>0 RETURNING remaining",[x.world,x.period,r.name]);if(!result.rowCount)reject("该装备已售罄或不在本期");
+   const result=await c.query("UPDATE economy_stock SET remaining=0 WHERE world_id=$1 AND period=$2 AND name=$3 AND remaining>0 RETURNING remaining",[x.world,x.period,r.name]);if(!result.rowCount&&!status.recycled)reject("该装备已售罄或不在本期");
   }
-  await change(c,x,x.club,-r.price,"商店购买",r.name);await issue(c,x,r.name,x.club);
+  await change(c,x,x.club,-circulationPrice(r.name,status.recycled),"商店购买",r.name);if(status.recycled)await claim(c,x,status.recycled.id,x.club);else await issue(c,x,r.name,x.club);
  }else if(["upgrade","modify","sell","salvage","list"].includes(action)){
   const a=await own(c,x,b.id),r=itemRule(a.name);
   if(action==="upgrade"){
@@ -106,7 +139,7 @@ async function mutate(c:C,x:Context,b:Record<string,any>){
   }
  }else if(action==="forge"){
   const r=itemRule(String(b.name));if(!r.forge)reject("制式只能购买");
-  if(r.relic&&await one(c,"SELECT id FROM economy_items WHERE world_id=$1 AND name=$2 AND state<>'destroyed'",[x.world,r.name]))reject("本世界的遗物已发行或在拍卖池");
+  const pool=await availability(c,x);if(!circulation(r.name,pool.items,pool.auctions).unissued)reject("本世界同名装备已发行（回收装备走商店或拍卖）");
   const m=await c.query("UPDATE economy_materials SET fragments=fragments-$2,cores=cores-$3 WHERE club_id=$1 AND fragments>=$2 AND cores>=$3 RETURNING club_id",[x.club,r.fragments,r.cores]);if(!m.rowCount)reject("锻造材料不足");
   await change(c,x,x.club,-r.forge,"锻造",r.name);await issue(c,x,r.name,x.club);
  }else if(action==="bid"||action==="pass"){
@@ -143,9 +176,10 @@ async function snapshot(c:C,x:Context){
  const items=(await c.query("SELECT i.id,i.name,i.unlocked,i.upgrade_paid,i.mod, l.id AS listing,g.hero AS equipped_hero,g.level AS equipped_level,g.slot AS equipped_slot FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id LEFT JOIN economy_listings l ON l.item_id=i.id AND l.state='open' WHERE i.world_id=$1 AND i.owner_id=$2 AND i.state='owned' ORDER BY i.name,i.id",[x.world,x.club])).rows.map(r=>({...r,upgrade_paid:Number(r.upgrade_paid)}));
  const listings=(await c.query("SELECT l.id,l.seller_id,l.price,i.name,i.unlocked,i.mod FROM economy_listings l JOIN economy_items i ON i.id=l.item_id WHERE l.world_id=$1 AND l.state='open' ORDER BY l.id",[x.world])).rows.map(r=>({...r,price:Number(r.price)}));
  const auctions=(await c.query("SELECT id,name,base,high,leader_id,passed,closes_at,state FROM economy_auctions WHERE world_id=$1 AND (period=$2 OR state='open') ORDER BY name",[x.world,x.period])).rows.map(r=>({...r,base:Number(r.base),high:Number(r.high)}));
- const occupied=(await c.query("SELECT name FROM economy_items WHERE world_id=$1 AND relic AND state<>'destroyed'",[x.world])).rows.map(r=>r.name);
+ const pool=await availability(c,x),unique=uniqueSnapshot(x.world,x.club,pool.items,pool.auctions);
+ const occupied=unique.filter(v=>!v.unissued).map(v=>v.name);
  const ledger=(await c.query("SELECT id,action,detail,amount,balance,created_at FROM economy_ledger WHERE club_id=$1 ORDER BY id DESC LIMIT 100",[x.club])).rows.map(r=>({...r,amount:Number(r.amount),balance:Number(r.balance)}));
- return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,ledger};
+ return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,unique,ledger};
 }
 export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
  return async(q:Request,r:Response)=>{
@@ -168,7 +202,7 @@ export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     else{await mutate(c,x,b);await c.query("INSERT INTO economy_requests(club_id,request_id,fingerprint) VALUES($1,$2,$3)",[x.club,b.requestId,fp]);}
    }
    const data=await snapshot(c,x);await c.query("COMMIT");return r.json(data);
-  }catch(e){await c.query("ROLLBACK");if(e instanceof Rejected||e instanceof Error&&["装备不存在","金额必须为非负数，最多两位小数","金额超限"].includes(e.message))return r.status(422).json({error:e.message});throw e;}
+  }catch(e){await c.query("ROLLBACK");if(e instanceof Error&&e.message==="equipment name already exists in this world")return r.status(422).json({error:"本世界同名装备已存在"});if(e instanceof Rejected||e instanceof Error&&["装备不存在","金额必须为非负数，最多两位小数","金额超限"].includes(e.message))return r.status(422).json({error:e.message});throw e;}
   finally{c.release();}
  };
 }
