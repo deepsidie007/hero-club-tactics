@@ -1,3 +1,4 @@
+import {awardAppearanceXP,type XPAward} from "./experience352.js";
 import {finishedReport,type MatchReport} from "./matchStats.js";
 import {careerView} from "./career.js";
 import {createRecruit,applyRecruit,advanceExpired,recruitPool,counts,type Side,type Recruit} from "./recruitment.js";
@@ -5,11 +6,11 @@ import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.51-candidate";
+export const version="3.0.52-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];
-export type Fixture={id:number;format:Format;extra:boolean;result?:Outcome;score?:number[];participants?:Pair<number[]>;reward?:Pair<number>;report?:MatchReport};
+export type Fixture={id:number;format:Format;extra:boolean;result?:Outcome;score?:number[];participants?:Pair<number[]>;reward?:Pair<number>;report?:MatchReport;xpAwards?:XPAward[]};
 type Battle=ReturnType<typeof fresh>;
 type Preparation={fixture:number;phase:"ban"|"lineup"|"deploy"|"battle";bans:Pair<MapId|null>;mapId:MapId|null;lineups:Pair<Lineup|null>;deploy:Pair<number[]|null>;battle:Battle|null;played:Pair<number[]>};
 type Archive={number:number;fixtures:Fixture[];points:Pair<number>;wins:Pair<number>;champion:Outcome;cash:Pair<number>;draft:Pair<number>;recruit:Recruit};
@@ -30,9 +31,10 @@ function credit(s:Season,side:Side,amount:number,fixture:number,reason:string){
  s.recruit!.cash[side]=Math.round((s.recruit!.cash[side]+amount)*100)/100;s.systemIncome[side]=Math.round((s.systemIncome[side]+amount)*100)/100;s.ledger.push({season:s.number,fixture,side,amount,reason});
 }
 // Called only from trusted battle result or unit tests, never from HTTP client.
-export function settle(s:Season,result:Outcome,score:number[],participants:Pair<number[]>){
+export function settle(s:Season,result:Outcome,score:number[],participants:Pair<number[]>,formalXP=false){
  const f=active(s);if(!f||!s.current||s.current.fixture!==f.id||f.result!==undefined)fail("赛事已结算或未开赛");
  if(![0,1,2].includes(result))fail("赛果无效");
+ if(formalXP){f.xpAwards=awardAppearanceXP(s.recruit!.signed,participants,f.extra);if(f.xpAwards.length)s.recruit!.version++;}
  f.result=result;f.score=[...score];f.participants=structuredClone(participants);f.reward=[0,0];f.report=s.current.battle?finishedReport(s.current.battle):undefined;
  if(!f.extra){
   for(const side of [0,1] as const){const idx=result===0?1:result===side+1?0:2;const n=prize[f.format][idx];s.points[side]+=points[f.format][idx];if(idx===0)s.wins[side]++;credit(s,side,n,f.id,"比赛奖励");s.fragments[side]++;f.reward[side]=n;
@@ -49,14 +51,14 @@ export function settle(s:Season,result:Outcome,score:number[],participants:Pair<
  for(const side of [0,1] as const){credit(s,side,champion===0?85:champion===side+1?100:70,f.id,"赛季奖金");s.cores[side]++;}
  s.archive.push({number:s.number,fixtures:structuredClone(s.fixtures),points:[...s.points],wins:[...s.wins],champion,cash:[...s.recruit!.cash],draft:[...s.recruit!.draft],recruit:structuredClone(s.recruit!)});
 }
-export function applySeason(original:Season,side:Side,b:any,now:number,random:(n:number)=>number):Season{
+export function applySeason(original:Season,side:Side,b:any,now:number,random:(n:number)=>number,formalXP=false):Season{
  const s=structuredClone(original);const a=b.action;
  if(a==="joinTrial"){s.ready[side]=true;if(both(s.ready)&&!s.recruit)s.recruit=createRecruit(12,5,7,random(2) as Side,now);}
  else if(a==="recruit"){
   if(!s.recruit||s.current)fail("当前不能进行培养或选秀");
   const r=s.recruit!;advanceExpired(r,now);
   if(b.recruitVersion!==r.version)fail("选秀状态已更新");
-  s.recruit=applyRecruit(r,side,b.command,now);
+  s.recruit=applyRecruit(r,side,b.command,now,formalXP);
  }else if(a==="openSeason"){
   if(!eligibleRoster(s.recruit))fail("需先完成12人选秀");
   if(s.current||s.fixtures.length&&s.champion===null)fail("赛季进行中");
@@ -94,12 +96,12 @@ export function applySeason(original:Season,side:Side,b:any,now:number,random:(n
    if(m.phase!=="battle"||!m.battle||b.battleVersion!==m.battle.version||typeof b.command!=="string"||!Number.isInteger(b.target))fail("对战状态已更新或请求无效");
    m.battle=play(m.battle!,side+1,b.command,b.target,b.movePath);
    for(const u of m.battle.units)if(u.side&&u.id!==8&&u.pos>=0&&!m.played[u.side-1].includes(u.id))m.played[u.side-1].push(u.id);
-   if(m.battle.winner)settle(s,m.battle.winner as Outcome,m.battle.score,m.played);
+   if(m.battle.winner)settle(s,m.battle.winner as Outcome,m.battle.score,m.played,formalXP);
   }else fail("无效操作");
  }
  s.version++;return s;
 }
-export function seasonView(s:Season,side:Side,includeCareer=true){
+export function seasonView(s:Season,side:Side,includeCareer=true,formalXP=false){
  const p=s.current,r=s.recruit;
- return {version:s.version,number:s.number,side,career:includeCareer?careerView(s):undefined,ready:s.ready,openReady:s.openReady,fixtures:s.fixtures,points:s.points,wins:s.wins,champion:s.champion,fragments:s.fragments[side],cores:s.cores[side],cash:r?.cash[side],eligible:eligibleRoster(r),owned:r?owned(s,side):[],archive:s.archive.map(({number,fixtures,points,wins,champion})=>({number,fixtures,points,wins,champion})),ledger:s.ledger.filter(x=>x.side===side),current:p?{fixture:p.fixture,phase:p.phase,mapId:p.mapId,ban:p.bans[side],banReady:p.bans.map(Boolean),lineup:p.lineups[side],lineupReady:p.lineups.map(Boolean),revealed:p.phase==="deploy"||p.phase==="battle"?p.lineups:null,deploy:p.deploy[side],deployReady:p.deploy.map(Boolean),battle:p.battle?view(p.battle,side+1):null}:null,formalLocked:true};
+ return {version:s.version,number:s.number,side,career:includeCareer?careerView(s,formalXP?side:undefined):undefined,ready:s.ready,openReady:s.openReady,fixtures:s.fixtures,points:s.points,wins:s.wins,champion:s.champion,fragments:s.fragments[side],cores:s.cores[side],cash:r?.cash[side],eligible:eligibleRoster(r),owned:r?owned(s,side):[],archive:s.archive.map(({number,fixtures,points,wins,champion})=>({number,fixtures,points,wins,champion})),ledger:s.ledger.filter(x=>x.side===side),current:p?{fixture:p.fixture,phase:p.phase,mapId:p.mapId,ban:p.bans[side],banReady:p.bans.map(Boolean),lineup:p.lineups[side],lineupReady:p.lineups.map(Boolean),revealed:p.phase==="deploy"||p.phase==="battle"?p.lineups:null,deploy:p.deploy[side],deployReady:p.deploy.map(Boolean),battle:p.battle?view(p.battle,side+1):null}:null,formalLocked:true};
 }

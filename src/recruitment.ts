@@ -1,8 +1,9 @@
+import {experienceOf,requireExperience,xpTotal,type HeroExperience} from "./experience352.js";
 import {applyTrade,lockedByOffer} from "./trade.js";
 import {blankPoints,validBuild,trainingCost,type HeroBuild} from "./growth.js";
 import {validLoadout} from "./equipment.js";
 export type Side=0|1;
-export type Signed={id:number;owner:Side;price:number;build:HeroBuild;played:number;history:{side:Side;price:number;at:number;tradeId?:string;exchangeHero?:number;cash?:number;cashPayer?:Side}[]};
+export type Signed={id:number;owner:Side;price:number;build:HeroBuild;played:number;experience?:HeroExperience;history:{side:Side;price:number;at:number;tradeId?:string;exchangeHero?:number;cash?:number;cashPayer?:Side}[]};
 export type Auction={hero:number;leader:Side|null;high:number;passed:Side[];deadline:number};
 export type Offer={id:string;hero:number;seller:Side;price:number;deadline:number;state:"open"|"sold"|"cancelled"|"expired"|"countered"|"rejected";requestedHero?:number;proposer?:Side;cashPayer?:Side;createdAt?:number;closedAt?:number;parentId?:string};
 export type Recruit={size:number;min:number;max:number;draft:[number,number];cash:[number,number];signed:Signed[];attempts:number[];nominee:Side;skips:number;auction:Auction|null;deadline:number;phase:"draft"|"management";log:string[];offers:Offer[];version:number};
@@ -50,14 +51,16 @@ export function advanceExpired(s:Recruit,now:number){
  return changed;
 }
 function skip(s:Recruit,now:number){s.nominee=other(s.nominee);s.deadline=now+day;s.skips++;if(s.skips>=2)nominate(s,eligible(s)[0],now);}
-export function train(s:Recruit,h:Signed,b:HeroBuild){
+export function train(s:Recruit,h:Signed,b:HeroBuild,formalXP=false,now=Date.now()){
  if(!validBuild(h.id,b)||b.equipment!==undefined)throw Error("成长配置无效");
  const old=h.build;if(b.level<old.level)throw Error("不能降级");
- const fee=trainingCost(old,b).total;
+ const cost=trainingCost(old,b),fee=cost.total;
+ if(formalXP)requireExperience(h,b.level);
  if(s.cash[h.owner]<fee)throw Error("经营资金不足");
+ if(formalXP){const e=experienceOf(h);h.experience=e;if(b.level>old.level)e.upgrades.push({from:old.level,to:b.level,at:now,club:h.owner,cost:fee,upgradeCost:cost.upgrade,xp:xpTotal(h)});}
  s.cash[h.owner]=Math.round((s.cash[h.owner]-fee)*100)/100;h.build={...b,...(old.equipment?{equipment:old.equipment}:{})};s.log.push("培养 #"+h.id+" · "+fee+"G");
 }
-export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recruit{
+export function applyRecruit(original:Recruit,side:Side,b:any,now:number,formalXP=false):Recruit{
  const s=structuredClone(original);if(s.phase==="draft"){
   if(b.action==="nominate"||b.action==="skip"){if(s.auction||side!==s.nominee)throw Error("尚未轮到提名");if(b.action==="skip")skip(s,now);else nominate(s,b.hero,now);}
   else if(b.action==="bid"||b.action==="pass"){
@@ -67,10 +70,11 @@ export function applyRecruit(original:Recruit,side:Side,b:any,now:number):Recrui
   }else throw Error("选秀尚未完成");
  }else{
   const h=s.signed.find(h=>h.id===b.hero&&h.owner===side);
-  if(b.action==="train"){if(!h)throw Error("英雄不属于本俱乐部");if(lockedByOffer(s,h.id))throw Error("报价中的英雄已锁定");train(s,h,b.build);}
+  if(b.action==="train"){if(!h)throw Error("英雄不属于本俱乐部");if(lockedByOffer(s,h.id))throw Error("报价中的英雄已锁定");train(s,h,b.build,formalXP,now);}
   else if(b.action==="equip"){if(!h||!validLoadout(h.id,b.loadout)||lockedByOffer(s,h.id))throw Error("配装不合法或英雄已锁定");h.build.equipment=b.loadout;}
   else if(["offer","cancel","accept","reject","counter"].includes(b.action))applyTrade(s,side,b,now);
   else throw Error("操作无效");
  }
+ if(formalXP)for(const h of s.signed)h.experience??=experienceOf(h);
  s.version++;return s;
 }

@@ -1,3 +1,4 @@
+import {xpTotal} from "./experience352.js";
 // All operations run under the existing world row lock and single transaction.
 import type pg from 'pg';
 import {randomUUID} from 'node:crypto';
@@ -63,7 +64,7 @@ async function details(c:C,x:Context,owner:string,b:Bundle,s:Season|null,checkLo
  for(const id of b.heroes){const h=s?.recruit?.signed.find(h=>h.id===id&&h.owner===heroSide(x,owner));
   if(!h||h.played<3||checkLocks&&(locked.includes(id)||lockedByOffer(s!.recruit!,id)))return fail('英雄归属、3场正式比赛保护期或报价锁定条件不满足');
   const gear=(await c.query('SELECT i.id,i.name,i.unlocked,i.mod,g.slot,g.level FROM formal_gear_315 g JOIN economy_items i ON i.id=g.item_id WHERE g.world_id=$1 AND g.hero=$2 ORDER BY g.slot',[x.world,id])).rows;
-  heroes.push({id,level:h.build.level,gear,signature:fingerprint({build:canonical(h.build)})});
+  heroes.push({id,level:h.build.level,xp:xpTotal(h),gear,signature:fingerprint({build:canonical(h.build)})});
  }
  return {items,heroes,gold:b.gold};
 }
@@ -94,7 +95,8 @@ export async function mutateDeal351(c:C,x:Context,b:any,f:Funds){
  }
  if(action!=='dealAccept'||b.confirm!==true)return fail('请明确确认交易');
  const d=fromRow(prior),{terms,s}=await quote(c,x,prior.proposer_id,x.club,d,true,prior.id);
- if(JSON.stringify(canonical(terms))!==JSON.stringify(canonical(prior.terms)))return fail('报价资产状态已变化，请拒绝或重新报价');
+ const comparable=structuredClone(terms);for(const k of ["give","take"] as const)for(const h of comparable[k].heroes)if(prior.terms[k].heroes.find((v:any)=>v.id===h.id)?.xp===undefined)delete (h as any).xp;
+ if(JSON.stringify(canonical(comparable))!==JSON.stringify(canonical(prior.terms)))return fail('报价资产状态已变化，请拒绝或重新报价');
  // Release this offer's own reserve only inside this transaction, before checking gross debits.
  await c.query("UPDATE economy_deals_351 SET state='sold' WHERE id=$1",[prior.id]);
  for(const [id,gold] of [[prior.proposer_id,d.give.gold],[x.club,d.take.gold]] as [string,number][])if(gold>await f.balance(id)-await f.held(id))return fail('一方可用经营金币不足');

@@ -256,7 +256,7 @@ export function Practice({ world, exit, api }: any) {
       else act("draftLock",undefined,line);
     }}/></main>
   }
-  if(s?.phase==="finished")return <main><h1 className="pixel-result-heading">赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><MatchReport report={s.report}/><button onClick={exit}>返回赛季中心</button></main>;
+  if(s?.phase==="finished")return <main><h1 className="pixel-result-heading">赛事已结算</h1><p>{s.winner===0?"平局":s.winner===1?"蓝方获胜":"红方获胜"}</p><MatchReport report={s.report} xpAwards={s.xpAwards}/><button onClick={exit}>返回赛季中心</button></main>;
   if (!s)
     return (
       <main>

@@ -1,3 +1,4 @@
+import {experienceProgress} from "./experience352.js";
 // Single snapshot SELECT; no initialization, expiry settlement, wallet changes or server writes.
 import {facilityTrialColumns} from "./facilityTrialApi344.js";
 import {facilityTrialSnapshot} from "./facilityTrial344.js";
@@ -20,7 +21,7 @@ export function clubOverview(row:any,enabled:boolean){
  return {name:row.name,club:row.club,slot:row.slot,players:Number(row.players),formalEnabled:enabled,
  wallet:{balance,frozen,available:balance-frozen,draft:Number(row.draft),fragments:Number(row.fragments),cores:Number(row.cores),items:Number(row.items),listed:Number(row.listed)},
  facilityTest:facilityTrialSnapshot(row.facility_levels??{},row.facility_history??[]),
- trial:seasonOverview(row.trial,side),permanent:{exists:official.exists,phase:official.phase,heroes:official.heroes},formal:enabled?official:null,asOf:Date.now()};
+ trial:seasonOverview(row.trial,side),permanent:{exists:official.exists,phase:official.phase,heroes:official.heroes,growth:(row.official?.recruit?.signed??[]).filter((h:any)=>h.owner===side).map((h:any)=>({id:h.id,...experienceProgress(h)}))},formal:enabled?official:null,asOf:Date.now()};
 }
 export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
  return async(q:Request,r:Response)=>{

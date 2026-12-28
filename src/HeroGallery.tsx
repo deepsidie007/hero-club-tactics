@@ -1,3 +1,5 @@
+import {ExperienceBar} from "./Experience352";
+import {experienceProgress} from "./experience352";
 import {Workspace} from "./ModuleWorkspace";
 import React,{useEffect,useRef,useState} from "react";
 import {roster} from "./hex";
@@ -52,6 +54,7 @@ function GearSlots({id,context}:{id:number;context?:Context}){
 export function HeroDetail({id,context,close,onNavigate}:{id:number;context?:Context;close:()=>void;onNavigate?:(id:number)=>void}){
  const dialog=useRef<HTMLDialogElement>(null),[tab,T]=useState<Tab>("属性"),[level,L]=useState(1),[route,R]=useState<0|1|null>(null);
  const h=roster[id],owned=context?.build,levelKnown=context?.level??owned?.level;
+ const xpHero=owned&&context?.formal?context.data?.state?.signed?.find((v:any)=>v.id===id&&v.owner===context.data?.side):undefined;
  const preview=!context,simulated:HeroBuild={level,route,points:blankPoints(),...(id===1?{wolf:blankPoints()}: {})};
  useEffect(()=>{const el=dialog.current;el?.showModal();return()=>{if(el?.open)el.close()}},[]);
  useEffect(()=>{L(1);R(null)},[id]);
@@ -63,7 +66,7 @@ export function HeroDetail({id,context,close,onNavigate}:{id:number;context?:Con
  {tab==="属性"&&<><h2>{owned?"当前存档属性":"基础属性"}</h2><p>每次行动 AP <b>{h.ap}</b> · 独立于移动力与速度</p>{context?.owner!==undefined&&!owned&&<p>对方成长与配装未公开；仅展示基础属性。</p>}<Radar id={id} build={owned}/>{id===1&&<><h3>召唤伙伴 · 骸骨狼 · {roster[8].ap} AP</h3><Radar id={8} build={owned}/></>}</>}
  {tab==="技能"&&<Skills key={id} id={id} build={owned}/>}
  {tab==="装备"&&<GearSlots id={id} context={context}/>}
- {tab==="科技树"&&<>{preview&&<label>模拟等级 <select aria-label="收藏馆模拟等级" value={level} onChange={e=>{L(Number(e.target.value));if(Number(e.target.value)<4)R(null)}}>{Array.from({length:8},(_,i)=><option key={i} value={i+1}>Lv.{i+1}</option>)}</select></label>}<HeroTree key={id} id={id} progress={preview?simulated:owned} onRoute={preview?R:undefined}/>{preview&&<small>图鉴模拟不消耗金币，也不更改存档。</small>}{context?.onTrain&&<button onClick={context.onTrain}>成长与天赋</button>}</>}
+ {tab==="科技树"&&<>{xpHero&&<ExperienceBar progress={experienceProgress(xpHero)}/>} {preview&&<label>模拟等级 <select aria-label="收藏馆模拟等级" value={level} onChange={e=>{L(Number(e.target.value));if(Number(e.target.value)<4)R(null)}}>{Array.from({length:8},(_,i)=><option key={i} value={i+1}>Lv.{i+1}</option>)}</select></label>}<HeroTree key={id} id={id} progress={preview?simulated:owned} onRoute={preview?R:undefined}/>{preview&&<small>图鉴模拟不消耗金币，也不更改存档。</small>}{context?.onTrain&&<button onClick={context.onTrain}>成长与天赋</button>}</>}
  {tab==="履历"&&<><h2>英雄生涯履历</h2>{context?.data?<CareerContent hero={id} data={context.data}/>:<p>在对应世界的已签约阵容打开详情，即可读取该赛季的可公开履历。</p>}</>}
  </div></div></div></dialog>
 }

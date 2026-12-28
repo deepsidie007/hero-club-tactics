@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS formal_requests_315(club_id uuid NOT NULL REFERENCES 
 CREATE TABLE IF NOT EXISTS formal_events_315(world_id uuid NOT NULL REFERENCES worlds(id), season integer NOT NULL, fixture integer NOT NULL, revision integer NOT NULL, side integer NOT NULL, command text NOT NULL, target integer NOT NULL, snapshot jsonb NOT NULL, PRIMARY KEY(world_id,season,fixture,revision));
 CREATE TABLE IF NOT EXISTS formal_heroes_315(world_id uuid NOT NULL REFERENCES worlds(id),hero integer NOT NULL CHECK(hero BETWEEN 0 AND 12 AND hero<>8),club_id uuid NOT NULL,build jsonb NOT NULL,played integer NOT NULL CHECK(played>=0), PRIMARY KEY(world_id,hero), FOREIGN KEY(world_id,club_id) REFERENCES clubs(world_id,id));
 CREATE TABLE IF NOT EXISTS formal_gear_315(world_id uuid NOT NULL,hero integer NOT NULL,slot text NOT NULL CHECK(slot IN ('武器','头盔','胸甲','鞋','戒指','饰品')),item_id uuid NOT NULL UNIQUE,level integer NOT NULL CHECK(level BETWEEN 0 AND 3),PRIMARY KEY(world_id,hero,slot),FOREIGN KEY(world_id,hero) REFERENCES formal_heroes_315(world_id,hero),FOREIGN KEY(world_id,item_id) REFERENCES economy_items(world_id,id));
+CREATE TABLE IF NOT EXISTS formal_xp_awards_352(world_id uuid NOT NULL,season integer NOT NULL,fixture integer NOT NULL,hero integer NOT NULL,club_id uuid NOT NULL,amount integer NOT NULL CHECK(amount>0),PRIMARY KEY(world_id,season,fixture,hero),FOREIGN KEY(world_id,hero) REFERENCES formal_heroes_315(world_id,hero),FOREIGN KEY(world_id,club_id) REFERENCES clubs(world_id,id));
 CREATE TABLE IF NOT EXISTS formal_reward_315(world_id uuid NOT NULL REFERENCES worlds(id), season integer NOT NULL,fixture integer NOT NULL,club_id uuid NOT NULL,kind text NOT NULL,amount bigint NOT NULL,PRIMARY KEY(world_id,season,fixture,club_id,kind),FOREIGN KEY(world_id,club_id) REFERENCES clubs(world_id,id));
 `;
 const one=async(c:C,sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
@@ -89,4 +90,7 @@ export async function persistAssets(c:C,world:string,clubs:Club[],before:Season,
   }
  }
  await syncHeroes(c,world,clubs,before,after);
+ for(const f of after.fixtures){if(f.result===undefined||f.extra||!f.xpAwards?.length||before.number===after.number&&before.fixtures.some(p=>p.id===f.id&&p.result!==undefined))continue;
+  for(const a of f.xpAwards)await c.query("INSERT INTO formal_xp_awards_352(world_id,season,fixture,hero,club_id,amount) VALUES($1,$2,$3,$4,$5,$6)",[world,after.number,f.id,a.hero,clubs[a.side].id,a.amount]);
+ }
 }
