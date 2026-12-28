@@ -1,3 +1,5 @@
+import {lockedHeroes351} from "./bundleTrade351.js";
+import {offeredBy} from "./trade.js";
 import type {Request,Response} from "express";
 import type pg from "pg";
 import {randomInt,randomUUID} from "node:crypto";
@@ -32,6 +34,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   if(formal)await prepareFormalEconomy(c,world,clubs);
   const balances=formal?await loadBalances(c,clubs):null;
   if(balances)hydrateWallet(s,balances);
+  const bundleLocks=formal?await lockedHeroes351(c,world):[];
   const before=structuredClone(s);let persisted=false;
   if(s.recruit&&!s.current&&advanceExpired(s.recruit,now)){s.version++;}
   if(kind==="replay"){
@@ -61,12 +64,17 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
        else if(kind==="battle"){if(formal&&(b.seasonNumber!==s.number||b.fixtureId!==s.current?.fixture))throw new Reject("赛事编号已变化，请重新进入");command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0,movePath:b.movePath};}
        else if(!["openSeason","prepare","ban","lineup","deploy"].includes(b.action)||b.version!==s.version)throw new Reject("操作无效或状态已刷新");
        try{
+        if(formal&&kind==="recruit"&&["equip","train"].includes(b.action)&&bundleLocks.includes(b.hero))throw Error("英雄已被组合报价锁定");
         if(formal&&kind==="recruit"&&b.action==="equip"){
          if(b.version!==s.recruit?.version)throw Error("选秀状态已更新");
          await equipOwned(c,world,clubs,s,side,b.hero,b.slots);
         }else{
          if(formal&&(b.action==="prepare"||kind==="recruit"&&b.action==="accept"))await verifyGear(c,world,clubs,s);
          s=applySeason(s,side,command,now,randomInt);
+         if(formal&&kind==="recruit"&&["offer","counter","accept"].includes(b.action)){
+          if(s.recruit?.signed.some(h=>bundleLocks.includes(h.id)&&old.recruit?.signed.find(v=>v.id===h.id)?.owner!==h.owner))throw Error("英雄已被组合报价锁定");
+          if(s.recruit?.offers.some(o=>o.state==="open"&&!old.recruit?.offers.some(v=>v.id===o.id)&&bundleLocks.includes((offeredBy(o)===o.seller?o.hero:o.requestedHero)??-1)))throw Error("英雄已被组合报价锁定");
+         }
          if(balances&&!old.recruit&&s.recruit){hydrateWallet(s,balances);if(!feasible([0,0],s.recruit.draft,12,5,7))throw Error("已有选秀钱包无法完成合法分配");}
         }
         if(balances){await persistAssets(c,world,clubs,before,s,balances,b.action);persisted=true;
@@ -91,7 +99,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
   }
   const v=seasonView(s,side,kind==="season"||kind==="recruit");
   let result:any={...v,clubs,formalLocked:!formal||!formalEnabled(),formal};
-  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?h:{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
+  if(kind==="recruit"){const state=s.recruit;result={side,clubs,career:v.career,ready:s.ready,state:state?{...state,cash:state.cash[side],signed:state.signed.map(h=>h.owner===side?h:{id:h.id,owner:h.owner,price:h.price,played:h.played,level:h.build.level}),pool:availableHeroes(state)}:null,formalLocked:!formal||!formalEnabled(),formal,managementOnly:formal&&!formalEnabled(),bundleLocks,availableCash:formal&&balances?((state?Math.round(state.cash[side]*100):balances.cash[side])-balances.held[side])/100:state?.cash[side]??null,locked:!!s.current};}
   if(kind==="battle"){result=v.current?.battle?{...v.current.battle,seasonNumber:s.number,fixtureId:s.current!.fixture}:null;if(!result){const last=[...s.fixtures].reverse().find(f=>f.result!==undefined);if(last)result={phase:"finished",fixture:last.id,winner:last.result,report:last.report,version:1000000+s.version};}}
   await c.query("COMMIT");return r.json(result);
  }catch(e){await c.query("ROLLBACK");if(e instanceof Reject)return r.status(422).json({error:e.message});throw e;}finally{c.release();}

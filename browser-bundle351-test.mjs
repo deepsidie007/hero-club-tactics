@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import chromium from '@sparticuz/chromium';
+import {chromium as playwright} from '/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+const b=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+const world={id:'qa351',name:'组合交易测试世界',club:'青锋俱乐部',slot:1,players:2,operating:500,draft:600};
+const a={id:'a1',name:'钢铁头盔',unlocked:1,owner_id:'a'},c={id:'b1',name:'精钢长剑',unlocked:0,owner_id:'b'};
+try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+ const p=await b.newPage({viewport}),errors=[],writes=[];let offers=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/api/**',async r=>{const path=new URL(r.request().url()).pathname.slice(5);let data,status=200;
+ if(path==='me')data={username:'manager'};else if(path==='worlds')data=[world];else if(path.endsWith('/economy')){if(r.request().method()==='POST'){const x=r.request().postDataJSON();writes.push(x);if(x.action==='dealOffer')offers=[{id:'deal',proposer_id:'a',recipient_id:'b',terms:{give:{items:[a],heroes:[],gold:1250},take:{items:[c],heroes:[],gold:0}},state:'open',closes_at:new Date(Date.now()+86400000).toISOString()}];if(x.action==='dealCancel')offers[0].state='cancelled';}
+ data={club:'a',clubs:[{id:'a',name:'青锋'},{id:'b',name:'赤羽'}],balance:50000,available:50000,frozen:0,draft:600,period:1,materials:{fragments:0,cores:0},stock:[],items:[a],listings:[],auctions:[],ledger:[],occupied:[],deals:{offers,items:[a,c],heroes:[{id:0,owner_id:'a',level:1,played:0,eligible:false}]}};}
+ else{status=404;data={error:'unmocked '+path}}await r.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})});
+ await p.goto('http://127.0.0.1:5176/');await p.getByRole('button',{name:'进入俱乐部 · 装备经营'}).click();await p.getByRole('button',{name:'交易市场',exact:true}).click();await p.getByRole('button',{name:'发起报价'}).click();const d=p.getByRole('dialog',{name:'组合交易报价'});await d.getByText('钢铁头盔 +1').click();await d.getByText('精钢长剑 +0').click();await d.getByLabel('我方提供金币').fill('12.50');assert.ok(await d.getByRole('checkbox',{name:/铁城/}).isDisabled());await d.getByRole('button',{name:'确认发出报价'}).click();await d.waitFor({state:'hidden'});await p.getByText('我发出',{exact:true}).waitFor();assert.equal(writes[0].give.gold,'12.50');assert.deepEqual(writes[0].give.items,['a1']);assert.deepEqual(writes[0].take.items,['b1']);await p.getByRole('button',{name:'撤回报价'}).click();await p.getByRole('button',{name:'历史报价'}).click();await p.getByText(/已撤回\/失效/).waitFor();assert.equal(writes[1].action,'dealCancel');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);await p.close();
+}console.log('desktop/mobile bundle proposal, disabled protected hero, cancel, history passed (mock API)')}finally{await b.close()}

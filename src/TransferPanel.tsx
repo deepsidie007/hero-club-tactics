@@ -9,7 +9,7 @@ export default function TransferPanel({data,act,busy}:{data:any;act:(b:object,ve
  const s:Recruit=data.state,side:Side=data.side,locked=busy||data.locked;
  const [form,F]=useState<{hero:number;partner:string;price:string;payer:Side;hours:string;counter?:Offer;version:number}|null>(null),[confirm,C]=useState<Offer|null>(null),[showAll,A]=useState(false);
  const club=(i:number)=>data.clubs[i]?.name??'俱乐部 '+(i+1);
- const mine=s.signed.filter(h=>h.owner===side),others=s.signed.filter(h=>h.owner!==side),eligible=mine.filter(h=>h.played>=3&&!lockedByOffer(s,h.id));
+ const mine=s.signed.filter(h=>h.owner===side),others=s.signed.filter(h=>h.owner!==side),eligible=mine.filter(h=>h.played>=3&&!lockedByOffer(s,h.id)&&!data.bundleLocks?.includes(h.id));
  const describe=(o:Offer)=>`${club(o.seller)} 转出 ${heroName(o.hero)}${o.requestedHero===undefined?'':`，换入 ${heroName(o.requestedHero)}`}；${o.price?club(paidBy(o))+' 支付 '+o.price+' G':'无金币补差'}`;
  const begin=(hero:number)=>F({hero,partner:'',price:'',payer:(1-side) as Side,hours:'24',version:s.version});
  const counter=(o:Offer)=>F({hero:o.hero,partner:o.requestedHero===undefined?'':String(o.requestedHero),price:String(o.price),payer:paidBy(o),hours:'24',counter:o,version:s.version});

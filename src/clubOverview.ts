@@ -30,7 +30,7 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
   const result=await db.query(`SELECT w.name,c.name AS club,c.slot,wa.operating,wa.draft,
     (SELECT count(*)::int FROM clubs x WHERE x.world_id=w.id) AS players,
     COALESCE(m.fragments,0) AS fragments,COALESCE(m.cores,0) AS cores,
-    (SELECT COALESCE(sum(a.high),0) FROM economy_auctions a WHERE a.world_id=w.id AND a.leader_id=c.id AND a.state='open') AS frozen,
+    (SELECT COALESCE(sum(a.high),0) FROM economy_auctions a WHERE a.world_id=w.id AND a.leader_id=c.id AND a.state='open') + (SELECT COALESCE(sum(d.give_gold),0) FROM economy_deals_351 d WHERE d.world_id=w.id AND d.proposer_id=c.id AND d.state='open' AND d.closes_at>now()) AS frozen,
     (SELECT count(*)::int FROM economy_items i WHERE i.world_id=w.id AND i.owner_id=c.id AND i.state='owned') AS items,
     (SELECT count(*)::int FROM economy_listings l WHERE l.world_id=w.id AND l.seller_id=c.id AND l.state='open') AS listed,
     t.state AS trial,f.state AS official, ${facilityTrialColumns}

@@ -22,7 +22,7 @@ export type Balances={cash:[number,number];draft:[number,number];held:[number,nu
 export async function loadBalances(c:C,clubs:Club[]):Promise<Balances>{
  const b:Balances={cash:[0,0],draft:[0,0],held:[0,0],fragments:[0,0],cores:[0,0]};
  for(const a of clubs){const i=a.slot-1;const w=await one(c,"SELECT operating,draft FROM wallets WHERE club_id=$1 FOR UPDATE",[a.id]);if(!w)throw Error("钱包不存在");b.cash[i]=cents(w.operating);b.draft[i]=Number(w.draft);
- const h=await one(c,"SELECT COALESCE(sum(high),0) AS total FROM economy_auctions WHERE leader_id=$1 AND state='open'",[a.id]);b.held[i]=Number(h.total);
+ const h=await one(c,"SELECT COALESCE(sum(high),0) + (SELECT COALESCE(sum(give_gold),0) FROM economy_deals_351 WHERE proposer_id=$1 AND state='open' AND closes_at>now()) AS total FROM economy_auctions WHERE leader_id=$1 AND state='open'",[a.id]);b.held[i]=Number(h.total);
  const m=await one(c,"SELECT fragments,cores FROM economy_materials WHERE club_id=$1",[a.id]);b.fragments[i]=m?.fragments??0;b.cores[i]=m?.cores??0;}
  return b;
 }
@@ -32,7 +32,7 @@ export function hydrateWallet(s:Season,b:Balances){
 }
 export function validateWalletDelta(b:Balances,s:Season){
  if(!s.recruit)return;
- for(const i of [0,1] as const){const n=cents(s.recruit.cash[i]);if(n<b.held[i]||!Number.isSafeInteger(s.recruit.draft[i])||s.recruit.draft[i]<0)throw Error("经营可用资金或选秀资金不足（含拍卖冻结）");}
+ for(const i of [0,1] as const){const n=cents(s.recruit.cash[i]);if(n<b.held[i]||!Number.isSafeInteger(s.recruit.draft[i])||s.recruit.draft[i]<0)throw Error("经营可用资金或选秀资金不足（含拍卖与交易冻结）");}
 }
 export async function equipOwned(c:C,world:string,clubs:Club[],s:Season,side:Side,hero:unknown,chosen:unknown){
  const h=s.recruit?.signed.find(x=>x.id===hero&&x.owner===side);
@@ -41,7 +41,7 @@ export async function equipOwned(c:C,world:string,clubs:Club[],s:Season,side:Sid
  const entries=Object.entries(chosen);const loadout:Loadout={items:{}};const used=new Set<string>();const rows:{slot:string;id:string;level:number}[]=[];
  for(const [slot,value] of entries){
   const v=value as any;if(!slots.includes(slot as any)||!v||!uid(v.id)||!Number.isInteger(v.level)||used.has(v.id))throw Error("装备编号或强化等级无效");
-  const a=await one(c,`SELECT i.*,g.hero AS equipped_hero FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id WHERE i.id=$1 AND i.world_id=$2 AND i.owner_id=$3 AND i.state='owned' AND NOT EXISTS(SELECT 1 FROM economy_listings l WHERE l.item_id=i.id AND l.state='open')`,[v.id,world,clubs[side].id]);
+  const a=await one(c,`SELECT i.*,g.hero AS equipped_hero FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id WHERE i.id=$1 AND i.world_id=$2 AND i.owner_id=$3 AND i.state='owned' AND NOT EXISTS(SELECT 1 FROM economy_listings l WHERE l.item_id=i.id AND l.state='open') AND NOT EXISTS(SELECT 1 FROM economy_deals_351 d WHERE d.state='open' AND d.closes_at>now() AND i.id=ANY(d.give_items))`,[v.id,world,clubs[side].id]);
   if(!a||a.equipped_hero!==null&&a.equipped_hero!==h.id||template(a.name)?.[0]!==slot||v.level<0||v.level>a.unlocked)throw Error("装备不属于该英雄、已挂牌或强化等级无效");
   used.add(v.id);rows.push({slot,id:v.id,level:v.level});loadout.items[slot as typeof slots[number]]={name:a.name,unlocked:a.unlocked,level:v.level,...(a.mod?{mod:a.mod}:{})};
  }

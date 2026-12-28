@@ -97,6 +97,7 @@ function App() {
   if(game?.campus)return <ClubCampus world={game} api={api} exit={()=>{open(null);run(refresh)}} open={target=>{
     const {campus,...world}=game;const base={...world,returnCampus:game};
     if(target==="ledger")open({...base,economy:true,economyTab:"资金流水"});
+    else if(target==="trade")open({...base,economy:true,economyTab:"交易市场"});
     else if(target==="forge")open({...base,economy:true,economyTab:"锻造工坊"});
     else if(target==="recruit")open({...base,season:true,seasonRecruit:true});
     else if(target==="permanent")open({...base,recruit:true,seasonRecruit:true,formalSeason:true});
@@ -109,7 +110,7 @@ function App() {
   if(game?.heroTree)return <HeroTreeCatalog exit={backFromModule}/>;
   if(game?.balanceLab)return <BalanceLab exit={()=>open(null)}/>;
   if(game?.season)return <SeasonScreen world={game} api={api} exit={backFromModule}/>;
-  if(game?.recruit)return <RecruitScreen world={game} api={api} exit={backFromModule}/>;
+  if(game?.recruit)return <RecruitScreen world={game} api={api} exit={backFromModule} openTrade={()=>{const {recruit,seasonRecruit,formalSeason,...base}=game;open({...base,economy:true,economyTab:"交易市场"})}}/>;
   if(game?.economy)return <EconomyScreen world={game} api={api} exit={backFromModule}/>;
   if (game)
     return (
@@ -126,7 +127,7 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.50</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.51</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">

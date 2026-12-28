@@ -1,3 +1,4 @@
+import {DealError,mutateDeal351,dealSnapshot351,expireDeals351,itemLocked351} from "./bundleTrade351.js";
 import {randomUUID} from "node:crypto";
 import type {Request,Response} from "express";
 import type pg from "pg";
@@ -11,10 +12,10 @@ const uuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{
 const one=async(c:C,sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
 const getBalance=async(c:C,club:string)=>cents((await one(c,"SELECT operating FROM wallets WHERE club_id=$1 FOR UPDATE",[club])).operating);
 async function held(c:C,club:string,except?:string){
- const row=await one(c,"SELECT COALESCE(sum(high),0) AS total FROM economy_auctions WHERE leader_id=$1 AND state='open' AND ($2::uuid IS NULL OR id<>$2)",[club,except??null]);return Number(row.total);
+ const row=await one(c,"SELECT COALESCE(sum(high),0) + (SELECT COALESCE(sum(give_gold),0) FROM economy_deals_351 WHERE proposer_id=$1 AND state='open' AND closes_at>now()) AS total FROM economy_auctions WHERE leader_id=$1 AND state='open' AND ($2::uuid IS NULL OR id<>$2)",[club,except??null]);return Number(row.total);
 }
 async function change(c:C,x:Context,club:string,delta:number,action:string,detail:string,except?:string){
- const balance=await getBalance(c,club);if(delta<0&&balance+delta<await held(c,club,except))reject("可用经营金币不足（含拍卖冻结）");
+ const balance=await getBalance(c,club);if(delta<0&&balance+delta<await held(c,club,except))reject("可用经营金币不足（含拍卖与交易冻结）");
  const next=balance+delta;if(next<0)reject("经营金币不足");
  await c.query("UPDATE wallets SET operating=$2 WHERE club_id=$1",[club,money(next)]);
  await c.query("INSERT INTO economy_ledger(world_id,club_id,action,detail,amount,balance) VALUES($1,$2,$3,$4,$5,$6)",[x.world,club,action,detail,delta,next]);
@@ -93,7 +94,7 @@ async function expire(c:C,x:Context){
  for(const a of (await c.query("SELECT * FROM economy_auctions WHERE world_id=$1 AND state='open' AND closes_at<=now() ORDER BY id",[x.world])).rows)await settle(c,x,a);
 }
 export async function prepareFormalEconomy(c:C,world:string,clubs:Context["clubs"]){
- const x:Context={world,club:clubs[0].id,clubs,period:1};await init(c,x);await expire(c,x);
+ const x:Context={world,club:clubs[0].id,clubs,period:1};await init(c,x);await expire(c,x);await expireDeals351(c,x.world);
 }
 export async function rotateFormalShop(c:C,world:string,clubs:Context["clubs"],relic:boolean){
  const x:Context={world,club:clubs[0].id,clubs,period:Number((await one(c,"UPDATE economy_worlds SET period=period+1 WHERE world_id=$1 RETURNING period",[world])).period)};
@@ -104,12 +105,14 @@ async function own(c:C,x:Context,id:unknown){
  const a=await one(c,"SELECT * FROM economy_items WHERE id=$1 AND world_id=$2 AND owner_id=$3 AND state='owned'",[id,x.world,x.club]);if(!a)return reject("装备不属于本俱乐部");
  if(await one(c,"SELECT item_id FROM formal_gear_315 WHERE item_id=$1",[id]))return reject("装备已绑定英雄，请先卸下");
  if(await one(c,"SELECT id FROM economy_listings WHERE item_id=$1 AND state='open'",[id]))return reject("装备已挂牌，先取消交易");
+ if(await itemLocked351(c,a.id))return reject("装备已被组合报价锁定");
  return a;
 }
-const actions=["buy","upgrade","modify","sell","salvage","forge","bid","pass","list","cancel","accept"];
+const actions=["dealOffer","dealCounter","dealCancel","dealReject","dealAccept","buy","upgrade","modify","sell","salvage","forge","bid","pass","list","cancel","accept"];
 export async function mutate(c:C,x:Context,b:Record<string,any>){
  const action=b.action;
- if(action==="buy"){
+ if(action.startsWith("deal")){await mutateDeal351(c,x,b,{balance:id=>getBalance(c,id),held:id=>held(c,id),change:(id,delta,detail)=>change(c,x,id,delta,"组合交易",detail)});
+ }else if(action==="buy"){
   const r=itemRule(String(b.name));if(r.relic)reject("遗物不在普通商店出售");
   const pool=await availability(c,x),status=circulation(r.name,pool.items,pool.auctions);if(!status.available)reject("本世界同名装备已持有或正在拍卖");
   if(r.quality!=="制式"){
@@ -173,13 +176,13 @@ async function snapshot(c:C,x:Context){
  const balance=await getBalance(c,x.club),frozen=await held(c,x.club);
  const wallet=await one(c,"SELECT draft FROM wallets WHERE club_id=$1",[x.club]),materials=await one(c,"SELECT fragments,cores FROM economy_materials WHERE club_id=$1",[x.club]);
  const stock=(await c.query("SELECT name,remaining FROM economy_stock WHERE world_id=$1 AND period=$2",[x.world,x.period])).rows;
- const items=(await c.query("SELECT i.id,i.name,i.unlocked,i.upgrade_paid,i.mod, l.id AS listing,g.hero AS equipped_hero,g.level AS equipped_level,g.slot AS equipped_slot FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id LEFT JOIN economy_listings l ON l.item_id=i.id AND l.state='open' WHERE i.world_id=$1 AND i.owner_id=$2 AND i.state='owned' ORDER BY i.name,i.id",[x.world,x.club])).rows.map(r=>({...r,upgrade_paid:Number(r.upgrade_paid)}));
+ const items=(await c.query("SELECT i.id,i.name,i.unlocked,i.upgrade_paid,i.mod, l.id AS listing,g.hero AS equipped_hero,g.level AS equipped_level,g.slot AS equipped_slot, EXISTS(SELECT 1 FROM economy_deals_351 d WHERE d.state='open' AND d.closes_at>now() AND i.id=ANY(d.give_items)) AS deal_locked FROM economy_items i LEFT JOIN formal_gear_315 g ON g.item_id=i.id LEFT JOIN economy_listings l ON l.item_id=i.id AND l.state='open' WHERE i.world_id=$1 AND i.owner_id=$2 AND i.state='owned' ORDER BY i.name,i.id",[x.world,x.club])).rows.map(r=>({...r,upgrade_paid:Number(r.upgrade_paid)}));
  const listings=(await c.query("SELECT l.id,l.seller_id,l.price,i.name,i.unlocked,i.mod FROM economy_listings l JOIN economy_items i ON i.id=l.item_id WHERE l.world_id=$1 AND l.state='open' ORDER BY l.id",[x.world])).rows.map(r=>({...r,price:Number(r.price)}));
  const auctions=(await c.query("SELECT id,name,base,high,leader_id,passed,closes_at,state FROM economy_auctions WHERE world_id=$1 AND (period=$2 OR state='open') ORDER BY name",[x.world,x.period])).rows.map(r=>({...r,base:Number(r.base),high:Number(r.high)}));
  const pool=await availability(c,x),unique=uniqueSnapshot(x.world,x.club,pool.items,pool.auctions);
  const occupied=unique.filter(v=>!v.unissued).map(v=>v.name);
  const ledger=(await c.query("SELECT id,action,detail,amount,balance,created_at FROM economy_ledger WHERE club_id=$1 ORDER BY id DESC LIMIT 100",[x.club])).rows.map(r=>({...r,amount:Number(r.amount),balance:Number(r.balance)}));
- return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,unique,ledger};
+ return {club:x.club,clubs:x.clubs,period:x.period,balance,frozen,available:balance-frozen,draft:wallet.draft,materials,stock,items,listings,auctions,occupied,unique,ledger,deals:await dealSnapshot351(c,x)};
 }
 export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
  return async(q:Request,r:Response)=>{
@@ -194,7 +197,7 @@ export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
    const club=await one(c,"SELECT id FROM clubs WHERE world_id=$1 AND user_id=$2",[world,u.id]);if(!club)reject("你不属于该世界");
    const clubs=(await c.query("SELECT id,name,slot FROM clubs WHERE world_id=$1 ORDER BY slot",[world])).rows;
    const x:Context={world,club:club.id,clubs,period:1};
-   await init(c,x);await expire(c,x);
+   await init(c,x);await expire(c,x);await expireDeals351(c,x.world);
    if(q.method==="POST"){
     const b=q.body;if(!b||typeof b!=="object"||!uuid(b.requestId)||!actions.includes(b.action))reject("无效经营请求");
     const fp=fingerprint(b),existing=await one(c,"SELECT fingerprint FROM economy_requests WHERE club_id=$1 AND request_id=$2",[x.club,b.requestId]);
@@ -202,7 +205,7 @@ export function economyApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     else{await mutate(c,x,b);await c.query("INSERT INTO economy_requests(club_id,request_id,fingerprint) VALUES($1,$2,$3)",[x.club,b.requestId,fp]);}
    }
    const data=await snapshot(c,x);await c.query("COMMIT");return r.json(data);
-  }catch(e){await c.query("ROLLBACK");if(e instanceof Error&&e.message==="equipment name already exists in this world")return r.status(422).json({error:"本世界同名装备已存在"});if(e instanceof Rejected||e instanceof Error&&["装备不存在","金额必须为非负数，最多两位小数","金额超限"].includes(e.message))return r.status(422).json({error:e.message});throw e;}
+  }catch(e){await c.query("ROLLBACK");if(e instanceof Error&&e.message==="equipment name already exists in this world")return r.status(422).json({error:"本世界同名装备已存在"});if(e instanceof Rejected||e instanceof DealError||e instanceof Error&&["装备不存在","金额必须为非负数，最多两位小数","金额超限"].includes(e.message))return r.status(422).json({error:e.message});throw e;}
   finally{c.release();}
  };
 }

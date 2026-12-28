@@ -5,7 +5,7 @@ import {roster,unitStats} from "./hex";
 import {heroImage} from "./BattleEffects";
 import type {HeroBuild} from "./growth";
 type Slot=typeof slots[number];
-type Item={id:string;name:string;unlocked:number;mod?:Gear["mod"];listing?:string|null;equipped_hero?:number|null;equipped_slot?:Slot;equipped_level?:number};
+type Item={id:string;name:string;unlocked:number;mod?:Gear["mod"];listing?:string|null;deal_locked?:boolean;equipped_hero?:number|null;equipped_slot?:Slot;equipped_level?:number};
 type Chosen=Record<string,{id:string;level:number}>;
 const metrics=[["生命","hp"],["物攻","atk"],["法攻","matk"],["物防","def"],["法防","mdef"],["速度","spd"],["移动","mov"],["视野","vis"],["行动点","ap"]] as const;
 function loadout(items:Item[],chosen:Chosen):Loadout{
@@ -19,7 +19,7 @@ export default function FormalGear({world,hero,build,initialSlot,api,close,save,
  useEffect(()=>{const el=dialog.current;el?.showModal();return()=>{if(el?.open)el.close()}},[]);
  useEffect(()=>{let active=true;L(false);E("");api("worlds/"+world.id+"/economy").then(d=>{if(!active)return;const own:Item[]=d.items;const equipped=Object.fromEntries(own.filter(i=>i.equipped_hero===hero&&i.equipped_slot).map(i=>[i.equipped_slot!,{id:i.id,level:i.equipped_level??0}]));I(own);C(equipped);O(equipped);L(true)}).catch(e=>{if(active)E(e.message)});return()=>{active=false}},[world.id,hero,retry]);
  const current=loadout(items,original),preview=loadout(items,chosen),stats=gearSummary(hero,preview),before=unitStats({id:hero,build:{...build,equipment:current}}),after=unitStats({id:hero,build:{...build,equipment:preview}});
- const eligible=items.filter(i=>template(i.name)?.[0]===slot&&!i.listing&&(i.equipped_hero==null||i.equipped_hero===hero));
+ const eligible=items.filter(i=>template(i.name)?.[0]===slot&&!i.listing&&!i.deal_locked&&(i.equipped_hero==null||i.equipped_hero===hero));
  const selected=items.find(i=>i.id===chosen[slot]?.id),changed=slots.some(s=>original[s]?.id!==chosen[s]?.id||original[s]?.level!==chosen[s]?.level);
  const choose=(i?:Item)=>C(old=>{const next={...old};if(i)next[slot]={id:i.id,level:old[slot]?.id===i.id?old[slot].level:0};else delete next[slot];return next;});
  const safeClose=()=>{if(!lock.current)close()};
