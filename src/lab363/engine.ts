@@ -1,6 +1,6 @@
-// Generated from src/hex.ts SHA256 7ab0c2688e817cda01875c937f59dbcd24e1bf73396f9d5f405f13abb09d7afe; candidate-only, not used by server.
+// Generated from src/hex.ts SHA256 bba5902f33fbca669f9436ae8bf4931b487092bbc1abc2c7d58a86a5b8e1ce85; candidate-only, not used by server.
 import {movementRoutes,validateMovePath} from "../movement.js";
-import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport} from "../matchStats.js";
+import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport,newTacticalMetrics,tacticalSpend,tacticalAction,tacticalUnused,tacticalScore,type ActionKind} from "../matchStats.js";
 import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "../equipment.js";
 import {applyPoints,defaultBuild,hasNode,activeBranch,attacks,unpackTargets,type HeroBuild,validBuild} from "../growth.js";
 import {statuses310,migrate310,totalShield,ward,absorb,slow,strongestSlow,type Zone} from "../status310.js";
@@ -147,12 +147,14 @@ export function fresh(mapId: MapId=DEFAULT_MAP, lineups?:[Lineup,Lineup],options
 }
 type State = ReturnType<typeof fresh>;
 type Unit = State["units"][number];
+// Record actual debits at the point of payment, not net AP differences (refunds and turn reset may intervene).
+function spend(s:State,u:Unit,kind:ActionKind,cost:number){u.ap-=cost;tacticalSpend(s.metrics.tactical!,u,kind,cost);}
 export function upgrade(s: State) {
   s.mapId ??= "classic";s.mode??=3;
   s.objects ??= newFeatures(s.mapId);
   s.holes ??= [];s.zones??=[];
   s.history ??= [[],[]];
-  s.metrics??=newMetrics(s.version);
+  s.metrics??=newMetrics(s.version);s.metrics.tactical??=newTacticalMetrics(s.version);
   s.scan ??= { pos: -1, until: 0 };
   for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState(roster[u.id].ap)))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.wolfRecall??=false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
   // Migrate legacy saved battles once. Preserve the AP already spent by the active unit.
@@ -303,7 +305,7 @@ function advance(s: State) {
     if(s.mode!==1)metricAltar(s.metrics,occupants,counts[0]===counts[1]?0:counts[0]>counts[1]?1:2);
     if (s.mode!==1 && counts[0] !== counts[1]) {
       const i = counts[0] > counts[1] ? 0 : 1;
-      s.score[i]++;
+      s.score[i]++;tacticalScore(s.metrics.tactical!,s.round,s.version+1,i+1,s.score);
       for(const side of [1,2])report(s,side,{kind:"score",side:i+1,amount:s.score[i]});
       if (s.score[i] >= map.win) {
         s.winner = i + 1;
@@ -495,7 +497,7 @@ function interact(s:State,u:Unit,k:number){
     f.readyRound=s.round+2;recover(s,u,12,null);
     for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"spring",actor:u.id,to:k});
   }else throw Error("机关不可用");
-  u.ap-=2;u.interacted=true;
+  spend(s,u,"interact",2);u.interacted=true;
   if(f.kind==="portal"){zoneStep(s,u);wolf(s);}
 }
 export const costs = [2, 2, 2, 2, 3, 2, 3, 2, 0, 2, 2, 3, 2];
@@ -710,7 +712,7 @@ function cast(s: State, u: Unit, k: number, push: boolean) {
       if(hasNode(u,1,6)){const second=allies(s,u,3).find(x=>x!==t&&!ray(u.pos,x.pos).some(z=>blockedRay(s,z)));if(second){second.hot=2;second.hotAmount=amount*.6;}}
     }
   }
-  u.ap -= cost;if(isSpell(id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");
+  spend(s,u,"skill",cost);if(isSpell(id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");
   u.cd = (id===0||id===3||id===9)&&hasNode(u,0,4)?2:cds[id];
 }
 function cellSight(s:State,u:Unit,k:number){
@@ -760,7 +762,7 @@ function newBranch(s:State,u:Unit,k:number,level:number){
  if(n.target==="pairCells"){
   if(!Number.isInteger(k)||k<0||k>=65536||!buildWalls(s,u,[...unpackTargets(k)],12,2))return fail();
  }
- u.ap-=skillCost(u,n.ap!,isSpell(u.id));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;
+ spend(s,u,("branch"+level) as ActionKind,skillCost(u,n.ap!,isSpell(u.id)));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;
  if(offensive){u.hit=true;u.exposed=forest(s,u.pos);}
  for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,skillLevel:level,skillRoute:n.route});
  if(u.id===9){
@@ -810,7 +812,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
  if(u.id===2&&level===4&&u.build.route===0&&u.moved)return fail();
  if(u.id===5&&level===8&&n.route===1&&u.hp<=1)return fail();
  if(offensive){u.hit=true;u.exposed=forest(s,u.pos);}
- u.ap-=skillCost(u,n.ap!,isSpell(u.id));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;if(u.id===3&&n.route===1){u.branchCd[4]=n.cd!;u.branchCd[8]=n.cd!;}
+ spend(s,u,("branch"+level) as ActionKind,skillCost(u,n.ap!,isSpell(u.id)));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;if(u.id===3&&n.route===1){u.branchCd[4]=n.cd!;u.branchCd[8]=n.cd!;}
  const snapshot={hp:u.hp,attack:attackStat(u,[1,3,7,11].includes(u.id))};
  // A skill announcement never reveals a hidden target coordinate.
  for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,skillLevel:level,skillRoute:n.route});
@@ -885,7 +887,7 @@ function burrow(s: State, u: Unit, k: number, action: string) {
       u.pos = k;
     } else throw Error("洞口未完工");
   } else throw Error("洞口不可用");
-  u.ap--;
+  spend(s,u,"burrow",1);
   moveReport(s,u,from,was);
   if(action==="exitHole"){trapEntry(s,u);if(u.hp)zoneStep(s,u);}
 }
@@ -950,7 +952,7 @@ export function play(original: State, side: number, action: string, k: number, e
   if(action.startsWith("gear")){
     const g=gearActions(u,unitStats(u).hp).find(g=>g.action===action);
     if(!g?.enabled)throw Error("装备不可用");
-    u.ap-=2;
+    spend(s,u,"gear",2);
     if(action==="gearMedkit"){useGear(u,"药包");recover(s,u,8);}
     else if(action==="gearShield"){useGear(u,"屏障");ward(u,"gearBarrier",8,9999);}
     else {useGear(u,"净化");const key=action.split(":")[1];if(key==="slows")u.slows.shift();else if(["bleed","weak","healCut","slow","mark"].includes(key))u[key as "bleed"|"weak"|"healCut"|"slow"|"mark"]=0;}
@@ -980,7 +982,7 @@ export function play(original: State, side: number, action: string, k: number, e
       progressed=true;
       if(!u.hp)break;
       const from=u.pos,was=seenSides(s,u);
-      u.ap-=moveAP;u.extraMoveAP=0;
+      spend(s,u,"move",moveAP);u.extraMoveAP=0;
       if(!u.gearFree&&uphill&&hasGear(u,"上坡")&&unused(u,"上坡",s.round))useGear(u,"上坡",s.round);
       u.gearEscape=false;u.gearFree=false;u.moves--;u.moved=true;u.movedCount++;u.pos=next;
       moveReport(s,u,from,was);trapEntry(s,u);if(u.hp)zoneStep(s,u);wolf(s);
@@ -1053,7 +1055,7 @@ export function play(original: State, side: number, action: string, k: number, e
     }
     if(u.hp&&hasGear(u,"瞄准")&&!u.gearAim&&!u.moved&&unitStats(u).rng>=2){u.gearAim=true;}
     if(u.hp&&hasGear(u,"游侠4")&&unused(u,"游侠4")){useGear(u,"游侠4");u.gearFree=true;}
-    u.ap -= 2;
+    spend(s,u,"attack",2);
     u.hit = true;
     u.exposed = u.pos >= 0 && forest(s,u.pos);
   } else if (
@@ -1080,10 +1082,10 @@ export function play(original: State, side: number, action: string, k: number, e
     u.pos = -1;
     moveReport(s,u,from,was);
     u.ready = s.round + 1;
-    u.ap -= 3;
+    spend(s,u,"swap",3);
     wolf(s);
   } else if (action === "end") {
-    u.ap = 0;
+    tacticalUnused(s.metrics.tactical!,u,u.ap);u.ap = 0;
   } else throw Error("无效行动");
   for(const t of s.units){
     if(t.pos<0||!t.hp||t.under)continue;
@@ -1104,7 +1106,7 @@ export function play(original: State, side: number, action: string, k: number, e
     u.ap = 0;
     advance(s);
   }
-  metricAct(s.metrics,u);
+  metricAct(s.metrics,u);tacticalAction(s.metrics.tactical!,u,action);
   s.version++;
   return s;
 }

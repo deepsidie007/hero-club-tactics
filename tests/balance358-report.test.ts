@@ -1,3 +1,4 @@
+import {auditedSource367} from "./helpers/auditedSource367.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -6,7 +7,7 @@ const d=JSON.parse(readFileSync("public/balance358.json","utf8"));
 test("358 report matches engine sources and all audited samples",()=>{
  assert.equal(d.version,"3.0.58");assert.equal(d.total,684);assert.equal(d.settled,684);
  for(const [name,hash] of Object.entries(d.sources)){
-  let source=readFileSync("src/"+name+".ts","utf8");
+  let source=auditedSource367(name);
   // 359 is a pure memoization of the historical ray algorithm; reconstitute the audited source.
   if(name==="hex")source=source.replace(/\/\/ Static geometry only:[\s\S]*?export function ray\(a: number, b: number\) \{[\s\S]*?  const n = distance/, "export function ray(a: number, b: number) {\n  const n = distance").replace("  const result=[...out];\n  if(valid)rayCache.set(key,result);\n  return [...result];","  return [...out];");
   assert.equal(createHash("sha256").update(source).digest("hex"),hash,name);

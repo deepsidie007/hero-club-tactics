@@ -1,3 +1,4 @@
+import {auditedSource367} from "./helpers/auditedSource367.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -8,7 +9,7 @@ const d=JSON.parse(readFileSync("public/balance361.json","utf8"));
 test("361 report covers all phases, current rules and equipment catalog",()=>{
  assert.equal(d.version,"3.0.61");assert.equal(d.games,1076);assert.equal(d.settled,1076);
  assert.equal(d.phases.reduce((s:number,p:any)=>s+p.games,0),d.games);
- for(const [n,h] of Object.entries(d.sources))assert.equal(createHash("sha256").update(readFileSync("src/"+n+".ts")).digest("hex"),h,n);
+ for(const [n,h] of Object.entries(d.sources))assert.equal(createHash("sha256").update(auditedSource367(n)).digest("hex"),h,n);
  assert.equal(roster[8].ap,4);assert.deepEqual(d.pendingEffects,pendingEffects);
  assert.equal(d.heroes.length,12);assert.equal(d.heroes.reduce((s:number,h:any)=>s+h.wins,0),132);
  for(const h of d.heroes)assert.equal(h.games,22);

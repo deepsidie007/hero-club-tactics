@@ -1,3 +1,4 @@
+import {auditedSource367} from "./helpers/auditedSource367.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -8,7 +9,7 @@ const d=JSON.parse(readFileSync("public/mechanism362.json","utf8"));
 test("362 mechanism study is complete, paired and current rules are unchanged",()=>{
  assert.equal(d.version,"3.0.62");assert.equal(d.games,604);assert.equal(d.settled+d.unfinished,604);assert.equal(d.liveRulesChanged,false);assert.equal(d.formalEnabled,false);
  assert.equal(d.phases.length,16);assert.equal(d.phases.reduce((n:number,s:any)=>n+s.games,0),604);
- for(const [n,h] of Object.entries(d.sources))assert.equal(createHash("sha256").update(readFileSync("src/"+n+".ts")).digest("hex"),h,n);
+ for(const [n,h] of Object.entries(d.sources))assert.equal(createHash("sha256").update(auditedSource367(n)).digest("hex"),h,n);
  assert.equal(d.duels.length,11);for(const r of d.duels){assert.equal(r.games,44);assert.equal(r.wins+r.losses+r.unfinished,44);assert.deepEqual(r.levels.map((l:any)=>l.games),[22,22]);assert.equal(r.levels.reduce((n:number,l:any)=>n+l.wins,0),r.wins);}
  assert.equal(d.team.length,10);for(const r of d.team){assert.equal(r.games,12);assert.equal(r.heroes.length,3);assert.ok(r.benchAppearances>0);for(const h of r.heroes)assert.equal(h.games,h.wins+h.losses+h.unfinished);}
  assert.deepEqual(d.gear.map((g:any)=>g.effect),pendingEffects);

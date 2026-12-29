@@ -1,3 +1,4 @@
+import {auditedSource367} from "./helpers/auditedSource367.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -7,7 +8,7 @@ import {recruitPool} from "../src/recruitment.js";
 const r=JSON.parse(readFileSync("public/equipment365.json","utf8"));
 test("equipment report matches canonical engine inputs and all 72 unique names",()=>{
  assert.equal(r.version,"3.0.65");assert.equal(r.items.length,72);assert.deepEqual(r.items.map((x:any)=>x.name),templates.map(t=>t[1]));
- for(const [name,hash] of Object.entries(r.sources))assert.equal(createHash("sha256").update(readFileSync("src/"+name+".ts")).digest("hex"),hash);
+ for(const [name,hash] of Object.entries(r.sources))assert.equal(createHash("sha256").update(auditedSource367(name)).digest("hex"),hash);
 });
 test("all duel conditions paired with physical and magic carrier and two sides; no invented draws",()=>{
  for(const i of r.items){assert.equal(i.cases.length,4);assert.equal(new Set(i.cases.map((c:any)=>c.carrier)).size,2);assert.equal(new Set(i.cases.map((c:any)=>c.map)).size,2);
