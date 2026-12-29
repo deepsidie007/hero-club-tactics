@@ -24,6 +24,8 @@ const set2:Record<string,[keyof Bonus,number,number]>={铁壁:["def",1,8],猎手
 const set4:Record<string,[string,number]>={铁壁:["铁壁4",10],猎手:["猎手4",16],秘法:["秘法4",15],游侠:["游侠4",15]};
 const baseEffects:Record<string,string[]>={嗜血之刃:["嗜血"],饮血:["汲取"],晨星:["首击破防"],远望:["瞄准"],回响:["回能"],荆棘战甲:["反伤"],余烬甲:["应急盾"],镇岳:["开场盾"],山地战靴:["上坡"],踏雪之靴:["冰滑"],稳固战靴:["稳固"],踏风:["脱战步"],聚能之戒:["聚能"],逆潮戒:["汲取"],净化吊坠:["净化"],急救徽章:["救援"],屏障核心:["屏障"],猎印:["追猎"],长明灯:["回能"]};
 export const pendingEffects=["冰滑","聚能","救援","韧性"];
+export const pendingEffectReason:Record<string,string>={"冰滑":"需冰面滑动规则","聚能":"需独立资源与触发条件","救援":"需倒地及基础救援规则","韧性":"需控制抗性公式"};
+export const gearEffectLabel=(effect:string)=>pendingEffects.includes(effect)?effect+"（待接入："+pendingEffectReason[effect]+"）":effect;
 export function gearSummary(id:number,l:Loadout|undefined):GearSummary{
  const b=zero(),sets:Record<string,number>={}, effects=new Set<string>(),issues:string[]=[];
  let score=0,cost=0,sell=0;
@@ -44,7 +46,8 @@ export function gearSummary(id:number,l:Loadout|undefined):GearSummary{
  const limits:Partial<Record<keyof Bonus,number>>={hp:25,atk:3,matk:3,def:4,mdef:4,spd:15,vis:2,mov:1,percent:15,crit:15,tenacity:20};
  const names:Partial<Record<keyof Bonus,string>>={hp:"生命",atk:"物攻",matk:"法攻",def:"物防",mdef:"法防",spd:"速度",vis:"视野",mov:"移动",percent:"百分穿透",crit:"暴击率",tenacity:"韧性"};
  for(const [k,max] of Object.entries(limits))if(b[k as keyof Bonus]>max)issues.push(names[k as keyof Bonus]+"超限("+max+")");
- if(b.phys+b.magic+(effects.has("首击破防")?3:0)+(effects.has("猎手4")?2:0)>3)issues.push("固定穿透峰值超过3");
+ // V3.0.58 confirmed: permanent combined flat penetration ≤3; conditional bonuses saturate during strike.
+ if(b.phys+b.magic>3)issues.push("常驻固定穿透超过3");
  if(score>100)issues.push("装备评分超过100");
  return {bonus:b,score,cost,sell,sets,effects:[...effects],issues};
 }

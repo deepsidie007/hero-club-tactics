@@ -73,6 +73,7 @@ const effects = () => ({
   entered: false,
   exited: false,
   interacted: false,
+  wolfRecall:false,
 });
 export type Lineup={starters:number[];bench:number[];builds?:Record<number,HeroBuild>};
 export function unitStats(u:{id:number;build?:HeroBuild;wolfFragile?:boolean}){
@@ -142,7 +143,7 @@ export function upgrade(s: State) {
   s.history ??= [[],[]];
   s.metrics??=newMetrics(s.version);
   s.scan ??= { pos: -1, until: 0 };
-  for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState(roster[u.id].ap)))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
+  for (const u of s.units) {migrate310(u);for(const [k,v] of Object.entries(gearState(roster[u.id].ap)))if((u as any)[k]===undefined)Object.assign(u,{[k]:v});if (u.cd === undefined) Object.assign(u, effects());u.interacted ??= false;u.wolfRecall??=false;u.build??=defaultBuild(u.id===8?1:u.id);u.branchCd??={};u.shield??=0;u.shieldTurns??=0;u.bloodHealRound??=0;u.weak??=0;u.healCut??=0;u.moved??=false;u.tauntWeak??=false;u.tauntVulnerable??=false;}
   // Migrate legacy saved battles once. Preserve the AP already spent by the active unit.
   if(s.actionRulesVersion!==349){
     const active=s.units[s.order[0]];
@@ -191,6 +192,7 @@ function wolf(s: State) {
     b = s.units[1];
   const from=w.pos,was=seenSides(s,w);
   if (b.pos < 0||b.hp<=0) {
+    if(w.pos>=0&&w.hp>0)w.wolfRecall=true;
     w.pos = -1;
     moveReport(s,w,from,was);
     return;
@@ -202,16 +204,18 @@ function wolf(s: State) {
     .filter((i) => distance(i, b.pos) <= 2 && tile(s,i).ap && empty(s, i))
     .sort((a, c) => distance(a, b.pos) - distance(c, b.pos))[0];
   if (k === undefined) {
+    if(w.pos>=0&&w.hp>0)w.wolfRecall=true;
     w.pos = -1;
     moveReport(s,w,from,was);
     return;
   }
   if (w.pos < 0) {
-    w.hp = unitStats(w).hp;
+    // Returning from a forced recall is not a death/respawn and must not grant healing.
+    if(!w.wolfRecall)w.hp = unitStats(w).hp;
     w.skip = s.round;
     w.protection = false;
   }
-  w.pos = k;
+  w.wolfRecall=false;w.pos = k;
   moveReport(s,w,from,was);trapEntry(s,w);if(w.hp)zoneStep(s,w);
 }
 function startRound(s: State) {
@@ -452,7 +456,7 @@ function kill(s:State,t:Unit){
     t.ready = t.id===8?s.round+Math.max(1,(unitLevel(t)>=2?2:3)-(wolfGuard?1:0)):s.round+1+Math.min(t.deaths+1,5);
     if (t.id === 1) {
       const w=s.units[8],from=w.pos,was=seenSides(s,w);
-      w.pos=-1;w.ready=s.round;w.wards=[];w.shield=0;moveReport(s,w,from,was);
+      w.pos=-1;w.ready=s.round;w.wolfRecall=false;w.wards=[];w.shield=0;moveReport(s,w,from,was);
     }
 }
 function trapEntry(s:State,u:Unit){
@@ -897,6 +901,7 @@ export function view(s: State, side: number) {
     objects:s.objects.filter(f=>f.owner===undefined||s.units[f.owner]?.side===side||sight.includes(f.pos)||scan.includes(f.pos)),
     zones:s.zones.flatMap(z=>{const cells=mapDef(s.mapId).tiles.map((_,k)=>k).filter(k=>inZone(z,k)&&(z.side===side||sight.includes(k)||scan.includes(k)));return cells.length?[{kind:z.kind,cells,side:z.side,turns:z.turns}]:[]}),
     holes,
+    holeSide:holes.length?s.units[4].side:null,
     scan,
     side,
     bench,

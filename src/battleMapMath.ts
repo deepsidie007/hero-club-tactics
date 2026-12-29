@@ -41,7 +41,9 @@ export function clampCamera(c:Camera,b:MapBounds=bounds):Camera {
 }
 export type BattleView=ReturnType<typeof view>;
 export const tileOf=(s:BattleView,k:number)=>mapDef(s.mapId).tiles[k];
-const blocks=(s:BattleView,k:number)=>wallAt(s,k)||tileOf(s,k).terrain==="山地";
+const blocks=(s:BattleView,k:number)=>wallAt(s,k)||tileOf(s,k)?.terrain==="山地";
+const hasCellSight=(s:BattleView,k:number)=>onBoard(s.mapId,k)&&s.units.some(v=>v.side===s.side&&!v.under&&distance(v.pos,k)<=unitStats(v).vis+Number(tileOf(s,v.pos).terrain==="山地")&&(!conceal(tileOf(s,k).terrain)||distance(v.pos,k)<=1));
+function wallBuildHint(s:BattleView,u:BattleView["units"][number],k:number,range:number){const cell=tileOf(s,k),f=getFeature(s,k);return !!cell?.ap&&!cell.spawn&&!cell.zone&&!visibleUnit(s,k)&&!s.holes.some(h=>h.pos===k)&&(!f||f.owner===u.id&&!f.hp)&&distance(u.pos,k)<=range&&hasCellSight(s,k)&&!ray(u.pos,k).some(z=>blocks(s,z));}
 export function visibleUnit(s:BattleView,k:number){return s.units.find(u=>u.pos===k&&!u.under)}
 export function moveHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),t=tileOf(s,k);
@@ -61,7 +63,7 @@ export function attackHint(s:BattleView,k:number){
   const enemy=3-u.side;
   if(wallAt(s,k))return !u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===enemy);
   const hole=s.holes.find(h=>h.pos===k);
-  if(hole)return u.side!==1&&!u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===1);
+  if(hole)return s.holeSide!==null&&u.side!==s.holeSide&&!u.taunt&&!ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===s.holeSide);
   return !!t&&u.side!==t.side&&!t.protection&&!tileOf(s,t.pos).spawn&&(!u.taunt||t.id===0)&&
     !ray(u.pos,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side);
 }
@@ -84,7 +86,7 @@ export function damageHint(s:BattleView,k:number){
   const raw=damage(attackStat(u,magic)+combo,u.hp,a.hp,
     (magic?Math.max(0,b.mdef-(t.magicBreak?2:0)):b.def),pen.percent,pen.flat,terrainDefense(terrain),extra*(u.tauntWeak?.7:1)*(t.tauntVulnerable?1.2:1)*(u.id===5&&hasNode(u,0,6)&&t.hp<b.hp/2?1.15:1)*(t.id===5&&hasNode(t,1,6)&&t.hp<b.hp/2?.85:1)*heightMultiplier(s.mapId,tileOf(s,u.pos).terrain,terrain));
   const shield=totalShield({...t,wards:t.wards.filter(w=>!w.magicOnly||magic)})+(hasGear(t,"铁壁4")&&unused(t,"铁壁4")?5:0);
-  return {min:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-shield),max:Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05*(gearOf(u).bonus.crit>0?1.5:1))))-shield)};
+  return {min:Math.min(t.hp,Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*.95)))-shield)),max:Math.min(t.hp,Math.max(0,(raw===0?0:Math.max(1,Math.floor(raw*1.05*(gearOf(u).bonus.crit>0?1.5:1))))-shield))};
 }
 // Only compare already visible units. A unit disappearing can mean fog, never infer death.
 export function hpChanges(before:BattleView,after:BattleView){
@@ -97,7 +99,7 @@ export function hpChanges(before:BattleView,after:BattleView){
 
 export function skillHint(s:BattleView,k:number){
   const u=s.units.find(u=>u.id===s.actor),cell=tileOf(s,k);
-  if(!u||!cell||s.turn!==s.side||s.winner||u.under||u.id===8||unitLevel(u)<2||u.cd||
+  if(!u||!cell||!onBoard(s.mapId,k)||s.turn!==s.side||s.winner||u.under||u.id===8||unitLevel(u)<2||u.cd||
       u.ap<skillCost(u,costs[u.id],isSpell(u.id)))return false;
   const t=visibleUnit(s,k),dist=distance(u.pos,k),r=u.id;
   const open=!!cell.ap&&!cell.spawn&&!t&&!getFeature(s,k)&&!s.holes.some(h=>h.pos===k);
@@ -111,7 +113,7 @@ export function skillHint(s:BattleView,k:number){
   if(r===5)return k===u.pos&&!u.rage;
   if(r===9)return !!t&&t.id!==8&&t.side===u.side&&dist<=(hasNode(u,0,6)?2:1)&&!ray(u.pos,k).some(z=>blocks(s,z));
   if(r===10)return !u.root&&!u.taunt&&!u.protection&&!u.gearAim&&dist>=1&&dist<=2&&!!cell.ap&&!cell.spawn&&!t&&!wallAt(s,k)&&!s.holes.some(h=>h.pos===k)&&!ray(u.pos,k).some(z=>blocks(s,z))&&s.units.some(v=>v.side===u.side&&distance(v.pos,k)<=unitStats(v).vis+Number(tileOf(s,v.pos).terrain==="山地")&&(!conceal(cell.terrain)||distance(v.pos,k)<=1));
-  if(r===12)return open&&!cell.zone&&!u.protection&&!u.taunt&&!s.objects.some(f=>f.owner===u.id&&f.hp)&&dist<=(hasNode(u,0,4)?2:1)&&!ray(u.pos,k).some(z=>blocks(s,z));
+  if(r===12)return !u.protection&&!u.taunt&&!(u.branchCd[8]&&hasNode(u,0,8))&&!s.objects.some(f=>f.owner===u.id&&f.hp)&&wallBuildHint(s,u,k,hasNode(u,0,4)?2:1);
   return !!t&&t.side===u.side&&t.id!==8&&dist<=3&&!ray(u.pos,k).some(z=>blocks(s,z));
 }
 
@@ -124,13 +126,13 @@ export function branchHint(s:BattleView,k:number,level:number){
  const legal=(k:number,origin=u.pos,range=n.range??1)=>{const t=visibleUnit(s,k);return !!t&&t.side!==u.side&&t.id!==8&&!u.protection&&!t.protection&&!tileOf(s,k)?.spawn&&(!u.taunt||t.id===0)&&distance(origin,k)<=range&&!ray(origin,k).some(z=>blocks(s,z)||visibleUnit(s,z)?.side===t.side);};
  if(u.id===11&&((n.route===0&&(u.branchCd[6]||u.branchCd[8]))||(n.route===1&&(u.branchCd[4]||u.branchCd[8]||s.zones.some(z=>z.kind==="fire"&&z.side===u.side)))))return false;
  if(n.target==="structure"){const f=getFeature(s,k);return !!f&&f.owner===u.id&&!!f.hp&&f.hp<(f.maxHP??0)&&distance(u.pos,k)<=2&&!ray(u.pos,k).some(z=>blocks(s,z));}
- if(n.target==="pairCells"){const [a,b]=unpackTargets(k);return a!==b&&!u.cd&&!u.taunt&&!u.protection&&!s.objects.some(f=>f.owner===u.id&&f.hp)&&[a,b].every(p=>tileOf(s,p)?.ap&&!tileOf(s,p).spawn&&!tileOf(s,p).zone&&!visibleUnit(s,p)&&!getFeature(s,p)&&!s.holes.some(h=>h.pos===p)&&distance(u.pos,p)<=2&&!ray(u.pos,p).some(z=>blocks(s,z)));}
+ if(n.target==="pairCells"){const [a,b]=unpackTargets(k);return a!==b&&!u.cd&&!u.taunt&&!u.protection&&!s.objects.some(f=>f.owner===u.id&&f.hp)&&[a,b].every(p=>wallBuildHint(s,u,p,2));}
  if(n.target==="line"){const [center,axis]=unpackTargets(k),cs=lineCells(s.mapId,center,axis);return !u.taunt&&cs.length===3&&cs.every(p=>distance(u.pos,p)<=3)&&!ray(u.pos,center).some(z=>blocks(s,z));}
  if(u.id===12&&level===4&&n.route===1&&wallAt(s,k)){const f=getFeature(s,k);return f?.owner!==u.id&&!u.taunt&&distance(u.pos,k)<=3&&!ray(u.pos,k).some(z=>blocks(s,z));}
  if(n.target==="self")return k===u.pos&&!(u.id===5&&level===8&&u.hp<=1);
  if(u.id===3&&n.route===1&&(u.branchCd[4]||u.branchCd[8]||s.zones?.some(z=>z.kind==="ball"&&z.side===u.side)))return false;
  if(n.target==="ball"){if(!Number.isInteger(k)||k<0)return false;const [center,axis]=unpackTargets(k);return !!tileOf(s,center)&&axis<3&&distance(u.pos,center)<=n.range!&&!tileOf(s,u.pos).spawn&&ballCells(s.mapId,center,axis).length>0;}
- if(n.target==="area")return !!tileOf(s,k)&&!tileOf(s,u.pos).spawn&&distance(u.pos,k)<=n.range!;
+ if(n.target==="area")return onBoard(s.mapId,k)&&!!tileOf(s,k)&&!tileOf(s,u.pos).spawn&&distance(u.pos,k)<=n.range!;
  if(n.target==="ally"){const t=visibleUnit(s,k);return !!t&&t.side===u.side&&t.id!==8&&distance(u.pos,k)<=n.range!&&!ray(u.pos,k).some(z=>blocks(s,z));}
  if(n.target==="double"||n.target==="burrow"){if(!Number.isInteger(k)||k<0||k>=65536)return false;const [a,b]=unpackTargets(k);
   if(!tileOf(s,a)||!tileOf(s,b))return false;

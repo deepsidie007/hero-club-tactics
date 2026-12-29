@@ -6,7 +6,7 @@ const browser=await chromium.launch({executablePath:process.env.HCT_CHROMIUM??'/
 try{
 for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
  const p=await browser.newPage({viewport});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base.href);
- await p.getByRole('button',{name:'平衡报告'}).click();await p.getByRole('heading',{name:'12 英雄全组合对阵'}).waitFor();
+ await p.getByRole('button',{name:'平衡报告'}).click();await p.getByRole('heading',{name:'V3.0.58 · 机制修正复验'}).waitFor();await p.getByLabel('复验阶段').selectOption('rookie');await p.getByLabel('复验赛制').selectOption('5');await p.getByRole('button',{name:'英雄对阵',exact:true}).click();await p.getByRole('heading',{name:'12 英雄全组合对阵'}).waitFor();
  assert.equal(await p.locator('.review-heroes357 button').count(),12);
  await p.getByLabel('成长阶段').selectOption('rookie');await p.locator('.review-heroes357 button').filter({hasText:'听风'}).click();
  await p.getByRole('heading',{name:'听风 · 远程游击'}).waitFor();assert.equal(await p.locator('.balance-table').first().locator('tbody tr').count(),11);

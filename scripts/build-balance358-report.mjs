@@ -1,0 +1,24 @@
+// Rebuild from identical V3.0.57 main-sample seeds, not candidate stat changes.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {roster} from '../src/hex.ts';
+import {validLoadout,templates,pendingEffects} from '../src/equipment.ts';
+const old=JSON.parse(readFileSync('public/balance357.json','utf8'));
+const read=p=>JSON.parse(readFileSync((process.env.HCT_BALANCE_PREFIX??'/tmp/hct358-')+p+'.json','utf8'));
+const stages=['rookie','core','route0','route1'];
+const ids=old.heroes.map(h=>h.id),involved=(c,id)=>c.a.includes(id)||c.b.includes(id),won=(c,id)=>!!c.winner&&(c.winner===1?c.a:c.b).includes(id);
+assert.equal(old.version,'3.0.57');
+for(const h of old.heroes)for(const k of ['hp','atk','matk','def','mdef','ap','mov','spd','rng'])assert.equal(roster[h.id][k],h[k]);
+const summarize=cs=>({total:cs.length,settled:cs.filter(c=>c.winner).length,blue:cs.filter(c=>c.winner===1).length,red:cs.filter(c=>c.winner===2).length});
+const duelCases=Object.fromEntries(stages.map(stage=>[stage,read('duel-'+stage)]));
+const duels=stages.map(stage=>{const cs=duelCases[stage],prev=old.duels.find(x=>x.id===stage);assert.equal(cs.length,132);return {id:stage,label:prev.label,...summarize(cs),heroes:ids.map(id=>{const before=prev.rates.find(r=>r.id===id),games=cs.filter(c=>involved(c,id));assert.equal(games.length,22);return {id,before:before.wins,after:games.filter(c=>won(c,id)).length,unfinished:games.filter(c=>!c.winner).length}})};});
+const g=read('gear'),t=read('team');assert.equal(g.length,96);assert.equal(t.length,60);
+const gear=[0,1].map(level=>{const cs=g.filter(c=>c.gearLevel===level);assert.equal(cs.length,48);const control=c=>duelCases.route0.find(b=>b.seed===c.seed&&b.map===c.map&&b.a[0]===c.a[0]&&b.b[0]===c.b[0]);const pairs=cs.map(c=>{const b=control(c);assert.ok(b);return [b.winner?Number(won(b,c.equipped)):null,c.winner?Number(won(c,c.equipped)):null]});return {level,games:cs.length,controlWins:pairs.filter(p=>p[0]===1).length,beforeWins:old.gear.find(x=>x.level===level).afterWins,afterWins:pairs.filter(p=>p[1]===1).length,unfinished:pairs.filter(p=>p.includes(null)).length};});
+const teams=old.teams.map(row=>({...row,stages:row.stages.filter(s=>['rookie','mixed','unique'].includes(s.id)).map(s=>{const cs=t.filter(c=>c.format===row.format&&c.scenario===row.scenario&&c.stage===s.id);assert.equal(cs.length,2);const a=cs.filter(c=>c.winner&&JSON.stringify(c.winner===1?c.a:c.b)===JSON.stringify(row.a)).length,b=cs.filter(c=>c.winner&&JSON.stringify(c.winner===1?c.a:c.b)===JSON.stringify(row.b)).length;return {id:s.id,before:[s.a,s.b],after:[a,b],unfinished:cs.filter(c=>!c.winner).length};})}));
+const audit=[0,1,2,3].map(level=>{let valid=0,invalid=0;for(const id of ids)for(const row of templates){if(validLoadout(id,{items:{[row[0]]:{name:row[1],level,unlocked:level}}}))valid++;else invalid++;}return {level,valid,invalid,beforeInvalid:old.gearAudit.audit.find(a=>a.level===level).invalid};});
+const all=[...Object.values(duelCases).flat(),...g,...t];assert.equal(all.length,684);
+const sources=Object.fromEntries(['hex','rules','catalog','growth','equipment','mapFeatures','tacticsAI','battleMapMath'].map(n=>[n,createHash('sha256').update(readFileSync('src/'+n+'.ts')).digest('hex')]));
+const fixes=['晨星：常驻物穿与法穿合计≤3，条件加成逐击封顶3；不更改装备原始数值。','狼：临时召回不补HP，阵亡复活与首次召唤规则不变。','机枢：已破坏的己方墙可重新放置；核心技能与终极共享冷却提示同步。','听风：侦察目标不越1V1地图边界；普攻伤害预览不超过目标剩余HP。','岩牙：洞口攻击提示跟随持有方而非固定红蓝阵营。'];
+const report={version:'3.0.58',date:'2026-12-29',baseline:'3.0.57',sources,...summarize(all),duels,gear,teams,audit,pendingEffects,fixes,limits:'相同固定种子、地图、阵容和配装；模拟AI也会使用修正后的预览，因此结果是工程回归而非真人胜率。未穷举替补、资源、救援或韧性。无新英雄机制或面板调整。'};
+writeFileSync('public/balance358.json',JSON.stringify(report));console.log(JSON.stringify({total:report.total,settled:report.settled,duels:duels.map(x=>[x.id,x.heroes.map(h=>[h.id,h.before,h.after])]),gear,audit},null,2));

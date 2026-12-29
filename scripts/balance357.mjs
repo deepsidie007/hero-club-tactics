@@ -129,5 +129,5 @@ if(phase==='all'||phase==='team'||phase==='candidate-team'||phase==='candidateB-
   done('team '+format+' '+i);
  }
 }
-writeFileSync('/tmp/hct357-'+phase+'.json',JSON.stringify(cases));
+writeFileSync((process.env.HCT_BALANCE_PREFIX??'/tmp/hct357-')+phase+'.json',JSON.stringify(cases));
 console.log('RESULT',phase,cases.length,cases.filter(c=>c.winner).length);
