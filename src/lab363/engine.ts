@@ -84,7 +84,7 @@ const effects = () => ({
   interacted: false,
   wolfRecall:false,
 });
-export type LabProfile="reference"|"soulCommand"|"markRetreat"|"fort";
+export type LabProfile="reference"|"soulCommand"|"markRetreat"|"fort"|"iceGear"|"tenacityGear";
 export type Lineup={starters:number[];bench:number[];builds?:Record<number,HeroBuild>};
 export function unitStats(u:{id:number;build?:HeroBuild;wolfFragile?:boolean}){
  const base=applyPoints(roster[u.id],u.id===8?u.build?.wolf:u.build?.points);
@@ -533,6 +533,15 @@ function empty(s: State, k: number) {
     !s.holes.some((h) => h.pos === k)
   );
 }
+export const labIceCells=[62,63,64,75] as readonly number[];
+export function labApplyControl(s:State,t:State["units"][number],kind:"root"|"stun",duration:number){
+ if(s.labProfile!=="tenacityGear"){t[kind]=kind==="stun"?duration:Math.max(t[kind],duration);return;}
+ const added=Math.max(0,duration-t[kind]),percent=Math.min(20,gearOf(t).bonus.tenacity);
+ if(!added)return;
+ const total=(t.gearUsed.studyTenacityCredit??0)+added*percent,cut=Math.min(added,Math.floor(total/100));
+ t[kind]+=added-cut;t.gearUsed.studyTenacityCredit=total-cut*100;
+ t.gearUsed.studyTenacityBlocked=(t.gearUsed.studyTenacityBlocked??0)+cut;
+}
 function eject(s: State, origin: number) {
   const a = s.units[4];
   const dest = mapDef(s.mapId).tiles
@@ -810,7 +819,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
  if(u.id===0){
   const t=target!;
   strike(s,u,t,level===8?1.8:1.3,"skill",{flat:level===4&&hasNode(u,1,6)?2:0});
-  if(t.hp&&u.hp){if(level===4)t.weak=Math.max(t.weak,1);const collision=displace(s,u,t,true,level===8?2:1);if(level===8&&collision&&t.hp){strike(s,u,t,.5,"skill",{snapshot});if(t.hp)t.stun=1;}wolf(s);}
+  if(t.hp&&u.hp){if(level===4)t.weak=Math.max(t.weak,1);const collision=displace(s,u,t,true,level===8?2:1);if(level===8&&collision&&t.hp){strike(s,u,t,.5,"skill",{snapshot});if(t.hp)labApplyControl(s,t,"stun",1);}wolf(s);}
   respond(s,u,t);
  }else if(u.id===1&&level===8){
   ward(u,"bone",Math.floor(unitStats(u).hp*.2),1,true);const w=s.units[8];
@@ -825,7 +834,7 @@ function castBranch(s:State,u:Unit,k:number,level:number){
    const [center,axis]=level===4?unpackTargets(k):[k,0];
    s.zones.push({owner:u.id,side:u.side,kind:"ball",pos:center,radius:2,turns:1,value:hasNode(u,1,6)?1.8:1.5,granted:[],cells:level===4?ballCells(s.mapId,center,axis):mapDef(s.mapId).tiles.flatMap((_,p)=>distance(center,p)<=2?[p]:[]),collapse:level===8});refreshMove(s,u);
   }else if(level===6)field("gravity",u.pos,2);
-  else if(level===8)for(const t of area(k,1))t.root=Math.max(t.root,1);
+  else if(level===8)for(const t of area(k,1))labApplyControl(s,t,"root",1);
  }else if(u.id===4){
   if(n.target==="burrow"){
    const [exit,foe]=unpackTargets(k),t=at(s,foe)!;const from=u.pos,was=seenSides(s,u);u.pos=exit;u.under=0;u.exited=true;u.hunt=hasNode(u,0,6);moveReport(s,u,from,was);trapEntry(s,u);
@@ -975,6 +984,14 @@ export function play(original: State, side: number, action: string, k: number, e
       if(!u.gearFree&&uphill&&hasGear(u,"上坡")&&unused(u,"上坡",s.round))useGear(u,"上坡",s.round);
       u.gearEscape=false;u.gearFree=false;u.moves--;u.moved=true;u.movedCount++;u.pos=next;
       moveReport(s,u,from,was);trapEntry(s,u);if(u.hp)zoneStep(s,u);wolf(s);
+      if(s.labProfile==="iceGear"&&u.hp&&u.pos===next&&labIceCells.includes(next)){
+        const q=2*cells[next].q-cells[from].q,r=2*cells[next].r-cells[from].r;
+        const dest= cells.findIndex(t=>t.q===q&&t.r===r);
+        if(dest>=0&&onBoard(s.mapId,dest)&&empty(s,dest)){
+          if(hasGear(u,"冰滑")&&unused(u,"studyIceRound",s.round)){useGear(u,"studyIceRound",s.round);}
+          else{const seen=seenSides(s,u);u.pos=dest;u.gearUsed.studySlides=(u.gearUsed.studySlides??0)+1;moveReport(s,u,next,seen);trapEntry(s,u);if(u.hp)zoneStep(s,u);wolf(s);break;}
+        }
+      }
       if(!u.hp||u.pos<0||u.ap===0||u.moves===0)break;
     }
     if(progressed&&u.hp&&u.pos!==k)report(s,side,{kind:"moveStop",actor:u.id,to:u.pos});

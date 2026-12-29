@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {chromium} from '/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+const browser=await chromium.launch({executablePath:process.env.HCT_CHROMIUM??'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true});
+try{for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+ const p=await browser.newPage({viewport});const err=[];p.on("pageerror",e=>err.push(e.message));await p.goto("http://127.0.0.1:5194");await p.getByRole("button",{name:"平衡报告"}).click();await p.getByRole("button",{name:"打开装备机制沙盘"}).click();
+ const d=p.getByRole("dialog",{name:"装备机制专项"});await d.waitFor();await d.getByRole("button",{name:/测试移动至冰面/}).click();await d.getByText("已消耗",{exact:true}).waitFor();await d.getByLabel("装备对照").selectOption("0");await d.getByRole("button",{name:/测试移动至冰面/}).click();await d.getByText("0,0",{exact:true}).waitFor();
+ await d.getByRole("button",{name:/坚毅面甲.*韧性/}).click();await d.getByRole("button",{name:"注入 2 轮禁锢"}).click();await d.getByText("40/100",{exact:true}).waitFor();await d.getByRole("button",{name:"注入 2 轮禁锢"}).click();await d.getByText("40/100",{exact:true}).waitFor();
+ await d.getByRole("button",{name:"聚能之戒",exact:true}).click();await d.getByRole("button",{name:"模拟 AP（无效果）"}).click();await d.getByText("1 / 3",{exact:true}).waitFor();await d.getByRole("button",{name:"模拟有效资源触发"}).click();await d.getByText("2 / 3",{exact:true}).waitFor();
+ await d.getByRole("button",{name:"急救徽章",exact:true}).click();await d.getByRole("button",{name:"模拟普通复活 / 失败"}).click();await d.getByText("20 / 75 HP",{exact:true}).waitFor();await d.getByRole("button",{name:"模拟基础救援成功"}).click();await d.getByText("27 / 75 HP",{exact:true}).waitFor();await d.getByRole("button",{name:"关闭沙盘"}).click();await d.waitFor({state:"detached"});assert.deepEqual(err,[]);await p.close();console.log("PASS",viewport);
+}}finally{await browser.close()}
