@@ -47,7 +47,7 @@ app.post("/api/worlds/:id/delete",wrap(deleteWorldApi(db,user)));
 app.get("/api/worlds/archived",wrap(archivedWorlds369(db,user)));
 app.post("/api/worlds/:id/restore",wrap(restoreWorld369(db,user)));
 app.get("/api/health",wrap(async(_q,r)=>{await db.query("SELECT 1");return r.json({status:"ok"});}));
-app.get("/api/catalog",(_q,r)=>r.json({engine:'3.0.69',formalEnabled:formalEnabled(),permanentManagementEnabled:true,uniqueEquipment:true,bundleTrade:true,heroExperience:true,permanentFacilities:true,facilityBenefits:true,tacticalPresets:true,matchReview:true,clubIdentity:true,worldRecovery:true,heroes,equipment,map,rules,maps:mapChoices.map(id=>MAPS[id])}));
+app.get("/api/catalog",(_q,r)=>r.json({engine:'3.0.70',formalEnabled:formalEnabled(),permanentManagementEnabled:true,uniqueEquipment:true,bundleTrade:true,heroExperience:true,permanentFacilities:true,facilityBenefits:true,tacticalPresets:true,matchReview:true,clubIdentity:true,worldRecovery:true,seasonDesk:true,heroes,equipment,map,rules,maps:mapChoices.map(id=>MAPS[id])}));
 app.get("/api/worlds/:id/club-overview",wrap(clubOverviewApi(db,user)));
 const identity=wrap(identityApi368(db,user));app.get("/api/worlds/:id/identity",identity);app.post("/api/worlds/:id/identity",identity);
 const facilityTest=wrap(facilityTrialApi(db,user));
@@ -69,7 +69,7 @@ app.get('/api/worlds/:id/practice',drill);
 app.post('/api/worlds/:id/practice',drill);
 app.get("/api/heroes",(_q,r)=>r.json(heroes));app.use(express.static("dist"));app.use((e:unknown,_q:Request,r:Response,_n:NextFunction)=>{if(e&&typeof e==="object"&&"type" in e){if(e.type==="entity.parse.failed")return r.status(400).json({error:"请求 JSON 无效"});if(e.type==="entity.too.large")return r.status(413).json({error:"请求内容过大"});}
  console.error("request failed",e instanceof Error?e.name:"unknown");return r.status(500).json({error:"服务器暂时异常"});});
-io.on("connection",s=>s.emit("foundation",{version:"3.0.69",battleEnabled:false,practiceEnabled:true}));
+io.on("connection",s=>s.emit("foundation",{version:"3.0.70",battleEnabled:false,practiceEnabled:true}));
 async function start(){if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL required");await db.query(await readFile("db/schema.sql","utf8"));await db.query(deletionSchema);await db.query(recoverySchema369);await db.query(practiceSchema);await db.query(economySchema);await db.query(recruitSchema);await db.query(seasonSchema);await db.query(formalSchema);await db.query(bundleSchema);await db.query(facilityTrialSchema);await db.query(permanentFacilitySchema);await db.query(tacticsSchema366);await db.query(identitySchema368);server.listen(Number(process.env.PORT||3000),"0.0.0.0");}start().catch(()=>{console.error("Database initialization failed");process.exit(1);});
 
 

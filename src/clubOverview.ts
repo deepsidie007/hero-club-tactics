@@ -1,3 +1,4 @@
+import {seasonJourney370} from "./seasonJourney370.js";
 import {identityLook} from "./identity368.js";
 import {permanentFacilityColumns} from "./facilityApi353.js";
 import {permanentFacilitySnapshot} from "./facility353.js";
@@ -22,6 +23,7 @@ export function clubOverview(row:any,enabled:boolean){
  const side=(row.slot-1) as Side,balance=cents(row.operating),frozen=Number(row.frozen);
  const official=seasonOverview(row.official,side);
  return {name:row.name,club:row.club,identity:identityLook(row.identity_state),slot:row.slot,players:Number(row.players),formalEnabled:enabled,
+ journey:{trial:seasonJourney370(row.trial,side,Number(row.players),"trial",enabled),permanent:seasonJourney370(row.official,side,Number(row.players),"permanent",enabled)},
  wallet:{balance,frozen,available:balance-frozen,draft:Number(row.draft),fragments:Number(row.fragments),cores:Number(row.cores),items:Number(row.items),listed:Number(row.listed)},
  facilityPermanent:permanentFacilitySnapshot(row.permanent_facility_levels??{},row.permanent_facility_history??[],balance,frozen),
  facilityTest:facilityTrialSnapshot(row.facility_levels??{},row.facility_history??[]),
