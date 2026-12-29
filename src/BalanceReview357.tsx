@@ -5,6 +5,7 @@ import {roster} from "./hex";
 import BalanceLab from "./BalanceLab";
 import BalanceFix358 from "./BalanceFix358";
 import BalanceFinal361 from "./BalanceFinal361";
+import MechanismReview362 from "./MechanismReview362";
 import "./balance357.css";
 type Rate={id:number;games:number;wins:number;losses:number;unfinished:number};
 type Summary={total:number;settled:number;blue:number;red:number;meanActions:number;meanRounds:number};
@@ -18,7 +19,7 @@ const pct=(wins:number,total:number)=>total?Math.round(wins/total*1000)/10:0;
 const score=(r:Rate)=>pct(r.wins,r.games);
 const stageLabel:Record<string,string>={rookie:"Lv.1 无装备",core:"Lv.2 无装备",route0:"Lv.8 路线一",route1:"Lv.8 路线二",mixed:"Lv.8 混合路线",unique:"Lv.8 唯一装备",candidate:"候选 A",candidateB:"候选 B",holdout:"留出标准",kite:"留出远程走位","candidateB-original":"候选 B 原种子"};
 const roles:Record<number,string>={0:"前排控制",1:"双单位召唤",2:"远程游击",3:"位移控制",4:"近战突袭",5:"持续输出",6:"前排治疗",7:"控制治疗",9:"魔法防护",10:"突进刺客",11:"范围法术",12:"阵地工程"};
-const pages=["最终平衡","修正复验","英雄对阵","装备与成长","阵容克制","候选方案","测试说明"];
+const pages=["机制专项","最终平衡","修正复验","英雄对阵","装备与成长","阵容克制","候选方案","测试说明"];
 export default function BalanceReview357({exit}:{exit:()=>void}){
  const [data,D]=useState<Report|null>(null),[error,E]=useState(""),[page,P]=useState(pages[0]),[tier,T]=useState("core"),[hero,H]=useState(1),[format,F]=useState(3),[teamStage,S]=useState("mixed"),[history,Legacy]=useState(false);
  useEffect(()=>{let stop=false;fetch("/balance357.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("平衡报告读取失败");return r.json()}).then(x=>{if(!stop)D(x)}).catch(e=>{if(!stop)E(String(e.message))});return()=>{stop=true}},[]);
@@ -27,12 +28,13 @@ export default function BalanceReview357({exit}:{exit:()=>void}){
  const contribution=d?.contributions.find(x=>x.format===format&&x.stage===teamStage);
  const changes=(rows:Change[])=>rows.map(c=><div className="review-change357" key={c.id}><b>{name(c.id)}</b><span>{c.fields.map(([k,a,b])=>k+" "+a+" → "+b).join(" · ")}</span></div>);
  return <main className="economy-screen module-shell337 balance-lab review357">
- <header className="recruit-header"><div><small>V3.0.61 · 平衡复验</small><h1>英雄平衡实验室</h1></div><div className="review-actions357"><button onClick={()=>Legacy(true)}>历史实验</button><button onClick={exit}>返回大厅</button></div></header>
+ <header className="recruit-header"><div><small>V3.0.62 · 机制专项</small><h1>英雄平衡实验室</h1></div><div className="review-actions357"><button onClick={()=>Legacy(true)}>历史实验</button><button onClick={exit}>返回大厅</button></div></header>
  {error&&<p role="alert">{error}</p>}{!d&&!error&&<p>读取最新报告…</p>}
  {d&&<>
- {page!=="修正复验"&&page!=="最终平衡"&&<div className="review-stats357"><article><small>V3.0.57 历史模拟</small><strong>{d.all.total.toLocaleString()}</strong></article><article><small>当时规则主测</small><strong>{d.current.total}</strong></article><article><small>实际决胜</small><strong>{d.all.settled}</strong></article><article><small>正式数值</small><strong className="review-green357">未改动</strong></article></div>}
+ {page!=="修正复验"&&page!=="最终平衡"&&page!=="机制专项"&&<div className="review-stats357"><article><small>V3.0.57 历史模拟</small><strong>{d.all.total.toLocaleString()}</strong></article><article><small>当时规则主测</small><strong>{d.current.total}</strong></article><article><small>实际决胜</small><strong>{d.all.settled}</strong></article><article><small>正式数值</small><strong className="review-green357">未改动</strong></article></div>}
  <WorkspaceTabs items={pages} active={page} select={P} label="平衡报告导航"/>
  <Workspace view={page}>
+ {page==="机制专项"&&<MechanismReview362/>}
  {page==="最终平衡"&&<BalanceFinal361/>}
  {page==="修正复验"&&<BalanceFix358/>}
  {page==="英雄对阵"&&duel&&<>
