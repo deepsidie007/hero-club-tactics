@@ -106,7 +106,7 @@ function App() {
       await refresh();
     });
   const updateIdentity=(name:string,identity:any)=>{W(old=>old.map(w=>w.id===game?.id?{...w,club:name,identity}:w));open((g:any)=>g?{...g,club:name,identity,...(g.returnCampus?{returnCampus:{...g.returnCampus,club:name,identity}}:{})}:g)};
-  const backFromModule=()=>{if(game?.returnDesk)open(game.returnDesk);else if(game?.returnCampus)open(game.returnCampus);else{open(null);run(refresh)}};
+  const backFromModule=()=>{if(game?.returnRecruit)open(game.returnRecruit);else if(game?.returnDesk)open(game.returnDesk);else if(game?.returnCampus)open(game.returnCampus);else{open(null);run(refresh)}};
   if(game?.desk)return <SeasonDesk370 world={game} api={api} exit={backFromModule} navigate={target=>{
     const {desk,returnDesk,...world}=game,base={...world,returnDesk:game};
     if(target==="careerTrial"||target==="careerPermanent")open({...base,careerCenter:true,careerMode:target==="careerPermanent"?"permanent":"trial"});
@@ -124,20 +124,20 @@ function App() {
     else if(target==="career")open({...base,careerCenter:true,careerMode:"trial"});
     else if(target==="identity")open({...base,identityHall:true});
     else if(target==="ledger")open({...base,economy:true,economyTab:"资金流水"});
-    else if(target==="trade")open({...base,economy:true,economyTab:"交易市场"});
+    else if(target==="trade"||target==="warehouse")open({...base,economy:true,economyTab:target==="trade"?"交易市场":"我的仓库"});
     else if(target==="forge")open({...base,economy:true,economyTab:"锻造工坊"});
     else if(target==="recruit")open({...base,season:true,seasonRecruit:true});
     else if(target==="permanent")open({...base,recruit:true,seasonRecruit:true,formalSeason:true});
     else if(target==="tree")open({...base,heroTree:true});
     else if(target==="gallery")open({...base,heroGallery:true});
     else if(target==="formal")open({...base,season:true,formalSeason:true});
-    else if(target==="season")open({...base,season:true});
+    else if(target==="season"||target==="review"||target==="formalReview")open({...base,season:true,formalSeason:target==="formalReview",seasonView:target==="season"?undefined:"对局复盘"});
   }}/>;
   if(game?.heroGallery)return <HeroGallery exit={backFromModule}/>;
   if(game?.heroTree)return <HeroTreeCatalog exit={backFromModule}/>;
   if(game?.balanceLab)return <BalanceLab exit={()=>open(null)}/>;
   if(game?.season)return <SeasonScreen world={game} api={api} exit={backFromModule}/>;
-  if(game?.recruit)return <RecruitScreen world={game} api={api} exit={backFromModule} openTrade={()=>{const {recruit,seasonRecruit,formalSeason,...base}=game;open({...base,economy:true,economyTab:"交易市场"})}}/>;
+  if(game?.recruit)return <RecruitScreen world={game} api={api} exit={backFromModule} openTrade={from=>{const {recruit,seasonRecruit,formalSeason,...base}=game;open({...base,economy:true,economyTab:"交易市场",returnRecruit:{...game,recruitTab:from}})}} openWarehouse={()=>{const {recruit,seasonRecruit,formalSeason,...base}=game;open({...base,economy:true,economyTab:"我的仓库",returnRecruit:{...game,recruitTab:"已签约阵容"}})}}/>;
   if(game?.economy)return <EconomyScreen world={game} api={api} exit={backFromModule}/>;
   if (game)
     return (
@@ -154,7 +154,7 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.72</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.73</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);setArchives(null);selectRestore(null);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
