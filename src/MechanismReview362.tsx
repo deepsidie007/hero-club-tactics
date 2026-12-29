@@ -1,4 +1,5 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useState,lazy,Suspense} from "react";
+const MechanismSandbox363=lazy(()=>import("./MechanismSandbox363"));
 type Rate={games:number;wins:number;losses:number;unfinished:number};
 type Count={wolfActive:number;ownerActive:number;windMarked:number;fortActive:number;wallCasts:number;scanCasts:number};
 type Duel=Rate&{mode:string;hero:string;variant:string;label:string;levels:(Rate&{lv:number})[];changed:number;counts:Count};
@@ -6,11 +7,13 @@ type Report={version:string;games:number;settled:number;unfinished:number;duels:
 const rate=(r:Rate)=>r.wins+"/"+r.games;
 const names:Record<number,string>={1:"闻骨",2:"听风",12:"机枢"};
 export default function MechanismReview362(){
- const [d,D]=useState<Report|null>(null),[err,E]=useState(""),[mode,M]=useState("bone"),[format,F]=useState(3);
+ const [d,D]=useState<Report|null>(null),[err,E]=useState(""),[mode,M]=useState("bone"),[format,F]=useState(3),[sandbox,B]=useState(false);
  useEffect(()=>{let live=true;fetch("/mechanism362.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("机制报告读取失败");return r.json()}).then(x=>{if(live)D(x)}).catch(e=>{if(live)E(e.message)});return()=>{live=false}},[]);
  if(!d)return <article>{err?<p role="alert">{err}</p>:<p>读取 V3.0.62 机制专项报告…</p>}</article>;
  const rows=d.duels.filter(x=>x.mode===mode);
  return <>
+ {sandbox&&<Suspense fallback={<article>加载机制验证沙盘…</article>}><MechanismSandbox363 close={()=>B(false)}/></Suspense>}
+ <article><div className="review-heading357"><div><h2>V3.0.63 · 机制验证沙盘</h2><p>本地双人轮流操作 · 当前规则 / 候选规则 · 不写入存档</p></div><button onClick={()=>B(true)}>打开机制验证沙盘</button></div></article>
  <article><h2>V3.0.62 · 英雄机制专项</h2><div className="review-stats357"><article><small>候选与参考对局</small><strong>{d.games}</strong></article><article><small>自然决胜</small><strong>{d.settled}</strong></article><article><small>未决</small><strong>{d.unfinished}</strong></article><article><small>正式战斗规则</small><strong>未改动</strong></article></div><p>所有新机制仅在离线隔离引擎测试；尚待确认，不影响英雄、装备、永久资产或正式赛事。</p></article>
  <article><div className="review-heading357"><h2>英雄机制对照</h2><label>英雄 <select aria-label="机制英雄" value={mode} onChange={e=>M(e.target.value)}><option value="bone">闻骨</option><option value="wind">听风</option><option value="mechanic">机枢</option></select></label></div>
  <div className="match-report-scroll"><table className="balance-table"><thead><tr><th>方案</th><th>合计胜场</th><th>Lv.2</th><th>Lv.8</th><th>未决</th><th>胜方变化</th></tr></thead><tbody>{rows.map(x=><tr key={x.variant}><td>{x.label}</td><td>{rate(x)}</td>{x.levels.map(l=><td key={l.lv}>{rate(l)}</td>)}<td>{x.unfinished}</td><td>{x.changed}</td></tr>)}</tbody></table></div>

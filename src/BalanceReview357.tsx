@@ -28,7 +28,7 @@ export default function BalanceReview357({exit}:{exit:()=>void}){
  const contribution=d?.contributions.find(x=>x.format===format&&x.stage===teamStage);
  const changes=(rows:Change[])=>rows.map(c=><div className="review-change357" key={c.id}><b>{name(c.id)}</b><span>{c.fields.map(([k,a,b])=>k+" "+a+" → "+b).join(" · ")}</span></div>);
  return <main className="economy-screen module-shell337 balance-lab review357">
- <header className="recruit-header"><div><small>V3.0.62 · 机制专项</small><h1>英雄平衡实验室</h1></div><div className="review-actions357"><button onClick={()=>Legacy(true)}>历史实验</button><button onClick={exit}>返回大厅</button></div></header>
+ <header className="recruit-header"><div><small>V3.0.63 · 机制沙盘</small><h1>英雄平衡实验室</h1></div><div className="review-actions357"><button onClick={()=>Legacy(true)}>历史实验</button><button onClick={exit}>返回大厅</button></div></header>
  {error&&<p role="alert">{error}</p>}{!d&&!error&&<p>读取最新报告…</p>}
  {d&&<>
  {page!=="修正复验"&&page!=="最终平衡"&&page!=="机制专项"&&<div className="review-stats357"><article><small>V3.0.57 历史模拟</small><strong>{d.all.total.toLocaleString()}</strong></article><article><small>当时规则主测</small><strong>{d.current.total}</strong></article><article><small>实际决胜</small><strong>{d.all.settled}</strong></article><article><small>正式数值</small><strong className="review-green357">未改动</strong></article></div>}
