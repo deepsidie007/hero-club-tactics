@@ -1,3 +1,4 @@
+import TacticsPlanner366 from "./TacticsPlanner366";
 import {retrySeasonRequest} from "./battleSync356";
 import {trainingQuote,noBenefits} from "./facilityBenefits354";
 import {ExperienceBar,ExperienceRules} from "./Experience352";
@@ -33,7 +34,7 @@ export default function RecruitScreen({world,api,exit,openTrade}:{world:any;api:
  async function act(body:object,version?:number){if(lock.current)return;lock.current=true;seq.current++;B(true);E("");try{D(await retrySeasonRequest(api,path,{requestId:crypto.randomUUID(),version:version??data?.state?.version,...body}));return true}catch(e){E((e as Error).message);return false}finally{lock.current=false;B(false);}}
  const s=data?.state,side=data?.side,a=s?.auction;
  const club=(i:number)=>data?.clubs[i]?.name??("俱乐部 "+(i+1));
- const pages=s?.phase==="draft"?["竞拍大厅","已签约阵容","签约记录"]:trial12&&s?.phase==="management"?["已签约阵容","转会市场","签约记录"]:["已签约阵容","签约记录"];
+ const pages=s?.phase==="draft"?["竞拍大厅","已签约阵容","签约记录"]:trial12&&s?.phase==="management"?["已签约阵容","战术配置","转会市场","签约记录"]:["已签约阵容","签约记录"];
  const active=pages.includes(view)?view:pages[0];
  const playerReady=data?.ready[side];
  const date=(v:number)=>new Date(v).toLocaleString("zh-CN");
@@ -60,7 +61,7 @@ export default function RecruitScreen({world,api,exit,openTrade}:{world:any;api:
  </div><div hidden={active!=="已签约阵容"} className="module-page337">
  {s.phase!=="draft"&&<article className="recruit-status337"><h2>{formal?"正式":"测试"}选秀已完成</h2><p>可培养英雄、配置{formal?"仓库":"模拟"}装备。正式转会须英雄本人完成3场正式比赛，当前练习战不计入。{formal&&" 正式比赛实际出场积累经验，再支付金币升级。"}</p></article>}
  <div className="club-section-heading"><h2 id="club-roster">已签约阵容</h2><div className="club-filter">{([["all","全部"],["mine","本队"],["other","对方"]] as const).map(([k,v])=><button key={k} aria-pressed={ownership===k} onClick={()=>O(k)}>{v}</button>)}</div></div><div className="recruit-grid">{s.signed.filter((h:any)=>ownership==="all"||(ownership==="mine"?h.owner===side:h.owner!==side)).map((h:any)=>heroCard(h.id,<><p>{club(h.owner)} · {coin(h.price)}</p><p>Lv.{h.build?.level??h.level} · 保护期 {Math.min(3,h.played)}/3</p>{formal&&h.owner===side&&h.build&&<ExperienceBar progress={experienceProgress(h)} compact/>}{formal&&h.owner===side&&h.build&&<p>装备 {Object.keys(h.build.equipment?.items??{}).length}/6 · 评分 {gearSummary(h.id,h.build.equipment).score}/100</p>}{trial12&&<button onClick={()=>K(h.id)}>生涯履历</button>}{h.owner===side&&s.phase==="management"&&!data.locked&&<><button disabled={busy||(lockedByOffer(s,h.id)||data.bundleLocks?.includes(h.id))} onClick={()=>{const {equipment,...build}=h.build;T({id:h.id,build:structuredClone(build),version:s.version})}}>成长与天赋</button><button disabled={busy||(lockedByOffer(s,h.id)||data.bundleLocks?.includes(h.id))} onClick={()=>G({...h,version:s.version})}>{formal?"仓库配装":"模拟配装"}</button></>}</>,h.owner))}</div>
- </div><div hidden={active!=="转会市场"} className="module-page337">
+ </div>{active==="战术配置"&&<TacticsPlanner366 world={world} api={api}/>}<div hidden={active!=="转会市场"} className="module-page337">
  {formal&&openTrade&&<article className="module-context337"><b>组合交易 · 英雄 / 装备 / 金币</b><p>前往永久资产市场发起求购、互换及组合报价。</p><button onClick={openTrade}>进入组合交易</button></article>}{trial12&&s.phase==="management"&&<TransferPanel data={data} act={act} busy={busy}/>}
  </div><div hidden={active!=="签约记录"} className="module-page337">
  <article id="club-sign-log"><h2>签约记录</h2>{s.log.length?s.log.slice().reverse().slice(0,30).map((l:string,i:number)=><p key={i}>{l.replace(/#(\d+)/g,(_,id)=>name(Number(id)))}</p>):<p>暂无签约记录</p>}</article></div></Workspace></>}
