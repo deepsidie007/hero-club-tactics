@@ -55,3 +55,13 @@ test('prep retries only a transport failure with original request; explicit reje
  await retrySeasonRequest(async(_p,b)=>{requests.push(b);if(requests.length===1)throw new TypeError('network');return {}},'season',command);assert.deepEqual(requests,[command,command]);
  let n=0;await assert.rejects(()=>retrySeasonRequest(async()=>{n++;throw new HttpError(422,'stale')},'season',command));assert.equal(n,1);
 });
+
+test("359 conditional read preserves snapshot and does not notify on stable revision; forced recovery reads full",async()=>{
+ let n=0,paths:string[]=[],next:any=snapshot(7),last:any;
+ const c=new BattleConnection(async p=>{paths.push(p);return next},'battle',scope,{read:()=>null,write:()=>{}},s=>{n++;last=s});
+ await c.poll();const first=last.snapshot;next={...scope,version:7,unchanged:true};await c.poll();
+ assert.equal(n,1);assert.equal(last.snapshot,first);assert.match(paths[1],/knownSeason=2&knownFixture=4&knownVersion=7/);
+ next={...scope,version:8,unchanged:true};await c.poll();assert.equal(last.link,"recovering");assert.equal(last.snapshot,first);
+ next=snapshot(8);await c.poll();assert.equal(paths.at(-1),"battle");assert.equal(last.snapshot.version,8);
+ await c.poll(true);assert.equal(paths.at(-1),"battle");
+});

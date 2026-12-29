@@ -3,7 +3,7 @@ import {ambientGlows,eventGlows,type Glow} from "./gpuEffects335";
 import {allCenters as centers} from "./battleMapMath";
 import {eventKey,type BattleEvent} from "./battleEvents";
 import React,{useEffect,useRef} from "react";
-import {backingSize,meshVertices} from "./webgl334";
+import {backingSize,meshVertices,packBatches} from "./webgl334";
 import "./webgl334.css";
 export type GlowState={event?:BattleEvent;impacted:boolean;speed:number;ambient:boolean;reduced:boolean;compact:boolean;tiles:{x:number;y:number;terrain:string}[]};
 export type RendererStatus="webgl"|"svg"|"loading";
@@ -36,11 +36,11 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer,fx}:{svg:Re
  const canvas=useRef<HTMLCanvasElement>(null),status=useRef(onStatus);status.current=onStatus;const fxRef=useRef(fx);fxRef.current=fx;
  useEffect(()=>{
   const el=canvas.current,root=svg.current;if(!el||!root||!enabled){status.current("svg");return;}
-  let gl:WebGLRenderingContext|null=null,p:WebGLProgram|null=null,buffer:WebGLBuffer|null=null,raf=0,stopped=false,active=false,last=-Infinity;
+  let gl:WebGLRenderingContext|null=null,p:WebGLProgram|null=null,buffer:WebGLBuffer|null=null,terrainBuffer:WebGLBuffer|null=null,raf=0,stopped=false,active=false,last=-Infinity;
   let glow:GpuGlowRenderer|null=null,fxKey="",fxStart=0;
-  let maxSize=4096,terrainKey="",terrain:Batch[]=[],textures=new Map<string,Texture>(),shaderLoc:{pos:number;uv:number;alpha:number;size:WebGLUniformLocation|null}|null=null;
+  let maxSize=4096,terrainKey="",terrain:ReturnType<typeof packBatches>["draws"]=[],textures=new Map<string,Texture>(),shaderLoc:{pos:number;uv:number;alpha:number;size:WebGLUniformLocation|null}|null=null;
   const publish=(s:RendererStatus)=>{active=s==="webgl";status.current(s)};
-  const cleanup=()=>{if(gl){glow?.dispose();glow=null;for(const t of textures.values())if(t.texture)gl.deleteTexture(t.texture);if(buffer)gl.deleteBuffer(buffer);if(p)gl.deleteProgram(p)}textures.clear();p=null;buffer=null;terrainKey="";terrain=[]};
+  const cleanup=()=>{if(gl){glow?.dispose();glow=null;for(const t of textures.values())if(t.texture)gl.deleteTexture(t.texture);if(buffer)gl.deleteBuffer(buffer);if(terrainBuffer)gl.deleteBuffer(terrainBuffer);if(p)gl.deleteProgram(p)}textures.clear();p=null;buffer=null;terrainBuffer=null;terrainKey="";terrain=[]};
   const texture=(url:string)=>{
    let entry=textures.get(url);if(entry)return entry;
    const img=new Image();entry={image:img,texture:null,failed:false};textures.set(url,entry);
@@ -73,19 +73,31 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer,fx}:{svg:Re
     const rect=root.getBoundingClientRect();if(!rect.width||!rect.height)return;
     const dims=backingSize(rect.width,rect.height,devicePixelRatio||1,maxSize);
     if(el.width!==dims.w||el.height!==dims.h){el.width=dims.w;el.height=dims.h;terrainKey=""}
-    const vb=root.getAttribute("viewBox"),theme=root.closest("[data-environment-theme]")?.getAttribute("data-environment-theme");
-    const key=[vb,theme,root.closest("[data-map-id]")?.getAttribute("data-map-id"),rect.width,rect.height,root.querySelectorAll("[data-terrain-art]").length].join("|");
     let terrainReady=true;
-    if(layer==="ground"&&key!==terrainKey){const t=collect(root.querySelectorAll<SVGSVGElement>("svg[data-terrain-art]"),rect,"hex");terrain=t.batches;terrainReady=t.ready;if(t.ready)terrainKey=key;}
+    if(layer==="ground"){
+     const vb=root.getAttribute("viewBox"),theme=root.closest("[data-environment-theme]")?.getAttribute("data-environment-theme");
+     const key=[vb,theme,root.closest("[data-map-id]")?.getAttribute("data-map-id"),rect.width,rect.height,root.querySelectorAll("[data-terrain-art]").length].join("|");
+     if(key!==terrainKey){
+      const t=collect(root.querySelectorAll<SVGSVGElement>("svg[data-terrain-art]"),rect,"hex");terrainReady=t.ready;
+      if(t.ready){const packed=packBatches(t.batches);gl.bindBuffer(gl.ARRAY_BUFFER,terrainBuffer);gl.bufferData(gl.ARRAY_BUFFER,packed.data,gl.STATIC_DRAW);terrain=packed.draws;terrainKey=key;el.dataset.terrainUploads=String(Number(el.dataset.terrainUploads??0)+1);}
+     }
+    }
     const objects=layer==="ground"?collect(root.querySelectorAll<SVGSVGElement>("svg[data-object-art]"),rect,"quad"):{batches:[],ready:true};
     const heroes=layer==="units"?collect(root.querySelectorAll<SVGSVGElement>("svg[data-sprite-pose]"),rect,"quad"):{batches:[],ready:true};
     if(!terrainReady||!objects.ready||!heroes.ready){if(active)publish("loading");return;}
     gl.viewport(0,0,el.width,el.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(p);
-    gl.uniform2f(shaderLoc.size,rect.width,rect.height);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-    for(const i of [shaderLoc.pos,shaderLoc.uv,shaderLoc.alpha])gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(shaderLoc.pos,2,gl.FLOAT,false,20,0);gl.vertexAttribPointer(shaderLoc.uv,2,gl.FLOAT,false,20,8);gl.vertexAttribPointer(shaderLoc.alpha,1,gl.FLOAT,false,20,16);
-    const batches=[...terrain,...objects.batches,...heroes.batches];
-    for(const b of batches){gl.bindTexture(gl.TEXTURE_2D,textures.get(b.url)!.texture);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b.vertices),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,b.vertices.length/5);}
+    gl.uniform2f(shaderLoc.size,rect.width,rect.height);
+    const gpu=gl,loc=shaderLoc;
+    const draw=(buf:WebGLBuffer|null,draws:typeof terrain)=>{
+     gpu.bindBuffer(gpu.ARRAY_BUFFER,buf);
+     for(const i of [loc.pos,loc.uv,loc.alpha])gpu.enableVertexAttribArray(i);
+     gpu.vertexAttribPointer(loc.pos,2,gpu.FLOAT,false,20,0);gpu.vertexAttribPointer(loc.uv,2,gpu.FLOAT,false,20,8);gpu.vertexAttribPointer(loc.alpha,1,gpu.FLOAT,false,20,16);
+     for(const b of draws){gpu.bindTexture(gpu.TEXTURE_2D,textures.get(b.url)!.texture);gpu.drawArrays(gpu.TRIANGLES,b.first,b.count);}
+    };
+    if(terrain.length)draw(terrainBuffer,terrain);
+    const dynamic=packBatches([...objects.batches,...heroes.batches]);
+    if(dynamic.draws.length){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,dynamic.data,gl.DYNAMIC_DRAW);draw(buffer,dynamic.draws);el.dataset.dynamicUploads=String(Number(el.dataset.dynamicUploads??0)+1);}
+    const batches=[...terrain,...dynamic.draws];
     const f=fxRef.current,mat=root.getScreenCTM();let points:Glow[]=[];
     if(f&&mat&&glow){
      if(layer==="ground"){
@@ -103,7 +115,7 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer,fx}:{svg:Re
      glow.draw(screenPoints,rect.width,rect.height,el.width/rect.width);
     }
     el.dataset.glowPoints=String(points.length);
-    el.dataset.drawCalls=String(batches.length);el.dataset.vertices=String(batches.reduce((n,b)=>n+b.vertices.length/5,0));el.dataset.frames=String(Number(el.dataset.frames??0)+1);
+    el.dataset.drawCalls=String(batches.length);el.dataset.vertices=String(batches.reduce((n,b)=>n+b.count,0));el.dataset.frames=String(Number(el.dataset.frames??0)+1);
     if(!active)publish("webgl");
    }catch{cancelAnimationFrame(raf);publish("svg");cleanup();}
   };
@@ -111,7 +123,7 @@ export default function WebGLBattleLayer({svg,enabled,onStatus,layer,fx}:{svg:Re
    try{
     gl=el.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false,preserveDrawingBuffer:false});
     if(!gl){publish("svg");return}
-    maxSize=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);p=program(gl);buffer=gl.createBuffer();glow=new GpuGlowRenderer(gl);if(!buffer)throw Error("GPU buffer");
+    maxSize=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);p=program(gl);buffer=gl.createBuffer();terrainBuffer=gl.createBuffer();glow=new GpuGlowRenderer(gl);if(!buffer||!terrainBuffer)throw Error("GPU buffer");
     shaderLoc={pos:gl.getAttribLocation(p,"a_position"),uv:gl.getAttribLocation(p,"a_uv"),alpha:gl.getAttribLocation(p,"a_alpha"),size:gl.getUniformLocation(p,"u_size")};
     gl.useProgram(p);for(const i of [shaderLoc.pos,shaderLoc.uv,shaderLoc.alpha])gl.enableVertexAttribArray(i);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);

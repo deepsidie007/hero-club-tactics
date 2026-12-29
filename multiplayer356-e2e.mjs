@@ -14,7 +14,7 @@ if(!process.env.DATABASE_URL||!['localhost','127.0.0.1','[::1]'].includes(url.ho
 const db=new pg.Pool({connectionString:url.toString()});let server;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function start(){server=spawn(process.execPath,['dist-server/server.js'],{env:{...process.env,HCT_ENABLE_FORMAL:'1',PORT:String(port),RAILWAY_ENVIRONMENT:''},stdio:['ignore','inherit','inherit']});for(let i=0;i<60;i++){if(server.exitCode!==null)throw Error('server exited');try{if((await fetch(base+'/api/health')).ok)return}catch{}await sleep(150);}throw Error('server failed readiness');}
-async function stop(){if(server&&server.exitCode===null){const done=once(server,'exit');server.kill('SIGTERM');await done;}}
+async function stop(){if(server&&server.exitCode===null&&server.signalCode===null){const done=once(server,'exit');server.kill('SIGTERM');await Promise.race([done,sleep(2500)]);}}
 const cookies=['','',''];
 async function req(side,path,b,status=200){const r=await fetch(base+'/api/'+path,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',cookie:cookies[side]},...(b?{body:JSON.stringify(b)}:{})});const c=r.headers.get('set-cookie');if(c)cookies[side]=c.split(';')[0];const d=await r.json();if(status!==null)assert.equal(r.status,status,`${path}: ${JSON.stringify(d)}`);return status===null?{status:r.status,d}:d;}
 const request=b=>({...b,requestId:randomUUID()});
@@ -60,7 +60,7 @@ try{
  // Use actual client transport controller. Simulate server committing but the HTTP response not reaching UI.
  let pending=null,link,drop=true,online=true,firstBody;
  const store={read:()=>pending,write:p=>pending=p};
- const transport=async(_path,b)=>{if(!b)return req(side,battle);const resp=await req(side,battle,b);if(drop){drop=false;firstBody=structuredClone(b);throw new TypeError('simulated dropped response')}assert.deepEqual(b,firstBody);return resp};
+ const transport=async(_path,b)=>{if(!b)return req(side,_path);const resp=await req(side,battle,b);if(drop){drop=false;firstBody=structuredClone(b);throw new TypeError('simulated dropped response')}assert.deepEqual(b,firstBody);return resp};
  let client=new BattleConnection(transport,battle,originalIdentity,store,x=>link=x,()=>online);
  await client.poll();assert.equal(link.snapshot.version,2);
  await client.submit({action:'end',target:0},randomUUID(),2);assert.equal(link.link,'pending');assert.ok(pending);assert.equal((await req(1,battle)).version,3);
@@ -81,8 +81,26 @@ try{
  assert.equal(replayOld.fixtureId,second.id);assert.equal(replayOld.version,0);assert.equal((await req(1,battle)).version,0);
  await req(newSide,battle,request({seasonNumber:newView.seasonNumber,fixtureId:newView.fixtureId,action:'end',target:0,version:0}));
  assert.equal((await req(0,battle)).version,1);
- evidence.push({mode:formal?'formal':'trial',duplicateRequests:32,competingRequests:16,acceptedCompeting:1,firstFixture:f.id,format:f.format,completedActions:steps,staleFixtureRejected:true,responseLossAndRestartRecovered:true});
+ const identity={seasonNumber:newView.seasonNumber,fixtureId:newView.fixtureId};
+ const query=(s)=>battle+"?"+new URLSearchParams({knownSeason:String(s.seasonNumber),knownFixture:String(s.fixtureId),knownVersion:String(s.version)});
+ const full=await req(0,battle);const marker=await req(0,query(full));
+ assert.deepEqual(marker,{unchanged:true,...identity,version:full.version});
+ await req(2,query(full),undefined,422);
+ assert.deepEqual(await req(0,query({...full,fixtureId:full.fixtureId+1})),full);
+ assert.deepEqual(await req(0,query({...full,version:0})),full);
+ const fullBytes=Buffer.byteLength(JSON.stringify(full)),markerBytes=Buffer.byteLength(JSON.stringify(marker));
+ const seconds=Math.min(120,Math.max(0,Number(process.env.HCT_SOAK_SECONDS??0))),soakStart=performance.now(),latencies=[];let reads=0,writes=0;
+ let revision=full.version,turn=full.turn-1;
+ while(performance.now()-soakStart<seconds*1000){
+  const known={...identity,version:revision};
+  await Promise.all(Array.from({length:12},async(_,i)=>{const t=performance.now();const got=await req(i%2,query(known));latencies.push(performance.now()-t);assert.deepEqual(got,{unchanged:true,...identity,version:revision});reads++}));
+  const result=await req(turn,battle,request({...identity,action:"end",target:0,version:revision}));assert.equal(result.version,revision+1);revision=result.version;turn=result.turn-1;writes++;
+  await sleep(850);
+ }
+ latencies.sort((a,b)=>a-b);
+ const soak={seconds:Math.round((performance.now()-soakStart)/1000),reads,writes,p95ms:Math.round(latencies[Math.ceil(latencies.length*.95)-1]??0),fullBytes,markerBytes};
+ evidence.push({mode:formal?'formal':'trial',duplicateRequests:32,competingRequests:16,acceptedCompeting:1,firstFixture:f.id,format:f.format,completedActions:steps,staleFixtureRejected:true,responseLossAndRestartRecovered:true,conditionalRead:true,soak});
  console.log('PASS '+JSON.stringify(evidence.at(-1)));
  }
  console.log('RESULT '+JSON.stringify(evidence));
-}finally{await stop();await db.end();}
+}catch(e){console.error(e);throw e;}finally{await stop();await db.end();}

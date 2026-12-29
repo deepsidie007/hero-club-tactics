@@ -22,10 +22,19 @@ export class BattleConnection{
   let p:Pending|null=null;try{p=store.read()}catch{}
   this.pending=p&&sameBattle(p,scope)&&typeof p.requestId==="string"&&Number.isSafeInteger(p.version)&&typeof p.action==="string"?p:null;
  }
- private emit(){if(!this.stopped)this.notify({snapshot:this.snapshot,link:this.link,message:this.message,busy:this.writing||!!this.pending||this.link!=="connected"})}
+ private lastEmission:BattleSyncState|null=null;
+ private emit(){
+  const next={snapshot:this.snapshot,link:this.link,message:this.message,busy:this.writing||!!this.pending||this.link!=="connected"};
+  const prev=this.lastEmission;
+  if(!this.stopped&&(!prev||prev.snapshot!==next.snapshot||prev.link!==next.link||prev.message!==next.message||prev.busy!==next.busy)){this.lastEmission=next;this.notify(next)}
+ }
  private setLink(link:LinkState,message=""){this.link=link;this.message=message;this.emit()}
  private remember(p:Pending|null){this.pending=p;try{this.store.write(p)}catch{}}
  private accept(next:any){
+  if(next?.unchanged===true){
+   if(!this.snapshot||this.snapshot.phase==="finished"||!sameBattle(next,this.scope)||next.version!==this.snapshot.version)throw Error("赛事增量状态不一致");
+   this.setLink("connected");return;
+  }
   if(!sameBattle(next,this.scope)){this.remember(null);this.setLink("ended","本场已不再进行，请返回赛季中心查看最新赛程。");return}
   if(!Number.isSafeInteger(next.version))throw Error("赛事状态不完整");
   const old=this.snapshot;
@@ -42,7 +51,10 @@ export class BattleConnection{
   if(!this.online()){this.setLink(this.pending?"pending":"offline","网络已断开，赛事保留，不自动判负。");return}
   if(this.pending){await this.send();return}
   this.reading=true;const generation=this.generation;
-  try{const next=await this.api(this.path);if(!this.stopped&&generation===this.generation&&!this.writing)this.accept(next)}
+  try{
+   const local=this.snapshot;
+   const path=!force&&local&&local.phase!=="finished"&&this.link==="connected"?this.path+"?"+new URLSearchParams({knownSeason:String(this.scope.seasonNumber),knownFixture:String(this.scope.fixtureId),knownVersion:String(local.version)}):this.path;
+   const next=await this.api(path);if(!this.stopped&&generation===this.generation&&!this.writing)this.accept(next)}
   catch(e){if(!this.stopped&&generation===this.generation&&!this.writing)this.failure(e)}
   finally{this.reading=false}
  }

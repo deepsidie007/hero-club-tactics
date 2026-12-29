@@ -1,14 +1,8 @@
+import {HeroTreeCatalog} from "./HeroTree";
 import {HttpError} from "./battleSync356";
-import ClubCampus from "./ClubCampus";
 import LobbyHall from "./LobbyHall";
 import "./campus333.css";
-import HeroGallery from "./HeroGallery";
 import "./gallery331.css";
-import {HeroTreeCatalog} from "./HeroTree";
-import BalanceLab from "./BalanceReview357";
-import SeasonScreen from "./SeasonScreen";
-import RecruitScreen from "./RecruitScreen";
-import EconomyScreen from "./EconomyScreen";
 import { Book, Practice } from "./Practice";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -20,6 +14,13 @@ import "./lobby336.css";
 import "./module337.css";
 import "./hall338.css";
 import "./lobby347.css";
+const ClubCampus=React.lazy(()=>import("./ClubCampus"));
+const HeroGallery=React.lazy(()=>import("./HeroGallery"));
+const BalanceLab=React.lazy(()=>import("./BalanceReview357"));
+const SeasonScreen=React.lazy(()=>import("./SeasonScreen"));
+const RecruitScreen=React.lazy(()=>import("./RecruitScreen"));
+const EconomyScreen=React.lazy(()=>import("./EconomyScreen"));
+
 async function api(path: string, data?: object) {
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),12000);
@@ -133,7 +134,7 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.58</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.59</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
@@ -195,4 +196,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<React.Suspense fallback={<main className="lobby-shell336" role="status">正在加载…</main>}><App /></React.Suspense>);

@@ -1,0 +1,122 @@
+{
+  "version": "3.0.59",
+  "baseline": "3.0.58",
+  "tests": 266,
+  "failed": 0,
+  "build": {
+    "initialJsKB": {
+      "before": 537.74,
+      "after": 390.6
+    },
+    "gzipKB": {
+      "before": 176.72,
+      "after": 133.13
+    }
+  },
+  "ray": {
+    "before": {
+      "pairs": 600,
+      "passes": 8,
+      "ms": [
+        60.35,
+        34.51,
+        79.99,
+        41.27,
+        40.56,
+        62.13,
+        60.82,
+        46.67
+      ],
+      "totalMs": 426.3,
+      "sha256": "2faf628f6f036da274a528c9384fa6f87bff7a4540e916a4157e8f0c4326a6c8"
+    },
+    "after": {
+      "pairs": 600,
+      "passes": 8,
+      "ms": [
+        61.54,
+        0.6,
+        0.44,
+        0.74,
+        1.04,
+        0.86,
+        1.63,
+        0.62
+      ],
+      "totalMs": 67.47,
+      "sha256": "2faf628f6f036da274a528c9384fa6f87bff7a4540e916a4157e8f0c4326a6c8"
+    }
+  },
+  "webgl": [
+    {
+      "width": 1440,
+      "height": 900,
+      "map": "arena5",
+      "frames": 11,
+      "staticUploads": 0,
+      "vertices": 2742,
+      "zoom": true,
+      "fallback": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "map": "classic",
+      "frames": 11,
+      "staticUploads": 0,
+      "vertices": 1566,
+      "zoom": true,
+      "fallback": true,
+      "restored": true
+    }
+  ],
+  "lazyRouteViewports": [
+    1440,
+    390
+  ],
+  "multiplayer": [
+    {
+      "mode": "trial",
+      "duplicateRequests": 32,
+      "competingRequests": 16,
+      "acceptedCompeting": 1,
+      "firstFixture": 1,
+      "format": 5,
+      "completedActions": 150,
+      "staleFixtureRejected": true,
+      "responseLossAndRestartRecovered": true,
+      "conditionalRead": true,
+      "soak": {
+        "seconds": 26,
+        "reads": 336,
+        "writes": 28,
+        "p95ms": 52,
+        "fullBytes": 6217,
+        "markerBytes": 61
+      }
+    },
+    {
+      "mode": "formal",
+      "duplicateRequests": 32,
+      "competingRequests": 16,
+      "acceptedCompeting": 1,
+      "firstFixture": 1,
+      "format": 1,
+      "completedActions": 42,
+      "staleFixtureRejected": true,
+      "responseLossAndRestartRecovered": true,
+      "conditionalRead": true,
+      "soak": {
+        "seconds": 25,
+        "reads": 324,
+        "writes": 27,
+        "p95ms": 58,
+        "fullBytes": 4296,
+        "markerBytes": 61
+      }
+    }
+  ],
+  "environment": "local disposable PostgreSQL 19 beta; Chromium SwiftShader; not production stress",
+  "formalProductionEnabled": false
+}

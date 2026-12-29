@@ -45,7 +45,13 @@ export function ballCells(mapId:MapId,center:number,axis:number){
  return board.flatMap((t,k)=>{if(!onBoard(mapId,k))return [];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(t.q===c.q+i*a[0]+j*b[0]&&t.r===c.r+i*a[1]+j*b[1])return [k];return [];});
 }
 function inZone(z:Zone,pos:number){return z.cells?z.cells.includes(pos):distance(z.pos,pos)<=z.radius;}
+// Static geometry only: terrain, visibility and occupants are evaluated by callers.
+const rayCache = new Map<number,readonly number[]>();
 export function ray(a: number, b: number) {
+  const key=a*cells.length+b;
+  const valid=Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&a<cells.length&&b<cells.length;
+  const cached=valid?rayCache.get(key):undefined;
+  if(cached)return [...cached];
   const n = distance(a, b),
     out = new Set<number>();
   for (let i = 1; i < n; i++) {
@@ -59,7 +65,9 @@ export function ray(a: number, b: number) {
       if (v === min) out.add(k);
     });
   }
-  return [...out];
+  const result=[...out];
+  if(valid)rayCache.set(key,result);
+  return [...result];
 }
 const effects = () => ({
   cd: 0,

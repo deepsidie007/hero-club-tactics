@@ -26,7 +26,30 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
  if(formal&&kind!=="recruit"&&!formalEnabled())return r.status(403).json({error:"正式赛事仍在验收，暂未开放"});
  const u=await user(q);if(!u)return r.status(401).json({error:"请登录"});
  if(!uuid(q.params.id))return r.status(404).json({error:"世界不存在"});
- const world=q.params.id,c=await db.connect(),one=async(sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
+ const world=q.params.id;
+ // Active battlefield reads are MVCC snapshots, not world-locking mutations.
+ // Match identity AND revision before omitting a side-filtered snapshot.
+ if(kind==="battle"&&q.method==="GET"){
+  const known=(v:unknown)=>typeof v==="string"&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))?String(Number(v)):null;
+  const keys=[known(q.query.knownSeason),known(q.query.knownFixture),known(q.query.knownVersion)];
+  const row=(await db.query(`SELECT cl.slot,st.state->>'number' AS season,
+   st.state#>>'{current,fixture}' AS fixture,st.state#>>'{current,phase}' AS phase,
+   st.state#>>'{current,battle,version}' AS version,
+   CASE WHEN cl.slot IS NOT NULL AND st.state#>>'{current,phase}'='battle'
+    AND NOT COALESCE(st.state->>'number'=$3 AND st.state#>>'{current,fixture}'=$4 AND st.state#>>'{current,battle,version}'=$5,false)
+    THEN st.state#>'{current,battle}' END AS battle
+   FROM worlds w LEFT JOIN clubs cl ON cl.world_id=w.id AND cl.user_id=$2
+   LEFT JOIN ${states} st ON st.world_id=w.id WHERE w.id=$1 AND w.deleted_at IS NULL`,[world,u.id,...keys])).rows[0];
+  if(!row)return r.status(422).json({error:"世界不存在"});
+  if(row.slot!==1&&row.slot!==2)return r.status(422).json({error:"你不属于该世界"});
+  const identity={seasonNumber:Number(row.season),fixtureId:Number(row.fixture)},revision=Number(row.version);
+  if(row.phase==="battle"&&row.season!==null&&row.fixture!==null&&row.version!==null&&Number.isSafeInteger(identity.seasonNumber)&&Number.isSafeInteger(identity.fixtureId)&&Number.isSafeInteger(revision)){
+   if(keys[0]===row.season&&keys[1]===row.fixture&&keys[2]===row.version)return r.json({unchanged:true,...identity,version:revision});
+   if(row.battle?.units)return r.json({...view(row.battle,row.slot),...identity});
+  }
+  // Initialization, settlement, non-live or legacy states retain the transactional path.
+ }
+ const c=await db.connect(),one=async(sql:string,args:any[]=[]) => (await c.query(sql,args)).rows[0];
  try{
   await c.query("BEGIN");
   if(!await one("SELECT id FROM worlds WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",[world]))throw new Reject("世界不存在");

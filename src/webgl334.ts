@@ -21,3 +21,10 @@ export function backingSize(w:number,h:number,dpr:number,limit:number){
  const scale=Math.min(2,Math.max(1,dpr),limit/Math.max(1,w,h));
  return {w:Math.max(1,Math.round(w*scale)),h:Math.max(1,Math.round(h*scale))};
 }
+
+// Preserve painter's order, including non-adjacent batches using the same texture.
+export function packBatches(batches:readonly {url:string;vertices:number[]}[]){
+ const data=new Float32Array(batches.reduce((n,b)=>n+b.vertices.length,0));
+ let offset=0;const draws=batches.map(b=>{const first=offset/5;data.set(b.vertices,offset);offset+=b.vertices.length;return {url:b.url,first,count:b.vertices.length/5}});
+ return {data,draws};
+}
