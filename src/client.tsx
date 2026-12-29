@@ -14,6 +14,7 @@ import "./lobby336.css";
 import "./module337.css";
 import "./hall338.css";
 import "./lobby347.css";
+const IdentityHall368=React.lazy(()=>import("./IdentityHall368"));
 const ClubCampus=React.lazy(()=>import("./ClubCampus"));
 const HeroGallery=React.lazy(()=>import("./HeroGallery"));
 const BalanceLab=React.lazy(()=>import("./BalanceReview357"));
@@ -100,10 +101,13 @@ function App() {
       P("");
       await refresh();
     });
+  const updateIdentity=(name:string,identity:any)=>{W(old=>old.map(w=>w.id===game?.id?{...w,club:name,identity}:w));open((g:any)=>g?{...g,club:name,identity,...(g.returnCampus?{returnCampus:{...g.returnCampus,club:name,identity}}:{})}:g)};
   const backFromModule=()=>{if(game?.returnCampus)open(game.returnCampus);else{open(null);run(refresh)}};
+  if(game?.identityHall)return <IdentityHall368 world={game} api={api} exit={backFromModule} onIdentity={updateIdentity}/>;
   if(game?.campus)return <ClubCampus world={game} api={api} exit={()=>{open(null);run(refresh)}} open={target=>{
     const {campus,...world}=game;const base={...world,returnCampus:game};
-    if(target==="ledger")open({...base,economy:true,economyTab:"资金流水"});
+    if(target==="identity")open({...base,identityHall:true});
+    else if(target==="ledger")open({...base,economy:true,economyTab:"资金流水"});
     else if(target==="trade")open({...base,economy:true,economyTab:"交易市场"});
     else if(target==="forge")open({...base,economy:true,economyTab:"锻造工坊"});
     else if(target==="recruit")open({...base,season:true,seasonRecruit:true});
@@ -134,7 +138,7 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.67</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.68</small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">

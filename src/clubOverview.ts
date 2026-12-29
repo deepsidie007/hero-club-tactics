@@ -1,3 +1,4 @@
+import {identityLook} from "./identity368.js";
 import {permanentFacilityColumns} from "./facilityApi353.js";
 import {permanentFacilitySnapshot} from "./facility353.js";
 import {experienceProgress} from "./experience352.js";
@@ -20,7 +21,7 @@ export function seasonOverview(state:Season|null|undefined,side:Side){
 export function clubOverview(row:any,enabled:boolean){
  const side=(row.slot-1) as Side,balance=cents(row.operating),frozen=Number(row.frozen);
  const official=seasonOverview(row.official,side);
- return {name:row.name,club:row.club,slot:row.slot,players:Number(row.players),formalEnabled:enabled,
+ return {name:row.name,club:row.club,identity:identityLook(row.identity_state),slot:row.slot,players:Number(row.players),formalEnabled:enabled,
  wallet:{balance,frozen,available:balance-frozen,draft:Number(row.draft),fragments:Number(row.fragments),cores:Number(row.cores),items:Number(row.items),listed:Number(row.listed)},
  facilityPermanent:permanentFacilitySnapshot(row.permanent_facility_levels??{},row.permanent_facility_history??[],balance,frozen),
  facilityTest:facilityTrialSnapshot(row.facility_levels??{},row.facility_history??[]),
@@ -31,7 +32,7 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
   const u=await user(q);if(!u)return r.status(401).json({error:"请登录"});
   if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(q.params.id))return r.status(404).json({error:"世界不存在"});
   const enabled=formalEnabled();
-  const result=await db.query(`SELECT w.name,c.name AS club,c.slot,wa.operating,wa.draft,
+  const result=await db.query(`SELECT w.name,c.name AS club,c.slot,i.state AS identity_state,wa.operating,wa.draft,
     (SELECT count(*)::int FROM clubs x WHERE x.world_id=w.id) AS players,
     COALESCE(m.fragments,0) AS fragments,COALESCE(m.cores,0) AS cores,
     (SELECT COALESCE(sum(a.high),0) FROM economy_auctions a WHERE a.world_id=w.id AND a.leader_id=c.id AND a.state='open') + (SELECT COALESCE(sum(d.give_gold),0) FROM economy_deals_351 d WHERE d.world_id=w.id AND d.proposer_id=c.id AND d.state='open' AND d.closes_at>now()) AS frozen,
@@ -39,6 +40,7 @@ export function clubOverviewApi(db:pg.Pool,user:(q:Request)=>Promise<any>){
     (SELECT count(*)::int FROM economy_listings l WHERE l.world_id=w.id AND l.seller_id=c.id AND l.state='open') AS listed,
     t.state AS trial,f.state AS official, ${facilityTrialColumns}, ${permanentFacilityColumns}
     FROM worlds w JOIN clubs c ON c.world_id=w.id JOIN wallets wa ON wa.club_id=c.id
+    LEFT JOIN club_identity_368 i ON i.club_id=c.id
     LEFT JOIN economy_materials m ON m.club_id=c.id
     LEFT JOIN season_trials_314 t ON t.world_id=w.id
     LEFT JOIN formal_seasons_315 f ON f.world_id=w.id

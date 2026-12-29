@@ -31,12 +31,12 @@ export default function SeasonScreen({world,api,exit}:{world:any;api:(path:strin
  if(page==="battle")return <Practice world={{...world,seasonBattle:true,...battleScope}} api={api} exit={()=>P("season")}/>;
  const p=d?.current,f=d?.fixtures.find((x:any)=>x.result===undefined),format=f?.format??3,club=(i:number)=>d?.clubs[i]?.name??"等待好友";
  const choose=(id:number,where:"starter"|"bench")=>{if(where==="starter"){H(v=>v.filter(n=>n!==id));S(v=>v.includes(id)?v.filter(n=>n!==id):v.length<format?[...v,id]:v);}else{S(v=>v.filter(n=>n!==id));H(v=>v.includes(id)?v.filter(n=>n!==id):v.length<2?[...v,id]:v);}};
- return <main className="economy-screen module-shell337 recruit-screen club-season"><ModuleHeader title={world.name+" · 第 "+(d?.number??1)+" 赛季"} subtitle={(formal?"正式候选":"独立测试")+" · 赛事中心"} kind="trophy" slot={world.slot} exit={exit}/>
+ return <main className="economy-screen module-shell337 recruit-screen club-season"><ModuleHeader title={world.name+" · 第 "+(d?.number??1)+" 赛季"} subtitle={(formal?"正式候选":"独立测试")+" · 赛事中心"} kind="trophy" slot={world.slot} identity={d?.clubs?.[d.side]?.identity??world.identity} exit={exit}/>
 
  <article className="module-context337"><b>{formal?"正式赛事 · 验收候选":"12英雄独立赛季测试"}</b><p>{formal?"双方确认后使用真实资产。断线可恢复，不自动判负。":"采用正式赛制，测试资金、材料、履历和录像与正式资产完全隔离。暂无自动判平时限。"}</p><button onClick={()=>P("recruit")}>12人选秀及培养</button></article>
  {err&&<p role="alert">{err} <button onClick={refresh}>刷新</button></p>}
  {!d?<p>{err?"赛事暂未开放或读取失败":"读取赛事数据…"}</p>:<>
- <section className="recruit-wallets club-scoreboard">{[0,1].map(i=><article key={i}><Crest slot={i+1}/><small>{club(i)} {i===d.side?"· 我的俱乐部":""}</small><h2>{d.points[i]} 积分</h2><p>{d.wins[i]} 胜场</p></article>)}<article><small>{formal?"我的正式资产":"我的测试资产"}</small><h2>{d.cash??"—"} G</h2><p>{d.fragments} 碎片 · {d.cores} 核心</p></article></section>
+ <section className="recruit-wallets club-scoreboard">{[0,1].map(i=><article key={i}><Crest slot={i+1} identity={d.clubs[i]?.identity}/><small>{club(i)} {i===d.side?"· 我的俱乐部":""}</small><h2>{d.points[i]} 积分</h2><p>{d.wins[i]} 胜场</p></article>)}<article><small>{formal?"我的正式资产":"我的测试资产"}</small><h2>{d.cash??"—"} G</h2><p>{d.fragments} 碎片 · {d.cores} 核心</p></article></section>
  <WorkspaceTabs items={["赛程与备战","战术配置","对局复盘","俱乐部荣誉","历史赛季","奖励流水"]} active={view} select={V} label="赛事导航"/>
  <Workspace view={view}><div hidden={view!=="赛程与备战"} className="module-page337">
  {!d.fixtures.length||d.champion!==null?<article><h2>{d.champion===null?"赛季开幕":d.champion===0?"赛季并列冠军":club(d.champion-1)+" 夺冠"}</h2><p>{d.eligible?"双方确认后公布随机赛程。":"先完成12名唯一英雄签约，每队5–7名。"}</p><button disabled={busy||!d.eligible||d.openReady[d.side]} onClick={()=>act("openSeason")}>{d.openReady[d.side]?"等待对方确认":"确认开启"+(d.champion===null?"赛季":"下一赛季")}</button></article>:null}
