@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import {readFileSync,writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {roster} from "../src/hex.ts";
+import {recruitPool} from "../src/recruitment.ts";
+import {templates,gearSummary,validLoadout,pendingEffects} from "../src/equipment.ts";
+const read=(mode)=>Array.from({length:8},(_,i)=>JSON.parse(readFileSync("/tmp/equipment365-"+mode+"-"+i+".json","utf8"))).flat(),duel=read("duel"),team=read("team");
+const sum=(a,f)=>a.reduce((s,c)=>s+f(c),0),mean=(a,f)=>a.length?Math.round(sum(a,f)/a.length*10)/10:0;
+const key=c=>[c.format,c.index,c.carrier,c.map,c.seed,c.swap].join("/");
+const rate=a=>({games:a.length,wins:a.filter(c=>c.win===1).length,losses:a.filter(c=>c.win===-1).length,unfinished:a.filter(c=>c.win===0).length,damage:mean(a,c=>c.damage),taken:mean(a,c=>c.taken),healing:mean(a,c=>c.healing),scoring:mean(a,c=>c.scoring),deaths:mean(a,c=>c.deaths),acted:mean(a,c=>c.acted),points:mean(a,c=>c.points),cost:mean(a,c=>c.cost),score:mean(a,c=>c.gearScore)});
+function paired(a,b){const ref=new Map(a.map(c=>[key(c),c]));assert.equal(ref.size,a.length);assert.equal(a.length,b.length);let up=0,down=0,unresolved=0,changed=0;for(const c of b){const p=ref.get(key(c));assert.ok(p);if(c.win!==p.win)changed++;if(!p.win||!c.win)unresolved++;else if(p.win<c.win)up++;else if(p.win>c.win)down++;}
+ return {...rate(b),up,down,changed,unresolved,damageDelta:mean(b,c=>c.damage-ref.get(key(c)).damage),healingDelta:mean(b,c=>c.healing-ref.get(key(c)).healing),scoringDelta:mean(b,c=>c.scoring-ref.get(key(c)).scoring),pointsDelta:mean(b,c=>c.points-ref.get(key(c)).points)}}
+const pending=(g)=>[...g.effects.filter(e=>pendingEffects.includes(e)),...(g.bonus.tenacity?["韧性"]:[])];
+assert.equal(duel.length,864);assert.equal(team.length,48);
+const items=templates.map((t,index)=>{const rows=duel.filter(c=>c.index===index),base=rows.filter(c=>c.level===-1),zero=rows.filter(c=>c.level===0),max=rows.filter(c=>c.level===3);
+ assert.equal(rows.length,12);assert.equal(new Set(base.map(r=>r.carrier)).size,2);
+ const g=gearSummary(base[0].carrier,zero[0].gear),delayed=pending(g);
+ const comparisons=[paired(base,base),paired(base,zero),paired(base,max)],upgrade=paired(zero,max);
+ const flags=[];if(delayed.length)flags.push("待接入机制");if(comparisons[1].up-comparisons[1].down>=2||comparisons[2].up-comparisons[2].down>=2)flags.push("正向复查");if(comparisons[1].down-comparisons[1].up>=2||comparisons[2].down-comparisons[2].up>=2)flags.push("负向复查");if(comparisons[1].changed===0&&comparisons[2].changed===0)flags.push("未观察胜负变化");
+ const cases=base.map(p=>{const z=zero.find(c=>key(c)===key(p)),m=max.find(c=>key(c)===key(p));return {carrier:p.carrier,opponent:p.b[0],map:p.map,seed:p.seed,route:p.route,swap:p.swap,outcomes:[p.win,z.win,m.win],damage:[p.damage,z.damage,m.damage],rounds:[p.round,z.round,m.round],actions:[p.actions,z.actions,m.actions]}});
+ return {index,name:t[1],slot:t[0],quality:t[2],effect:t[3],pending:delayed,flags,comparisons,upgrade,cases};
+});
+const teams=Array.from({length:8},(_,index)=>{const rows=team.filter(c=>c.index===index),base=rows.filter(c=>c.level===0),two=rows.filter(c=>c.level===2),four=rows.filter(c=>c.level===4),r=base[0];assert.equal(rows.length,6);return {format:r.format,set:r.set,carrier:r.carrier,a:r.a,b:r.b,bench:r.bench,map:r.map,seed:r.seed,route:r.route,items:Object.values(four[0].gear.items).map(x=>x.name),twoItems:Object.values(two[0].gear.items).map(x=>x.name),comparisons:[paired(base,base),paired(base,two),paired(base,four)],upgrade:paired(two,four),cases:base.map(p=>({swap:p.swap,outcomes:[p.win,two.find(x=>key(x)===key(p)).win,four.find(x=>key(x)===key(p)).win],points:[p.points,two.find(x=>key(x)===key(p)).points,four.find(x=>key(x)===key(p)).points]}))}});
+const audit=[0,1,2,3].map(level=>{let valid=0,invalid=0;const issues=[];for(const id of recruitPool(12))for(const t of templates){const gear={items:{[t[0]]:{name:t[1],level,unlocked:level}}};if(validLoadout(id,gear))valid++;else{invalid++;issues.push({id,name:t[1],issues:gearSummary(id,gear).issues})}}return {level,valid,invalid,issues}});
+const summary={games:duel.length+team.length,settled:duel.concat(team).filter(r=>r.win).length,unfinished:duel.concat(team).filter(r=>!r.win).length,formats:[1,3,5].map(format=>({format,...rate(duel.concat(team).filter(c=>c.format===format))})),duel:[-1,0,3].map(level=>paired(duel.filter(c=>c.level===-1),duel.filter(c=>c.level===level))),team:[3,5].map(format=>({format,levels:[0,2,4].map(level=>paired(team.filter(c=>c.format===format&&c.level===0),team.filter(c=>c.format===format&&c.level===level)))}))};
+const report={version:"3.0.65",sources:Object.fromEntries(["hex","rules","equipment","catalog","growth","mapFeatures","tacticsAI","movement"].map(n=>[n,createHash("sha256").update(readFileSync("src/"+n+".ts")).digest("hex")])),summary,audit,items,teams,methodology:"单件以两名不同职业携带者（物理/法术各一）、两张地图、双方换边，固定种子对照空装/+0/+3。每档每件4局。团战四套系各一组阵容，两边换位，比较一名英雄空装、二件、四件。各局6-12名英雄唯一，装备名称不重复。采用当前正式战斗引擎与离线AI，测试上限180/850/1050行动，单挑24轮、团战42轮，仅标未决，不是正式判平。样本有限、组合成本不同、每局仅一个携带者；不能以此声称最强装备或真实胜率。待接入机制仍未实装，未观察胜负变化不代表无效。正/负向复查标记仅为至少2场净胜负转换的探索指标，不修改数值。"};
+writeFileSync("public/equipment365.json",JSON.stringify(report));console.log(JSON.stringify({summary,audit:audit.map(({issues,...a})=>a),flags:Object.fromEntries(["待接入机制","正向复查","负向复查","未观察胜负变化"].map(f=>[f,items.filter(i=>i.flags.includes(f)).map(i=>i.name)]))},null,2));
