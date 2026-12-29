@@ -8,7 +8,7 @@ export function requireBattleScope(body:any,seasonNumber:number,fixtureId:number
 export class HttpError extends Error{
  constructor(public status:number,message:string){super(message);this.name="HttpError"}
 }
-export const definitiveRejection=(e:unknown)=>e instanceof HttpError&&[400,404,409,422].includes(e.status);
+export const definitiveRejection=(e:unknown)=>e instanceof HttpError&&[400,404,409,413,422].includes(e.status);
 export type LinkState="connecting"|"connected"|"offline"|"recovering"|"pending"|"auth"|"ended";
 export type BattleSyncState={snapshot:any;link:LinkState;message:string;busy:boolean};
 type Api=(path:string,body?:object)=>Promise<any>;
@@ -30,13 +30,16 @@ export class BattleConnection{
  }
  private setLink(link:LinkState,message=""){this.link=link;this.message=message;this.emit()}
  private remember(p:Pending|null){this.pending=p;try{this.store.write(p)}catch{}}
- private accept(next:any){
+ private accept(next:any,command?:Pending){
   if(next?.unchanged===true){
-   if(!this.snapshot||this.snapshot.phase==="finished"||!sameBattle(next,this.scope)||next.version!==this.snapshot.version)throw Error("赛事增量状态不一致");
+   if(command||!this.snapshot||this.snapshot.phase==="finished"||!sameBattle(next,this.scope)||next.version!==this.snapshot.version)throw Error("赛事增量状态不一致");
    this.setLink("connected");return;
   }
+  // null is the server's explicit "no active or settled fixture" result.
+  // Other malformed responses are ambiguous, never confirmation of a submitted command.
+  if(next!==null&&(!next||!Number.isSafeInteger(next.seasonNumber)||next.seasonNumber<1||!Number.isSafeInteger(next.fixtureId)||next.fixtureId<1||!Number.isSafeInteger(next.version)||next.version<0||(next.phase==="finished"?![0,1,2].includes(next.winner):!Array.isArray(next.units))))throw Error("赛事状态不完整");
   if(!sameBattle(next,this.scope)){this.remember(null);this.setLink("ended","本场已不再进行，请返回赛季中心查看最新赛程。");return}
-  if(!Number.isSafeInteger(next.version))throw Error("赛事状态不完整");
+  if(command&&next.version<=command.version)throw Error("操作尚未得到新版本确认");
   const old=this.snapshot;
   if(!old||old.phase!=="finished"&&(next.phase==="finished"||next.version>=old.version))this.snapshot=next;
   this.setLink("connected");
@@ -71,7 +74,7 @@ export class BattleConnection{
   try{
    const next=await this.api(this.path,command);
    if(this.stopped)return false;
-   this.remember(null);this.accept(next);return this.link==="connected";
+   this.accept(next,command);this.remember(null);return this.link==="connected";
   }catch(e){
    if(this.stopped)return false;
    if(definitiveRejection(e)){this.remember(null);this.setLink("recovering",(e as Error).message+"；正在刷新战场。")}

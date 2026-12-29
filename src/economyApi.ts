@@ -17,6 +17,7 @@ async function held(c:C,club:string,except?:string){
  const row=await one(c,"SELECT COALESCE(sum(high),0) + (SELECT COALESCE(sum(give_gold),0) FROM economy_deals_351 WHERE proposer_id=$1 AND state='open' AND closes_at>now()) AS total FROM economy_auctions WHERE leader_id=$1 AND state='open' AND ($2::uuid IS NULL OR id<>$2)",[club,except??null]);return Number(row.total);
 }
 async function change(c:C,x:Context,club:string,delta:number,action:string,detail:string,except?:string){
+ if(!Number.isSafeInteger(delta))throw Error("经营金额必须为整数分");
  const balance=await getBalance(c,club);if(delta<0&&balance+delta<await held(c,club,except))reject("可用经营金币不足（含拍卖与交易冻结）");
  const next=balance+delta;if(next<0)reject("经营金币不足");
  await c.query("UPDATE wallets SET operating=$2 WHERE club_id=$1",[club,money(next)]);

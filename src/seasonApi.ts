@@ -83,7 +83,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
     // Practice renderer's start request is read-only on season route.
     if(!(kind==="battle"&&b.action==="start")){
       if(!uuid(b.requestId))throw new Reject("操作编号无效");
-      const fp=fingerprint({kind,...b}),prior=await one(`SELECT fingerprint FROM ${requests} WHERE club_id=$1 AND request_id=$2`,[club.id,b.requestId]);
+      const fp=fingerprint({...b,kind}),prior=await one(`SELECT fingerprint FROM ${requests} WHERE club_id=$1 AND request_id=$2`,[club.id,b.requestId]);
       if(prior){if(prior.fingerprint!==fp)throw new Reject("操作编号冲突");}
       else{
        const old=structuredClone(s);

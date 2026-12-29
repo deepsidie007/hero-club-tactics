@@ -65,3 +65,20 @@ test("359 conditional read preserves snapshot and does not notify on stable revi
  next=snapshot(8);await c.poll();assert.equal(paths.at(-1),"battle");assert.equal(last.snapshot.version,8);
  await c.poll(true);assert.equal(paths.at(-1),"battle");
 });
+
+test("360 a malformed or non-advancing POST response cannot lose the original pending request",async()=>{
+ const bodies:any[]=[];let n=0;
+ const h=harness(async(_path,b)=>{if(!b)return snapshot(5);bodies.push(structuredClone(b));
+  return [undefined,{unexpected:true},snapshot(5),{...scope,version:6},{...scope,version:5,unchanged:true},snapshot(6)][n++];
+ });
+ await h.c.poll();assert.equal(await h.c.submit({action:"end"},"keep-id",5),false);
+ for(let i=0;i<4;i++){assert.equal(h.saved.requestId,"keep-id");assert.equal(h.last.link,"pending");await h.c.poll(true)}
+ assert.equal(h.saved.requestId,"keep-id");await h.c.poll(true);
+ assert.equal(h.saved,null);assert.equal(h.last.snapshot.version,6);assert.equal(h.last.link,"connected");
+ assert.equal(bodies.length,6);for(const b of bodies)assert.deepEqual(b,bodies[0]);
+});
+test("360 malformed GET stays recoverable, explicit null and new valid fixture end the old battle",async()=>{
+ let next:any=snapshot(1);const h=harness(async()=>next);await h.c.poll();
+ next={seasonNumber:2,fixtureId:4};await h.c.poll();assert.equal(h.last.link,"recovering");assert.equal(h.last.snapshot.version,1);
+ next=null;await h.c.poll(true);assert.equal(h.last.link,"ended");
+});

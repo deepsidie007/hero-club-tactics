@@ -1,0 +1,212 @@
+{
+  "version": "3.0.60",
+  "baseline": "3.0.59",
+  "unitTests": 269,
+  "unitFailures": 0,
+  "buildPassed": true,
+  "season": {
+    "fixtures": [
+      {
+        "id": 1,
+        "format": 1,
+        "extra": false,
+        "winner": 2,
+        "score": [
+          0,
+          0
+        ],
+        "actions": 69,
+        "map": "duelGrove"
+      },
+      {
+        "id": 2,
+        "format": 3,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 83,
+        "map": "grove"
+      },
+      {
+        "id": 3,
+        "format": 3,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 83,
+        "map": "grove"
+      },
+      {
+        "id": 4,
+        "format": 5,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 159,
+        "map": "arena5Grove"
+      },
+      {
+        "id": 5,
+        "format": 5,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 159,
+        "map": "arena5Grove"
+      },
+      {
+        "id": 6,
+        "format": 1,
+        "extra": false,
+        "winner": 2,
+        "score": [
+          0,
+          0
+        ],
+        "actions": 49,
+        "map": "duelGrove"
+      },
+      {
+        "id": 7,
+        "format": 5,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 159,
+        "map": "arena5Grove"
+      },
+      {
+        "id": 8,
+        "format": 5,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 159,
+        "map": "arena5Grove"
+      },
+      {
+        "id": 9,
+        "format": 3,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 83,
+        "map": "grove"
+      },
+      {
+        "id": 10,
+        "format": 3,
+        "extra": false,
+        "winner": 1,
+        "score": [
+          12,
+          0
+        ],
+        "actions": 83,
+        "map": "ruins"
+      }
+    ],
+    "champion": 1,
+    "rewards": [
+      {
+        "kind": "总部赛事补贴",
+        "count": 20
+      },
+      {
+        "kind": "核心",
+        "count": 2
+      },
+      {
+        "kind": "比赛奖励",
+        "count": 20
+      },
+      {
+        "kind": "碎片",
+        "count": 20
+      },
+      {
+        "kind": "荣誉殿堂赛季赞助",
+        "count": 2
+      },
+      {
+        "kind": "赛季奖金",
+        "count": 2
+      },
+      {
+        "kind": "赛季落后补贴",
+        "count": 1
+      }
+    ],
+    "equipmentOps": {
+      "discountedRefund": 1856,
+      "recycledSameInstance": true,
+      "duplicateBuyAndSale": true,
+      "malformedRequestsRejected": true,
+      "actualHeroBundleTrade": true,
+      "gearOwnersConsistent": true,
+      "tradeGoldCents": 1025
+    }
+  },
+  "battleActions": 1086,
+  "guards": {
+    "outsiderRejected": true,
+    "thirdClubRejected": true,
+    "crossEndpointRequestConflict": true,
+    "formalLocked": true,
+    "permanentManagementAvailable": true,
+    "twoPartyDeletion": true,
+    "tombstonePreservesWallets": true
+  },
+  "webgl": [
+    {
+      "width": 1440,
+      "height": 900,
+      "map": "arena5",
+      "frames": 15,
+      "staticUploads": 0,
+      "vertices": 2742,
+      "zoom": true,
+      "fallback": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "map": "classic",
+      "frames": 9,
+      "staticUploads": 0,
+      "vertices": 1566,
+      "zoom": true,
+      "fallback": true,
+      "restored": true
+    }
+  ],
+  "routeViewports": [
+    1440,
+    390
+  ],
+  "realBrowser": "5V5: lost confirmed POST, same ID retry, offline/online, reload passed",
+  "localOnly": true,
+  "formalProductionEnabled": false
+}

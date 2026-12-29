@@ -41,3 +41,18 @@ test("idempotency fingerprint independent of request UUID/key order but not pric
 });
 
 test("rare auction rotation reuses an unsold original, skips open and owned relics, and permits destroyed templates",()=>{const pool=orderPool("world","遗物",2);const occupied=pool.map((name,i)=>({name,id:"item"+i,state:"owned",auction_open:false}));assert.equal(availableRelic("world",2,occupied),null);occupied[0].state="system";occupied[0].auction_open=true;occupied[1].state="system";assert.deepEqual(availableRelic("world",2,occupied),{name:pool[1],id:"item1"});occupied[0].state="destroyed";assert.deepEqual(availableRelic("world",2,occupied),{name:pool[0],id:undefined});});
+
+test("360 every discounted strengthening refund rounds once to a whole cent, preserving approved refund rates",()=>{
+ for(const t of templates)for(const rate of [0,5,10,15]){
+  const p=itemRule(t[1]).price;let paid=0;
+  for(const level of [1,2,3]){
+   paid+=Math.round(upgradeCost(p,level)*(100-rate)/100);
+   assert.equal(sellValue(p,paid),Math.round((p*60+paid*30)/100));
+   assert.ok(Number.isSafeInteger(sellValue(p,paid)));
+   assert.ok(sellValue(p,paid)<p+paid);
+  }
+ }
+ assert.equal(sellValue(2500,1188),1856);
+ assert.equal(sellValue(7000,3325),5198);
+ for(const invalid of [[1],["1"],{},true])assert.throws(()=>cents(invalid as any));
+});
