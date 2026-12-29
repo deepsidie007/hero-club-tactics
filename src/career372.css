@@ -1,0 +1,23 @@
+.career372{display:grid;gap:12px;min-width:0;padding:6px 2px 16px;overflow-wrap:anywhere}
+.career372 article{min-width:0;margin:0}
+.career372 h2,.career372 h3,.career372 h4{margin:0 0 8px}
+.career372 p{margin:5px 0 8px}
+.career372-filter,.career372-controls,.career372-selected>header,.career372-season header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.career372-controls label{display:flex;align-items:center;gap:8px}
+.career372-cards,.career372-awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.career372-cards>article,.career372-cards>section,.career372-awards>section{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #657058;background:#293a2d;border-radius:4px;min-width:0}
+.career372-cards strong,.career372-awards b{font-size:22px;color:#efce80;font-variant-numeric:tabular-nums}
+.career372-awards{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}
+.career372-awards span,.career372 small{font-size:12px;color:#c4cdb6}
+.career372-scroll{max-width:100%;overflow:auto}
+.career372-table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
+.career372-table th,.career372-table td{padding:8px 6px;text-align:left;border-bottom:1px solid #526249;white-space:nowrap}
+.career372-table td button{display:flex;align-items:center;gap:6px;text-align:left;min-width:130px}
+.career372-table td button small{display:block}
+.career372-table img,.career372-selected header img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;flex:none}
+.career372-selected header>div{flex:1}
+.career372-line,.career372-season{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #526249;flex-wrap:wrap}
+.career372-season{display:block}.career372-season>div{display:flex;gap:10px;flex-wrap:wrap;padding-top:6px}
+.career372-note{background:#26372b;border-left:3px solid #bfa263;padding:10px 12px}
+@media(max-width:700px){.career372-awards{grid-template-columns:repeat(2,minmax(0,1fr))}.career372-filter,.career372-controls{gap:8px}.career372-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.career372-line{flex-direction:column;gap:3px}}
+.career372-trend{display:grid;gap:6px;margin:6px 0 12px}.career372-trend section{display:grid;grid-template-columns:65px minmax(40px,1fr) 65px minmax(60px,110px);align-items:center;gap:8px}.career372-bar{background:#1b2b22;border:1px solid #4d624d;height:10px;border-radius:3px;overflow:hidden}.career372-bar span{height:100%;display:block;background:#c1a45c}

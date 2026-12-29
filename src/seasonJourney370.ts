@@ -1,6 +1,6 @@
 import {eligibleRoster,type Season,type Outcome,type Format} from "./season.js";
 import {experienceProgress} from "./experience352.js";
-export type JourneyTarget="recruit"|"permanent"|"season"|"formal"|"review"|"formalReview"|"identity"|"trade"|"warehouse";
+export type JourneyTarget="recruit"|"permanent"|"season"|"formal"|"review"|"formalReview"|"identity"|"trade"|"warehouse"|"careerTrial"|"careerPermanent";
 type Step={id:string;label:string;status:"done"|"current"|"waiting"|"locked";detail:string};
 export type Journey370={number:number;mode:"trial"|"permanent";players:number;owned:number;signed:number;completed:number|null;points:number|null;champion:Outcome|null;deadline:number|null;next:{title:string;detail:string;target:JourneyTarget|null};steps:Step[];fixtures:{id:number;format:Format;extra:boolean;result?:Outcome;active:boolean}[];experienceReady:number|null;formalLocked:boolean};
 export function seasonJourney370(s:Season|null|undefined,side:0|1,players:number,mode:Journey370["mode"],formalEnabled:boolean):Journey370{

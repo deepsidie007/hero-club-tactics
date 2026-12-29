@@ -1,3 +1,4 @@
+import CareerCenter372 from "./CareerCenter372";
 import TacticsPlanner366 from "./TacticsPlanner366";
 import {retrySeasonRequest} from "./battleSync356";
 import {trainingQuote,noBenefits} from "./facilityBenefits354";
@@ -34,7 +35,7 @@ export default function RecruitScreen({world,api,exit,openTrade}:{world:any;api:
  async function act(body:object,version?:number){if(lock.current)return;lock.current=true;seq.current++;B(true);E("");try{D(await retrySeasonRequest(api,path,{requestId:crypto.randomUUID(),version:version??data?.state?.version,...body}));return true}catch(e){E((e as Error).message);return false}finally{lock.current=false;B(false);}}
  const s=data?.state,side=data?.side,a=s?.auction;
  const club=(i:number)=>data?.clubs[i]?.name??("俱乐部 "+(i+1));
- const pages=s?.phase==="draft"?["竞拍大厅","已签约阵容","签约记录"]:trial12&&s?.phase==="management"?["已签约阵容","战术配置","转会市场","签约记录"]:["已签约阵容","签约记录"];
+ const pages=s?.phase==="draft"?["竞拍大厅","已签约阵容","签约记录"]:trial12&&s?.phase==="management"?["已签约阵容","战术配置","数据中心","转会市场","签约记录"]:["已签约阵容","签约记录"];
  const active=pages.includes(view)?view:pages[0];
  const playerReady=data?.ready[side];
  const date=(v:number)=>new Date(v).toLocaleString("zh-CN");
@@ -55,7 +56,7 @@ export default function RecruitScreen({world,api,exit,openTrade}:{world:any;api:
  {!data?<p>读取招募状态…</p>:!s?<Workspace><article><h2>双方确认开启{formal?"正式选秀":"测试"}</h2>{data.clubs.map((c:any,i:number)=><p key={c.id}>{c.name} · {data.ready[i]?"已确认":"等待确认"}</p>)}<button disabled={busy||playerReady||data.clubs.length!==2} onClick={()=>act({action:"joinTrial",confirm:true})}>{playerReady?"等待对方确认":formal?"确认开启永久英雄选秀":"确认开启独立测试"}</button><p>双方确认后随机首位提名者。当前使用24小时异步出价。永久签约消耗正式选秀资金，测试签约不会自动转入。</p></article></Workspace>:<>
  <section className="recruit-wallets">{[0,1].map(i=><article key={i}><small>{club(i)} {i===side?"· 我的俱乐部":""}</small><h2>{coin(s.draft[i])}</h2><span>选秀余额 · 已签 {s.signed.filter((h:any)=>h.owner===i).length}/{s.max}</span></article>)}<article><small>{formal?"我的经营资金":"我的测试经营资金"}</small><h2>{coin(s.cash)}</h2><span>{formal?"可用 "+coin(Math.round(availableCash*100)/100)+"（已扣冻结）":"不与正式资金通用"}</span></article></section>
  <WorkspaceTabs items={pages} active={active} select={V} label="招募导航"/>
- <Workspace view={active}><div hidden={active!=="竞拍大厅"} className="module-page337">
+ <Workspace view={active}>{active==="数据中心"&&<CareerCenter372 world={world} api={api} mode={formal?"permanent":"trial"} fixed/>}<div hidden={active!=="竞拍大厅"} className="module-page337">
  {s.phase==="draft"?<><article className="recruit-auction">{a?<><img src={heroImage(a.hero)} alt=""/><div><small>公开竞拍 · 第 {s.attempts[a.hero]+1} 次</small><h2>{name(a.hero)}</h2><p>当前价 {a.high?coin(a.high):"尚未出价"} · {a.leader===null?"暂无领先者":club(a.leader)+" 领先"}</p><p>截止 {date(a.deadline)} · 放弃后不可回拍本轮</p><input aria-label="出价" type="number" min={a.high?a.high+5:30} step="1" placeholder={String(a.high?a.high+5:30)} value={bid} onChange={e=>Q(e.target.value)}/><button disabled={busy||a.passed.includes(side)||a.leader===side} onClick={()=>act({action:"bid",hero:a.hero,amount:Number(bid|| (a.high?a.high+5:30))}).then(ok=>{if(ok)Q("")})}>出价</button><button disabled={busy||a.passed.includes(side)||a.leader===side} onClick={()=>act({action:"pass",hero:a.hero})}>放弃本轮</button></div></>:<div><h2>{club(s.nominee)} 提名英雄</h2><p>截止 {date(s.deadline)} · 选择下方英雄发起竞拍</p><button disabled={busy||s.nominee!==side} onClick={()=>act({action:"skip"})}>跳过提名</button></div>}</article>
  <h2 id="club-draft">待签约英雄</h2><div className="recruit-grid">{s.pool.map((id:number)=>heroCard(id,<><p>{s.attempts[id]?"重拍候选":"首轮候选"}</p><button disabled={busy||!!a||s.nominee!==side||!available.includes(id)} onClick={()=>act({action:"nominate",hero:id})}>提名</button></>))}</div></>:null}
  </div><div hidden={active!=="已签约阵容"} className="module-page337">
