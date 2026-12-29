@@ -142,3 +142,5 @@ html:has(.lobby336),body:has(.lobby336),#root:has(.lobby336){height:100%;overflo
  .lobby336 .club-world-actions button{min-height:28px;padding:4px}
  .lobby336 .club-world-card{gap:4px}
 }
+
+.archive-row369{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #637461}.archive-row369>div{min-width:0;overflow-wrap:anywhere}.archive-row369 small{display:block;margin-top:4px;color:#c6c7b4}.archive-row369 button{flex-shrink:0}

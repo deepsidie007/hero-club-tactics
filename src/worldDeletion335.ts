@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS world_delete_votes_335(
  PRIMARY KEY(world_id,user_id), FOREIGN KEY(world_id,user_id) REFERENCES clubs(world_id,user_id)
 );
 `;
+export function matchesLifecycle(expected:unknown,actual:number){return expected===actual||(expected===undefined&&actual===0);}
 export function deletionDecision(players:number,votes:number){
  if(players!==1&&players!==2)throw Error("世界成员异常");
  return votes>=players?"deleted":"pending";
@@ -21,10 +22,11 @@ export function deleteWorldApi(db:pg.Pool,user:(q:Request)=>Promise<{id:string}|
   const c=await db.connect();
   try{
    await c.query("BEGIN");
-   const w=(await c.query("SELECT id,name,deleted_at FROM worlds WHERE id=$1 FOR UPDATE",[id])).rows[0];
+   const w=(await c.query("SELECT id,name,deleted_at,lifecycle_revision FROM worlds WHERE id=$1 FOR UPDATE",[id])).rows[0];
    const members=w?(await c.query("SELECT user_id FROM clubs WHERE world_id=$1",[id])).rows:[];
    if(!w||!members.some(m=>m.user_id===u.id)){await c.query("ROLLBACK");return r.status(404).json({error:"世界不存在或无权操作"});}
    if(w.deleted_at){await c.query("COMMIT");return r.json({status:"deleted"});}
+   if(!matchesLifecycle(b.revision,w.lifecycle_revision??0)){await c.query("ROLLBACK");return r.status(409).json({error:"世界封存状态已变化，请刷新后操作"});}
    if(b.action==="cancel"){
     await c.query("DELETE FROM world_delete_votes_335 WHERE world_id=$1 AND user_id=$2",[id,u.id]);
     await c.query("COMMIT");return r.json({status:"cancelled"});
@@ -33,7 +35,7 @@ export function deleteWorldApi(db:pg.Pool,user:(q:Request)=>Promise<{id:string}|
    await c.query("INSERT INTO world_delete_votes_335(world_id,user_id,expires_at) VALUES($1,$2,now()+interval '24 hours') ON CONFLICT(world_id,user_id) DO UPDATE SET expires_at=EXCLUDED.expires_at",[id,u.id]);
    const votes=(await c.query("SELECT count(*)::int AS n FROM world_delete_votes_335 WHERE world_id=$1 AND expires_at>now()",[id])).rows[0].n;
    const status=deletionDecision(members.length,votes);
-   if(status==="deleted"){await c.query("UPDATE worlds SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL",[id]);await c.query("DELETE FROM world_delete_votes_335 WHERE world_id=$1",[id]);}
+   if(status==="deleted"){await c.query("UPDATE worlds SET deleted_at=now(),lifecycle_revision=lifecycle_revision+1 WHERE id=$1 AND deleted_at IS NULL",[id]);await c.query("DELETE FROM world_delete_votes_335 WHERE world_id=$1",[id]);}
    await c.query("COMMIT");return r.json({status,votes,players:members.length});
   }catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}
  };

@@ -69,6 +69,8 @@ function App() {
     [busy, B] = useState(false),
     [ready, R] = useState(false);
   const [deleteTarget,selectDelete]=useState<any>(null),[deleteName,DN]=useState(""),[notice,Notice]=useState("");
+  const [archives,setArchives]=useState<any[]|null>(null),[restoreTarget,selectRestore]=useState<any>(null),[restoreName,RN]=useState("");
+  const refreshArchives=async()=>setArchives(await api("worlds/archived"));
   const [selectedWorld,selectWorld]=useState(""),[setup,setSetup]=useState<"create"|"join"|"book"|null>(null);
   const activeWorld=worlds.find(w=>w.id===selectedWorld)??worlds[0];
   const showSetup=(kind:"create"|"join"|"book")=>{E("");Notice("");if(kind==="create"){N("");C("");S("")}if(kind==="join"){I("");C("")}setSetup(kind)};
@@ -138,8 +140,8 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.68</small></div></div>
-        {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.69</small></div></div>
+        {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);setArchives(null);selectRestore(null);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
         <div className="lobby-scene336">
@@ -159,7 +161,7 @@ function App() {
               <p>账号3–24位字母数字下划线，密码至少10位。</p>
             </article>
           ):<>
-            <div className="club-section-heading"><h2>我的游戏世界 <small>({worlds.length})</small></h2><button disabled={busy} onClick={()=>run(refresh)}>刷新</button></div>
+            <div className="club-section-heading"><h2>我的游戏世界 <small>({worlds.length})</small></h2><div className="lobby-world-buttons336"><button disabled={busy} onClick={()=>run(refresh)}>刷新</button><button disabled={busy} onClick={()=>run(refreshArchives)}>封存世界</button></div></div>
             {worlds.length>0&&<label className="lobby-world-picker336"><span>选择世界</span><select aria-label="选择世界" value={activeWorld.id} disabled={busy} onChange={e=>{selectWorld(e.target.value);E("");Notice("")}}>{worlds.map(w=><option key={w.id} value={w.id}>{w.name} · {w.club}</option>)}</select></label>}
             <div className="lobby-world-detail336">{activeWorld?<ClubWorldCard key={activeWorld.id} world={activeWorld} open={open} busy={busy} onDelete={w=>{selectDelete(w);DN("");E("");Notice("")}}/>:<div className="lobby-empty336"><Crest/><h2>还没有游戏世界</h2><p>创建独立世界或加入好友。</p></div>}</div>
             <div className="lobby-world-buttons336"><button className="club-primary" disabled={busy} onClick={()=>showSetup("create")}>＋ 创建世界</button><button disabled={busy} onClick={()=>showSetup("join")}>加入好友世界</button></div>
@@ -172,7 +174,7 @@ function App() {
         <button onClick={()=>showSetup("book")}><LobbyDockIcon kind="helmet" fallback="helmet"/><span>战术图鉴</span></button>
         <button onClick={()=>open({balanceLab:true})}><LobbyDockIcon kind="balance" fallback="forge"/><span>平衡报告</span></button>
       </nav>
-      {!setup&&!deleteTarget&&(error||notice)&&<div className="lobby-toast336" role={error?"alert":"status"}><span>{error||notice}</span><button aria-label="关闭提示" onClick={()=>{E("");Notice("")}}>×</button></div>}
+      {!setup&&!deleteTarget&&archives===null&&!restoreTarget&&(error||notice)&&<div className="lobby-toast336" role={error?"alert":"status"}><span>{error||notice}</span><button aria-label="关闭提示" onClick={()=>{E("");Notice("")}}>×</button></div>}
       {setup&&<LobbyDialog title={setup==="create"?"创建世界":setup==="join"?"加入好友世界":"战术图鉴"} close={closeSetup} busy={busy}>
         {setup==="book"?<Book initiallyOpen/>:setup==="create"&&created?<>
           <p role="status">世界已创建！请保存邀请码（仅创建时显示）。</p>
@@ -187,13 +189,30 @@ function App() {
           <button className="club-primary" disabled={busy}>{setup==="create"?"创建独立世界":"加入世界"}</button>
         </form>}{error&&<p role="alert">{error}</p>}
       </LobbyDialog>}
+      {archives!==null&&!restoreTarget&&<LobbyDialog title="封存世界" busy={busy} close={()=>{setArchives(null);E("")}}>
+        <p>封存世界保留原有资产和战绩。恢复双人世界需两位经理分别确认（24小时内）。</p>
+        {archives.length===0?<p>没有封存世界</p>:archives.map(w=><div className="archive-row369" key={w.id}><div><strong>{w.name}</strong><small>{w.club} · {w.players}/2 人 · {new Date(w.archivedAt).toLocaleString("zh-CN")}</small><small>{w.restoreMine?"已提交恢复申请":w.restoreOther?"另一位经理已申请恢复":"已封存"}</small></div><button disabled={busy} onClick={()=>{selectRestore(w);RN("");E("")}}>{w.restoreMine?"撤回申请":"申请恢复"}</button></div>)}
+        {error&&<p role="alert">{error}</p>}
+        <button disabled={busy} onClick={()=>run(refreshArchives)}>刷新封存列表</button>
+      </LobbyDialog>}
+      {restoreTarget&&<LobbyDialog title={restoreTarget.restoreMine?"撤回恢复申请":"恢复世界"} busy={busy} close={()=>{selectRestore(null);E("")}}>
+        <p><strong>{restoreTarget.name}</strong> · {restoreTarget.players}/2 人</p>
+        <p>{restoreTarget.restoreMine?"撤回后须重新确认方可恢复。":"恢复仅重新开放原世界，不重置资产、英雄、装备或赛季；服役中的竞价和交易仍按原有时间规则处理。"}</p>
+        {!restoreTarget.restoreMine&&<label>输入完整世界名称确认<input aria-label="确认恢复世界名称" value={restoreName} onChange={e=>RN(e.target.value)} placeholder={restoreTarget.name}/></label>}
+        {error&&<p role="alert">{error}</p>}
+        <div className="lobby-delete-actions336"><button disabled={busy} onClick={()=>{selectRestore(null);E("")}}>返回</button><button className="club-primary" disabled={busy||(!restoreTarget.restoreMine&&restoreName!==restoreTarget.name)} onClick={()=>run(async()=>{
+          const w=restoreTarget,res=await api("worlds/"+w.id+"/restore",{action:w.restoreMine?"cancel":"confirm",name:restoreName,players:w.players,revision:w.revision});
+          selectRestore(null);RN("");await refreshArchives();await refresh();
+          if(res.status==="restored"){selectWorld(w.id);setArchives(null);Notice("世界已恢复，原存档保留")}
+        })}>{restoreTarget.restoreMine?"确认撤回":"确认恢复"}</button></div>
+      </LobbyDialog>}
       {deleteTarget&&<LobbyDialog title={deleteTarget.deleteMine?"撤回删除申请":"删除世界"} close={()=>{if(!busy){selectDelete(null);E("")}}} busy={busy}>
         <p><strong>{deleteTarget.name}</strong> · {deleteTarget.players}/2 人</p>
-        <p>{deleteTarget.deleteMine?"撤回后另一名经理不能仅凭自己的确认删除世界。":deleteTarget.players===2?"双方经理须在24小时内分别确认。删除后世界将从双方列表移除、禁止进入和使用邀请码，所有资产与存档保留封存。":"删除后世界将从列表移除、禁止进入和使用邀请码，资产与存档保留封存。当前没有自助恢复入口。"}</p>
+        <p>{deleteTarget.deleteMine?"撤回后另一名经理不能仅凭自己的确认删除世界。":deleteTarget.players===2?"双方经理须在24小时内分别确认。删除后世界将从双方列表移除、禁止进入和使用邀请码，所有资产与存档保留封存。":"删除后世界将从列表移除、禁止进入和使用邀请码，资产与存档保留封存。可从封存世界恢复。"}</p>
         {!deleteTarget.deleteMine&&<label>请输入完整世界名称确认<input aria-label="确认世界名称" value={deleteName} onChange={e=>DN(e.target.value)} placeholder={deleteTarget.name}/></label>}
         {error&&<p role="alert">{error}</p>}
         <div className="lobby-delete-actions336"><button disabled={busy} onClick={()=>{selectDelete(null);E("")}}>取消</button><button className="world-delete-button335" disabled={busy||(!deleteTarget.deleteMine&&deleteName!==deleteTarget.name)} onClick={()=>run(async()=>{
-          const w=deleteTarget;const result=await api("worlds/"+w.id+"/delete",{action:w.deleteMine?"cancel":"confirm",name:deleteName,players:w.players});
+          const w=deleteTarget;const result=await api("worlds/"+w.id+"/delete",{action:w.deleteMine?"cancel":"confirm",name:deleteName,players:w.players,revision:w.revision});
           selectDelete(null);DN("");S("");Notice(result.status==="deleted"?"世界已删除（存档封存）":result.status==="pending"?"已确认，等待另一位经理确认":"已撤回删除申请");await refresh();
         })}>{deleteTarget.deleteMine?"确认撤回":deleteTarget.players===2?"确认删除申请":"确认删除世界"}</button></div>
       </LobbyDialog>}

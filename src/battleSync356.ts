@@ -74,7 +74,9 @@ export class BattleConnection{
   try{
    const next=await this.api(this.path,command);
    if(this.stopped)return false;
-   this.accept(next,command);this.remember(null);return this.link==="connected";
+   this.accept(next,command);this.remember(null);
+   if(!this.online()&&this.link==="connected")this.setLink("offline","操作已确认，网络已断开，恢复后重新同步。");
+   return this.link==="connected";
   }catch(e){
    if(this.stopped)return false;
    if(definitiveRejection(e)){this.remember(null);this.setLink("recovering",(e as Error).message+"；正在刷新战场。")}

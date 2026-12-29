@@ -1,3 +1,4 @@
+import {readEconomyPending369,newEconomyPending369,reconcileEconomy369,type EconomyPending369} from "./economyPending369";
 import {equipmentUpgradeQuote,noBenefits} from "./facilityBenefits354";
 import BundleTrade351 from "./BundleTrade351";
 import {EquipmentIcon} from "./EquipmentIcon346";
@@ -12,14 +13,29 @@ const format=(v:number)=>money(v).replace(/\.00$/,"")+"G";
 const rarity:Record<string,string>={制式:"standard",精工:"fine",特性:"feature",遗物:"relic"};
 
 export default function EconomyScreen({world,api,exit}:{world:any;api:API;exit:()=>void}){
- const [data,setData]=useState<any>(null),[tab,setTab]=useState<typeof tabs[number]>(tabs.includes(world.economyTab)?world.economyTab:"装备商店"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[filter,setFilter]=useState("全部"),[search,setSearch]=useState(""),[selected,setSelected]=useState<any>(null),[confirm,setConfirm]=useState<{action:string;id:string;text:string}|null>(null),[prices,setPrices]=useState<Record<string,string>>({});
- const path="worlds/"+world.id+"/economy";const lock=useRef(false),epoch=useRef(0);
- async function refresh(){if(lock.current)return;const ticket=++epoch.current;try{const next=await api(path);if(ticket===epoch.current){setData(next);setError("")}}catch(e){if(ticket===epoch.current)setError((e as Error).message)}}
- useEffect(()=>{refresh();const t=setInterval(refresh,10000);return()=>clearInterval(t)},[path]);
+ const [data,setData]=useState<any>(null),[tab,setTab]=useState<typeof tabs[number]>(tabs.includes(world.economyTab)?world.economyTab:"装备商店"),[sending,setSending]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[filter,setFilter]=useState("全部"),[search,setSearch]=useState(""),[selected,setSelected]=useState<any>(null),[confirm,setConfirm]=useState<{action:string;id:string;text:string}|null>(null),[prices,setPrices]=useState<Record<string,string>>({});
+ const path="worlds/"+world.id+"/economy",storageKey="hct369:economy:"+world.id+":"+world.slot;
+ const [pending,setPending]=useState<EconomyPending369|null>(()=>{try{return readEconomyPending369(sessionStorage.getItem(storageKey))}catch{return null}});
+ const pendingRef=useRef(pending),lock=useRef(false),epoch=useRef(0);
+ const busy=sending||pending!==null;
+ function remember(p:EconomyPending369|null){pendingRef.current=p;setPending(p);try{if(p)sessionStorage.setItem(storageKey,JSON.stringify(p));else sessionStorage.removeItem(storageKey)}catch{}}
+ async function refresh(clearError=true){if(lock.current||pendingRef.current)return;const ticket=++epoch.current;try{const next=await api(path);if(ticket===epoch.current){setData(next);if(clearError)setError("")}}catch(e){if(ticket===epoch.current)setError((e as Error).message)}}
+ async function retry(){
+  const p=pendingRef.current;if(lock.current||!p)return false;
+  lock.current=true;epoch.current++;setSending(true);setError("");setNotice("");
+  try{
+   const result=await reconcileEconomy369(api,path,p);
+   if(result.status==="confirmed"){setData(result.data);remember(null);setNotice(p.label);setConfirm(null);return true}
+   setError(result.error);setConfirm(null);setSelected(null);
+   if(result.status==="rejected"){remember(null);setConfirm(null);return false}
+   return false;
+  }finally{lock.current=false;setSending(false);if(!pendingRef.current)void refresh(false)}
+ }
+ useEffect(()=>{if(pendingRef.current)void retry();else void refresh();const t=setInterval(refresh,10000);const online=()=>{if(pendingRef.current)void retry();else void refresh()};window.addEventListener("online",online);return()=>{clearInterval(t);window.removeEventListener("online",online)}},[path]);
  async function perform(body:object,label:string){
-  if(lock.current)return false;lock.current=true;epoch.current++;setBusy(true);setError("");setNotice("");
-  try{const d=await api(path,{...body,requestId:crypto.randomUUID()});setData(d);setNotice(label);setConfirm(null);return true}
-  catch(e){setError((e as Error).message);return false}finally{lock.current=false;setBusy(false)}
+  if(lock.current||pendingRef.current)return false;
+  remember(newEconomyPending369(body,label,crypto.randomUUID()));
+  return retry();
  }
  const show=(r:string[])=> (filter==="全部"||r[0]===filter)&&(!search||r[1].includes(search)||r[2].includes(search)||r[7].includes(search));
  const controls=<div className="econ-filters"><select aria-label="装备部位" value={filter} onChange={e=>setFilter(e.target.value)}>{["全部","武器","头盔","胸甲","鞋","戒指","饰品"].map(s=><option key={s}>{s}</option>)}</select><input aria-label="搜索装备" placeholder="搜索装备、品质或套系" value={search} onChange={e=>setSearch(e.target.value)}/></div>;
@@ -28,10 +44,10 @@ export default function EconomyScreen({world,api,exit}:{world:any;api:API;exit:(
  const card=(r:string[],children:React.ReactNode,key=r[1])=><article key={key} className={"econ-card "+rarity[r[2]]}><div className="econ-item-head"><div className="econ-icon"><EquipmentIcon name={r[1]} slot={r[0]}/></div><div><small>{r[0]} · {r[2]}</small><h3>{r[1]}</h3></div><span>{r[7]==="散"?"散件":r[7]+"套"}</span></div><p>{r[3]}</p><small>基础评分 {r[5]} · 原价 {r[4]}G</small>{data?.unique&&<p className="econ-unique350" data-unique-name={r[1]}>{stateText(r[1])}</p>}{children}</article>;
  return <main className="economy-screen module-shell337 club-economy"><ModuleHeader title={world.club+" · 装备管理"} subtitle={"俱乐部经营 / "+world.name+" · 正式持久化资产"} kind="forge" slot={world.slot} identity={world.identity} exit={exit} back={world.returnCampus?"返回总部":"返回世界"}/>
 
- {error&&<p role="alert" className="econ-error">{error}</p>}{notice&&<p role="status" className="econ-notice">{notice}</p>}
- {!data?<p>加载俱乐部资产中…</p>:<>
+ {pending&&<div className="econ-error" role="status"><strong>经营操作结果待确认</strong> · {pending.label}。为防重复扣款，其他经营操作暂时锁定。<button disabled={sending} onClick={()=>void retry()}>{sending?"正在核对…":"核对原操作"}</button></div>}{error&&<p role="alert" className="econ-error">{error}</p>}{notice&&<p role="status" className="econ-notice">{notice}</p>}
+ {!data?<p>{pending?"正在核对已提交的经营操作…":"加载俱乐部资产中…"}</p>:<>
  <div className="econ-wallet">{[["经营余额",format(data.balance)],["可用金币",format(data.available)],["资产冻结",format(data.frozen)],["选秀资金（独立）",data.draft+"G"],["锻造碎片",data.materials.fragments],["遗物核心",data.materials.cores]].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
- <nav className="econ-tabs" aria-label="经营模块">{tabs.map(t=><button key={t} className={tab===t?"active":""} aria-pressed={tab===t} onClick={()=>{setTab(t);setSelected(null)}}>{t}{t==="我的仓库"?" · "+data.items.length:""}</button>)}<button disabled={busy} onClick={refresh}>刷新</button></nav>
+ <nav className="econ-tabs" aria-label="经营模块">{tabs.map(t=><button key={t} className={tab===t?"active":""} aria-pressed={tab===t} onClick={()=>{setTab(t);setSelected(null)}}>{t}{t==="我的仓库"?" · "+data.items.length:""}</button>)}<button disabled={busy} onClick={()=>void refresh()}>刷新</button></nav>
  <Workspace view={tab}>
  {tab==="装备商店"&&<><div className="econ-section-title"><div><h2>第 {data.period} 期 · 世界共享商店</h2><p>同名装备全世界唯一。制式常驻，精工和特性最多各3款轮换；系统回收的非遗物可重新购买。</p></div>{controls}</div><div className="econ-grid">{templates.filter(r=>show(r)&&r[2]!=="遗物"&&(r[2]==="制式"||data.stock.some((s:any)=>s.name===r[1])||status(r[1])?.system)).map(r=>{const count=data.stock.find((s:any)=>s.name===r[1])?.remaining,u=status(r[1]),price=u?.price??Number(r[4])*100,blocked=u?!u.available||(!u.system&&r[2]!=="制式"&&count!==1):count===0;return card(r,<><div className="econ-card-footer"><strong>{format(price)}</strong><small>{u?.system&&u.available?"回收原件":r[2]==="制式"?"共享唯一": "共享库存 "+(blocked?0:1)+"/1"}</small></div><button disabled={busy||blocked||data.available<price} onClick={()=>perform({action:"buy",name:r[1]},"购买成功："+r[1])}>{blocked?u?.auction?"拍卖中":u?.mine||u?.other?"已被持有":"已售罄":"购买装备"}</button></>)})}</div><p className="econ-footnote">正式比赛第3场后刷新机制待赛季模块接入；练习战、网页刷新不补货。</p></>}
  {tab==="我的仓库"&&<><div className="econ-section-title"><div><h2>永久装备资产</h2><p>强化逐级解锁，已挂牌资产锁定。出售回收原价60%与实付强化30%。</p></div>{controls}</div>{!data.items.length&&<p>尚无装备，到商店购买第一件装备。</p>}<div className="econ-grid">{data.items.filter((i:any)=>show(template(i.name)!)).map((i:any)=>{const r=template(i.name)!,rule=itemRule(i.name);return card(r,<><div className="econ-card-footer"><strong>+{i.unlocked} {i.mod?(i.mod==="def"?"物防改造":"法防改造"):""}</strong><small>{i.equipped_hero!=null?"已绑定英雄 #"+i.equipped_hero:i.listing||i.deal_locked?"交易锁定":"归属本俱乐部"}</small></div><button onClick={()=>setSelected(i.id)}>管理装备</button></>,i.id)})}</div></>}
