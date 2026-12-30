@@ -1,3 +1,5 @@
+import {artAccent378} from "./artPolish378";
+import {HeroSkillAccent,ImpactBurst} from "./CombatVisual332";
 import {ExperienceBar} from "./Experience352";
 import {experienceProgress} from "./experience352";
 import {Workspace} from "./ModuleWorkspace";
@@ -19,8 +21,8 @@ type Context={build?:HeroBuild;level?:number;owner?:number;ownerName?:string;dat
 function AnimationStage({id}:{id:number}){
  const [pose,P]=useState<Pose>("idle"),[dir,D]=useState(0),[replay,R]=useState(0),[wolf,W]=useState(false);
  const shown=wolf&&id===1?8:id;
- return <section className="gallery-stage-panel">
- <div className="gallery-stage"><div className="gallery-platform"/><svg className="gallery-sprite" viewBox="0 0 200 200" aria-label={roster[shown].name+"动画预览"}><Sprite key={shown+":"+pose+":"+replay} id={shown} direction={dir} pose={pose} size={192} x={4} y={4}/></svg><span className="gallery-stage-label">{roster[shown].name} · {poses.find(p=>p[0]===pose)?.[1]}</span></div>
+ return <section className="gallery-stage-panel art-stage378" data-hero-stage378={shown} style={{"--hero-accent":artAccent378(shown)} as React.CSSProperties}>
+ <div className="gallery-stage"><div className="gallery-platform"/><svg className="gallery-sprite" viewBox="0 0 200 200" aria-label={roster[shown].name+"动画预览"}><Sprite key={shown+":"+pose+":"+replay} id={shown} direction={dir} pose={pose} size={192} x={4} y={4}/>{pose==="cast"&&<g key={"cast:"+replay+":"+shown} transform="translate(100 111)"><HeroSkillAccent id={shown}/></g>}{pose==="attack"&&<g key={"attack:"+replay+":"+shown} transform="translate(100 100)"><ImpactBurst color={artAccent378(shown)}/></g>}</svg><span className="gallery-stage-label">{roster[shown].name} · {poses.find(p=>p[0]===pose)?.[1]}</span></div>
  {id===1&&<div className="gallery-control"><button aria-pressed={!wolf} onClick={()=>W(false)}>闻骨</button><button aria-pressed={wolf} onClick={()=>W(true)}>骸骨狼伙伴</button></div>}
  <div className="gallery-control" aria-label="动作">{poses.map(([p,n])=><button key={p} aria-pressed={pose===p} onClick={()=>{P(p);R(v=>v+1)}}>{n}</button>)}</div>
  <div className="gallery-direction"><label>朝向 <select aria-label="动画朝向" value={dir} onChange={e=>{D(Number(e.target.value));R(v=>v+1)}}>{directionLabels.map((n,i)=><option key={i} value={i}>{n}</option>)}</select></label><button onClick={()=>R(v=>v+1)}>重播动作</button></div>
@@ -73,5 +75,5 @@ export function HeroDetail({id,context,close,onNavigate}:{id:number;context?:Con
 export default function HeroGallery({exit}:{exit:()=>void}){
  const [id,I]=useState<number|null>(null),[query,Q]=useState("");
  const filtered=treeHeroIds.filter(id=>{const h=roster[id];return h.name.includes(query)||("core" in h&&h.core.includes(query))});
- return <main className="economy-screen module-shell337 hero-gallery"><ModuleHeader title="英雄收藏馆" subtitle="12名英雄 · 独立图鉴" kind="book" exit={exit} back="返回大厅"/><div className="gallery-list-head"><p>选择英雄查看动作、技能、装备和科技树。</p><input aria-label="搜索英雄" placeholder="搜索英雄或核心技能" value={query} onChange={e=>Q(e.target.value.trim())}/></div><Workspace view={query} className="gallery-workspace337"><div className="gallery-wall">{filtered.map(id=>{const h=roster[id];return <button key={id} className="gallery-hero-card" onClick={()=>I(id)}><div className="gallery-card-art"><img src={heroImage(id)} alt=""/></div><strong>{h.name}</strong><small>{"core" in h?h.core:""}</small><span>HP {h.hp} · SPD {h.spd}</span></button>})}</div>{!filtered.length&&<p>没有符合搜索条件的英雄。</p>}</Workspace>{id!==null&&<HeroDetail id={id} close={()=>I(null)} onNavigate={I}/>}</main>
+ return <main className="economy-screen module-shell337 hero-gallery"><ModuleHeader title="英雄收藏馆" subtitle="12名英雄 · 独立图鉴" kind="book" exit={exit} back="返回大厅"/><div className="gallery-list-head"><p>选择英雄查看动作、技能、装备和科技树。</p><input aria-label="搜索英雄" placeholder="搜索英雄或核心技能" value={query} onChange={e=>Q(e.target.value.trim())}/></div><Workspace view={query} className="gallery-workspace337"><div className="gallery-wall">{filtered.map(id=>{const h=roster[id];return <button key={id} className="gallery-hero-card" style={{"--hero-accent":artAccent378(id)} as React.CSSProperties} onClick={()=>I(id)}><div className="gallery-card-art"><img src={heroImage(id)} alt=""/></div><strong>{h.name}</strong><small>{"core" in h?h.core:""}</small><span>HP {h.hp} · SPD {h.spd}</span></button>})}</div>{!filtered.length&&<p>没有符合搜索条件的英雄。</p>}</Workspace>{id!==null&&<HeroDetail id={id} close={()=>I(null)} onNavigate={I}/>}</main>
 }

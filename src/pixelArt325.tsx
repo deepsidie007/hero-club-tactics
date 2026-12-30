@@ -1,3 +1,4 @@
+import {idlePhase378,idleRate378} from "./artPolish378";
 import React,{useEffect,useState} from "react";
 import {roster} from "./hex";
 import {spriteFrame,spriteAnchor,eventFacing} from "./animation328";
@@ -15,15 +16,15 @@ export const poseFrames=(pose:Pose)=>frames[pose];
 export function facing(dx:number,dy:number,fallback=0){
  return eventFacing({x:0,y:0},{x:dx,y:dy},fallback);
 }
-export function Sprite({id,direction=0,pose="still",speed=1,x,y,size=64}:{id:number;direction?:number;pose?:Pose;speed?:number;x?:number;y?:number;size?:number}){
+export function Sprite({id,direction=0,pose="still",speed=1,x,y,size=64,staggerIdle=false}:{id:number;direction?:number;pose?:Pose;speed?:number;x?:number;y?:number;size?:number;staggerIdle?:boolean}){
  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||speed===0;
  const [frame,setFrame]=useState(()=>spriteFrame(pose,0,reduced));
  useEffect(()=>{
-  const start=performance.now();setFrame(spriteFrame(pose,0,reduced));
+  const start=performance.now(),phase=staggerIdle&&pose==="idle"?idlePhase378(id):0,rate=staggerIdle&&pose==="idle"?idleRate378:1;setFrame(spriteFrame(pose,phase,reduced));
   if(reduced||pose==="still")return;
-  const timer=setInterval(()=>{const t=(performance.now()-start)*Math.max(1,speed);setFrame(spriteFrame(pose,t));if(pose!=="idle"&&pose!=="walk"&&t>=420)clearInterval(timer)},25);
+  const timer=setInterval(()=>{const t=(performance.now()-start)*Math.max(1,speed);setFrame(spriteFrame(pose,phase+t*rate));if(pose!=="idle"&&pose!=="walk"&&t>=420)clearInterval(timer)},25);
   return()=>clearInterval(timer)
- },[pose,speed,reduced]);
+ },[pose,speed,reduced,id,staggerIdle]);
  const anchor=spriteAnchor(size);
  return <svg x={x??anchor.x} y={y??anchor.y} width={size} height={size} viewBox={`${frame*40} ${direction*40} 40 40`} overflow="hidden" pointerEvents="none" data-sprite-pose={pose} data-sprite-direction={direction} data-sprite-frame={frame} data-sprite-anchor="20,37"><image href={atlasHero(id)} x="0" y="0" width="600" height="320" className="pixel-art"/></svg>
 }

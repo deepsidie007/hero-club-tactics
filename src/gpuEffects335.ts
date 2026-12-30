@@ -1,3 +1,4 @@
+import {particle378} from "./artPolish378.js";
 import type {BattleEvent} from "./battleEvents.js";
 import {themeColor} from "./animation328.js";
 export type Point={x:number;y:number};
@@ -13,9 +14,8 @@ export function eventGlows(e:BattleEvent|undefined,from:Point|undefined,to:Point
  const out:Glow[]=[{...center,size:(heavy?108:78)*(0.65+t*.55),color,alpha:.36*fade,kind:0}];
  const n=compact?5:heavy?24:14;
  for(let i=0;i<n;i++){
-  const a=i/n*Math.PI*2+(e.sequence%7)*.12,r=(8+42*t)*(1+(i%3)*.17);
-  const fire=e.actor===11,water=e.actor===7;
-  out.push({x:center.x+Math.cos(a)*r,y:center.y+Math.sin(a)*r*(water?.6:1)-(fire?25*t:0),size:(heavy?7:5)*(1-.4*t),color:i%3===0?[1,1,.82]:color,alpha:.85*fade,kind:1});
+  const offset=particle378(e.actor,i,n,t,e.sequence,e.kind==="skill"||e.kind==="strike"&&e.strike==="skill");
+  out.push({x:center.x+offset.x,y:center.y+offset.y,size:(heavy?7:5)*(1-.4*t),color:i%3===0?[1,1,.82]:color,alpha:.85*fade,kind:1});
  }
  if(e.kind==="skill"&&from&&from!==to)out.push({x:from.x,y:from.y-10,size:54,color,alpha:.24*fade,kind:0});
  return out;

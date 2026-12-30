@@ -1,3 +1,4 @@
+import {UnitAdornment378} from "./UnitAdornment378";
 import {FeatureGlow346} from "./FeatureGlow346";
 import WebGLBattleLayer,{type RendererStatus} from "./WebGLBattleLayer";
 import {RouteMotion,StatusAura} from "./CombatVisual332";
@@ -133,7 +134,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {t.spawn&&<polygon points={hex} fill={team[t.spawn==="blue"?1:2]} fillOpacity=".12" stroke={team[t.spawn==="blue"?1:2]} strokeWidth="2" strokeDasharray="5 3"/>}
           <g className="cell-hit" data-cell={k} role="button" tabIndex={0} aria-label={`${t.terrain} ${t.q},${t.r}${fname?" "+fname:""}${u?" "+roster[u.id].name:""}`} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=e.currentTarget.getBoundingClientRect();pick(k,{x:b.x+b.width/2,y:b.y+b.height/2})}}}>
             <polygon points={hex} fill="transparent" pointerEvents="all"/>
-            {move&&<polygon data-move-ap={move.ap} data-move-steps={move.steps} points={hex} fill="#99ffe2" fillOpacity=".16" stroke="#82efcc" strokeWidth="2"/>}
+            {move&&<polygon data-move-ap={move.ap} data-move-steps={move.steps} points={hex} transform={mode==="art"?"scale(.90)":undefined} fill="#99ffe2" fillOpacity={mode==="art"?".085":".16"} stroke={mode==="art"?"#9ad8c2":"#82efcc"} strokeWidth={mode==="art"?"1.45":"2"} strokeDasharray={mode==="art"?"5 3":undefined} pointerEvents="none"/>}
           </g>
           {attack&&<polygon points={hex} fill="#fd4c65" fillOpacity=".25" stroke="#ff8c80" strokeWidth="3"/>}
           {postAttacks.includes(k)&&<polygon data-post-attack={k} points={hex} fill="none" stroke="#ffb06b" strokeWidth="3" strokeDasharray="3 5"/>}{postSkills.includes(k)&&<polygon data-post-skill={k} points={hex} fill="#cb98ff" fillOpacity=".16" stroke="#e1bdff" strokeWidth="2" strokeDasharray="2 5"/>}{skill&&<polygon data-cast-target={k} points={hex} fill="#bf8dff" fillOpacity=".24" stroke="#dfb3ff" strokeWidth="2.8" strokeDasharray="5 3"/>}
@@ -169,12 +170,8 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {speed>0&&density==="full"&&<StatusAura unit={u}/>}
           <ellipse cy="11" rx="20" ry="8" fill="#111c26" stroke={team[u.side]} strokeWidth="3"/>
           {cast&&<g pointerEvents="none" className="hero-cast-aura" data-caster-aura={u.id}><ellipse cy="11" rx="23" ry="10" fill={color} fillOpacity=".22" stroke={color} strokeWidth="2" strokeDasharray="4 3"/><path d="M-18 8L0 -3 18 8 0 19Z" stroke={color} strokeWidth="1.6" fill="none"/></g>}
-          <g className={hit?"map-hit":lunge?"hero-lunge":attack?"hero-recoil":cast?"hero-cast":ambient?"hero-idle":""} key={hit||attack||cast?eventKey(event!):moving?eventKey(event!):"idle"} style={dest&&attack?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><Sprite id={u.id} direction={dir} pose={pose} speed={speed}/></g>
-          {u.id===s.actor&&<path d="M-7 -44H7L0 -36Z" fill="#ffd45c" stroke="#262034" strokeWidth="1.5"/>}
-          <g data-unit-health={u.id} pointerEvents="none">
-          <rect x="-23" y="16" width="46" height="5" rx="1" fill="#171e1b" stroke="#21251e" strokeWidth=".8"/><rect x="-22" y="17" width={44*Math.min(1,Math.max(0,u.hp)/hero.hp)} height="3" fill={team[u.side]}/>
-          <text textAnchor="middle" y="30" fontSize="11" fontWeight="bold" className="map-unit-label" fill="#fff5dc">{hero.name.split("·")[0]} {u.hp}</text>
-          {totalShield(u)>0&&<rect x="-23" y="12" width={46*Math.min(1,totalShield(u)/hero.hp)} height="3" fill="#7be3ff"/>}</g>
+          <g className={hit?"map-hit":lunge?"hero-lunge":attack?"hero-recoil":cast?"hero-cast":ambient?"hero-idle":""} key={hit||attack||cast?eventKey(event!):moving?eventKey(event!):"idle"} style={dest&&attack?({"--hit-x":Math.max(-18,Math.min(18,(dest.x-p.x)*.27))+"px","--hit-y":Math.max(-13,Math.min(13,(dest.y-p.y)*.27))+"px"} as React.CSSProperties):undefined}><Sprite id={u.id} direction={dir} pose={pose} speed={speed} staggerIdle/></g>
+          <UnitAdornment378 id={u.id} name={hero.name.split("·")[0]} hp={u.hp} maxHP={hero.hp} shield={totalShield(u)} side={u.side} color={team[u.side]} active={u.id===s.actor}/>
           {badges.length>0&&<g pointerEvents="none" aria-label={badges.map(b=>b.label).join(" · ")} data-status-badges={u.id}><title>{badges.map(b=>b.label).join(" · ")}</title>{badges.slice(0,4).map((b,i)=><g key={b.label} transform={`translate(${(i-(Math.min(4,badges.length)-1)/2)*14} -55)`}><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#1c2630" stroke={b.color}/><text textAnchor="middle" y="3.2" fontSize="9" fontWeight="bold" fill={b.color}>{b.glyph}</text></g>)}{badges.length>4&&<text x="32" y="-52" fill="#fff5de" className="map-unit-label" fontSize="9">+{badges.length-4}</text>}</g>}
           {focus===u.pos&&<g data-target-lock={u.id} pointerEvents="none" stroke="#ffe9ae" strokeWidth="2.8" fill="none"><path d="M-29 -28V-36H-19M19 -36H29V-28M-29 16V24H-19M19 24H29V16"/></g>}
         </>;
