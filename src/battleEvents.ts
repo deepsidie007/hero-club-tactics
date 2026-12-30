@@ -14,6 +14,7 @@ export type EventData={
   strike?:StrikeKind;
   push?:boolean;
   skillLevel?:number;
+  skyfireCell?:number;
   skillRoute?:0|1;
   status?:string;
   side?:number;

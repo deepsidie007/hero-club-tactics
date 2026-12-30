@@ -11,6 +11,8 @@ export function auditedSource367(name:string){
  }
  if(name!=="hex")return s;
  function reverse(a:string,b:string,count=1){assert.equal(s.split(a).length-1,count,"unexpected instrumentation: "+a);s=s.replaceAll(a,b);}
+ // Historical reports predate the visibility-filtered skyfire animation coordinate.
+ reverse("...(u.id===11&&n.route===0&&level===8&&(side===u.side||alive(s).some(v=>v.side===side&&cellSight(s,v,k)&&sightLine(s,v,k)))?{skyfireCell:k}:{}),","");
  reverse("metricAltar,finishedReport,newTacticalMetrics,tacticalSpend,tacticalAction,tacticalUnused,tacticalScore,type ActionKind","metricAltar,finishedReport");
  reverse('\n// Record actual debits at the point of payment, not net AP differences (refunds and turn reset may intervene).\nfunction spend(s:State,u:Unit,kind:ActionKind,cost:number){u.ap-=cost;tacticalSpend(s.metrics.tactical!,u,kind,cost);}',"");
  reverse("s.metrics??=newMetrics(s.version);s.metrics.tactical??=newTacticalMetrics(s.version);","s.metrics??=newMetrics(s.version);");

@@ -27,7 +27,7 @@ export function cuesFor(events:readonly BattleEvent[]):Cue[]{
 export const cueKey=(c:Cue)=>eventKey(c.event);
 export const routeStepMs=180;
 export const routeDuration=(path:readonly number[])=>Math.max(1,path.length-1)*routeStepMs;
-export function cueDuration(c:Cue,delay=0){return c.path?routeDuration(c.path):delay+(c.event.kind==="strike"&&c.event.strike==="opportunity"&&!c.event.lethal?155:playbackMs(c.event))}
+export function cueDuration(c:Cue,delay=0){return c.event.kind==="skill"&&c.event.skyfireCell!==undefined?1200:c.path?routeDuration(c.path):delay+(c.event.kind==="strike"&&c.event.strike==="opportunity"&&!c.event.lethal?155:playbackMs(c.event))}
 export const impactDelay=(e:BattleEvent,ranged:boolean)=>e.kind!=="strike"||e.from===undefined||e.to===undefined||e.actor===undefined||e.from===e.to?0:ranged?220:145;
 export function appendCues(old:readonly Cue[],incoming:readonly BattleEvent[],limit=24){
  const added=cuesFor(incoming);if(!old.length)return added.slice(-limit);

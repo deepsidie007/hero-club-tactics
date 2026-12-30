@@ -20,3 +20,9 @@ test("flame area damages friend and foe; shared cooldown",()=>{const {s,t}=board
 test("fire field and line share cooldown; triggers once per round and no AP",()=>{const {s,t}=board(11,1);const r=play(s,1,"branch4",t.pos);assert.equal(r.zones[0].value,4);assert.equal(r.units[11].branchCd[8],4);const z=play(r,1,"end",0);assert.equal(z.units[5].hp,91);assert.equal(z.zones[0].hits?.[5],1);const next=play(s,1,"branch8",packTargets(t.pos,0));assert.equal(next.zones[0].cells?.length,3);assert.equal(next.zones[0].value,6);});
 test("engineer wall placement, repair, dual wall, attack quota and map restrictions",()=>{const {s,a,t}=board(12,0);const locations=map.tiles.flatMap((c,k)=>c.ap&&!c.zone&&!c.spawn&&distance(a.pos,k)<=2?[k]:[]);const k=locations[0],k2=locations[1];const r=play(s,1,"skill",k);assert.equal(r.objects.find(f=>f.owner===12)?.hp,22);assert.equal(r.units[12].hit,false);assert.throws(()=>play(s,1,"skill",a.pos));r.objects.find(f=>f.owner===12)!.hp=5;const fixed=play(r,1,"branch6",k);assert.equal(fixed.objects.find(f=>f.owner===12)?.hp,15);const dual=play(s,1,"branch8",packTargets(k,k2));assert.equal(dual.objects.filter(f=>f.owner===12).length,2);assert.equal(dual.units[12].cd,5);});
 test("engineer attacks with physical stat and can pull",()=>{const {s,t}=board(12,1);t.pos=pos(2,0);const r=play(s,1,"branch4",t.pos);assert.ok(r.units[5].hp<t.hp);const p=play(s,1,"branch8",t.pos);assert.equal(distance(p.units[12].pos,p.units[5].pos),1);});
+test("Skyfire uses the chosen cell once; lower levels retain standard effects",()=>{
+ const {s,t}=board(11,0);
+ const r=play(s,1,"branch8",t.pos);
+ assert.deepEqual(view(r,1).events.filter(e=>e.skyfireCell!==undefined).map(e=>e.skyfireCell),[t.pos]);
+ assert.ok(!view(play(s,1,"branch6",t.pos),1).events.some(e=>e.skyfireCell!==undefined));
+});

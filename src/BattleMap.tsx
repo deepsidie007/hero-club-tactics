@@ -1,3 +1,4 @@
+import {LiveSkyfire} from "./Skyfire384";
 import {UnitAdornment378} from "./UnitAdornment378";
 import {FeatureGlow346} from "./FeatureGlow346";
 import WebGLBattleLayer,{type RendererStatus} from "./WebGLBattleLayer";
@@ -182,7 +183,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
         {moving&&routePoints&&routePoints.length>1?<RouteMotion points={routePoints} anchor={p} speed={speed}>{renderHero}</RouteMotion>:<>{moving&&source&&dest&&<animateTransform attributeName="transform" type="translate" from={`${source.x-p.x} ${source.y-p.y}`} to={`${dest.x-p.x} ${dest.y-p.y}`} dur={.26/Math.max(1,speed)+"s"} fill="freeze"/>}{renderHero(direction)}</>}
         </g></g>;
       })}
-      {event&&<BattleEffect key={eventKey(event)} e={event} animateMove={true} speed={speed} route={cue?.path} impacted={impacted} compact={density==="compact"} moveUnitRendered={event.kind==="move"&&s.units.some(u=>u.id===event.actor&&!u.under&&!!centers[u.pos])}/>}
+      {event?.kind==="skill"&&event.skyfireCell!==undefined&&animated?<LiveSkyfire key={eventKey(event)} k={event.skyfireCell} speed={speed} mapId={s.mapId} compact={density==="compact"}/>:event&&<BattleEffect key={eventKey(event)} e={event} animateMove={true} speed={speed} route={cue?.path} impacted={impacted} compact={density==="compact"} moveUnitRendered={event.kind==="move"&&s.units.some(u=>u.id===event.actor&&!u.under&&!!centers[u.pos])}/>}
     </svg>
     <WebGLBattleLayer svg={svg} enabled={gpuEnabled} onStatus={setUnitStatus} layer="units" fx={glowState}/>
     {miniOpen&&<div className="minimap-box"><div className="minimap-title">战场概览</div>

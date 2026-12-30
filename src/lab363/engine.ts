@@ -1,4 +1,4 @@
-// Generated from src/hex.ts SHA256 bba5902f33fbca669f9436ae8bf4931b487092bbc1abc2c7d58a86a5b8e1ce85; candidate-only, not used by server.
+// Generated from src/hex.ts SHA256 cdab1a6db4d0f17ee24454e6a444765d592c14f72bd7d322723e5932723c7c33; candidate-only, not used by server.
 import {movementRoutes,validateMovePath} from "../movement.js";
 import {newMetrics,metricAct,metricDamage,metricHeal,metricDeath,metricAltar,finishedReport,newTacticalMetrics,tacticalSpend,tacticalAction,tacticalUnused,tacticalScore,type ActionKind} from "../matchStats.js";
 import {gearOf,gearState,hasGear,unused,useGear,aimRange,penetration,skillCost,stepCost,gearActions,isMagic,isSpell} from "../equipment.js";
@@ -764,7 +764,7 @@ function newBranch(s:State,u:Unit,k:number,level:number){
  }
  spend(s,u,("branch"+level) as ActionKind,skillCost(u,n.ap!,isSpell(u.id)));if(isSpell(u.id)&&hasGear(u,"秘法4"))useGear(u,"秘法4");u.branchCd[level]=n.cd!;
  if(offensive){u.hit=true;u.exposed=forest(s,u.pos);}
- for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,skillLevel:level,skillRoute:n.route});
+ for(const side of [1,2])if(seenBy(s,u,side))report(s,side,{kind:"skill",actor:u.id,from:u.pos,to:u.pos,push:false,...(u.id===11&&n.route===0&&level===8&&(side===u.side||alive(s).some(v=>v.side===side&&cellSight(s,v,k)&&sightLine(s,v,k)))?{skyfireCell:k}:{}),skillLevel:level,skillRoute:n.route});
  if(u.id===9){
   if(n.route===0)for(const a of allies(s,u,2))ward(a,"mirror",14,2,false,true);
   else{if(level===8)stripShield(t!,6);strike(s,u,t!,level===8?1.8:hasNode(u,1,6)?1.5:1.4,"skill");if(level===4&&t!.hp)t!.magicBreak=hasNode(u,1,6)?2:1;respond(s,u,t!);}
