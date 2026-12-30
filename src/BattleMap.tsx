@@ -154,9 +154,12 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
       {selectedFeature?.kind==="portal"&&selectedFeature.link!==undefined&&<g pointerEvents="none"><line x1={centers[focus].x} y1={centers[focus].y} x2={centers[selectedFeature.link].x} y2={centers[selectedFeature.link].y} stroke="#9fffee" strokeWidth="4" strokeDasharray="10 8" opacity=".85"/></g>}
       {legalMove&&<TileRoute from={actor!.pos} route={legalMove}/>}
       {s.units.filter(u=>!u.under&&centers[u.pos]).map(u=>{
-        const p=centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain);
+        // The snapshot already contains the destination. Keep the visible target
+        // at the departure hex until the following route animation takes over.
+        const held=animated&&event?.kind==="strike"&&event.strike==="opportunity"&&!event.lethal&&event.target===u.id&&event.to!==undefined&&!!centers[event.to];
+        const p=held?centers[event!.to!]:centers[u.pos],hero=unitStats(u),badges=statusBadges(u,board.tiles[u.pos].terrain);
         const cast=event?.kind==="skill"&&event.actor===u.id&&event.from===u.pos,
-          hit=impacted&&event?.kind==="strike"&&event.target===u.id&&event.to===u.pos,
+          hit=impacted&&event?.kind==="strike"&&event.target===u.id&&(held||event.to===u.pos),
           attack=event?.kind==="strike"&&event.actor===u.id&&event.from===u.pos,
           lunge=attack&&hero.rng<=1&&event?.to!==undefined&&!!centers[event.to],
           dest=event?.to===undefined?undefined:centers[event.to],source=event?.from===undefined?undefined:centers[event.from],
@@ -175,7 +178,7 @@ export default function BattleMap({s,focus,pick,busy,showSkill,setShowSkill,prev
           {badges.length>0&&<g pointerEvents="none" aria-label={badges.map(b=>b.label).join(" · ")} data-status-badges={u.id}><title>{badges.map(b=>b.label).join(" · ")}</title>{badges.slice(0,4).map((b,i)=><g key={b.label} transform={`translate(${(i-(Math.min(4,badges.length)-1)/2)*14} -55)`}><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" fill="#1c2630" stroke={b.color}/><text textAnchor="middle" y="3.2" fontSize="9" fontWeight="bold" fill={b.color}>{b.glyph}</text></g>)}{badges.length>4&&<text x="32" y="-52" fill="#fff5de" className="map-unit-label" fontSize="9">+{badges.length-4}</text>}</g>}
           {focus===u.pos&&<g data-target-lock={u.id} pointerEvents="none" stroke="#ffe9ae" strokeWidth="2.8" fill="none"><path d="M-29 -28V-36H-19M19 -36H29V-28M-29 16V24H-19M19 24H29V16"/></g>}
         </>;
-        return <g key={u.id} data-cell={u.pos} data-hero={u.id} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`,pointerEvents:moving?"none":undefined}}><g key={moving?eventKey(event!):"settled"} data-moving-unit={moving?u.id:undefined} style={moving?{pointerEvents:"none"}:undefined}>
+        return <g key={u.id} data-cell={u.pos} data-hero={u.id} className="map-hero" style={{transform:`translate(${p.x}px,${p.y}px)`,transition:moving||held?"none":undefined,pointerEvents:moving||held?"none":undefined}}><g key={moving?eventKey(event!):"settled"} data-moving-unit={moving?u.id:undefined} style={moving?{pointerEvents:"none"}:undefined}>
         {moving&&routePoints&&routePoints.length>1?<RouteMotion points={routePoints} anchor={p} speed={speed}>{renderHero}</RouteMotion>:<>{moving&&source&&dest&&<animateTransform attributeName="transform" type="translate" from={`${source.x-p.x} ${source.y-p.y}`} to={`${dest.x-p.x} ${dest.y-p.y}`} dur={.26/Math.max(1,speed)+"s"} fill="freeze"/>}{renderHero(direction)}</>}
         </g></g>;
       })}

@@ -22,3 +22,12 @@ test("queue bounds preserve in-flight cue and strike delays use only visible sou
  const e:BattleEvent={...m(0,0,0,1,0),kind:"strike",target:5,lethal:true};assert.equal(impactDelay(e,true),220);assert.equal(impactDelay(e,false),145);assert.equal(impactDelay({...e,from:undefined},true),0);assert.equal(impactDelay({...e,to:undefined},true),0);assert.equal(cueDuration({event:e},220),840);
 });
 test("status aura only reflects actual supplied status; compact option validated",()=>{assert.deepEqual(visualStatus({bleed:2,burn:1,stun:1,root:1,wards:[{amount:4}],slows:[{amount:2}],hot:1,rage:1}),["bleed","burn","stun","root","shield","slow","heal","rage"]);assert.deepEqual(visualStatus({}),[]);assert.equal(effectDensity("compact"),"compact");assert.equal(effectDensity("bad"),"full")});
+
+test("opportunities resume travel quickly without clipping lethal hits or joining routes",()=>{
+ const hit:BattleEvent={...m(1,1,-1,1,0,2,3),kind:"strike",strike:"opportunity",target:2};
+ const cues=cuesFor([m(0,0,0,1,0),hit,m(2,1,0,2,0)]);
+ assert.equal(cues.length,3);
+ assert.equal(cueDuration(cues[1],impactDelay(hit,false)),300);
+ assert.equal(cueDuration({event:{...hit,lethal:true}},145),765);
+ assert.equal(cueDuration({event:{...hit,strike:"counter"}},145),625);
+});

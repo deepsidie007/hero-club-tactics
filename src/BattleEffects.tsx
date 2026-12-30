@@ -39,7 +39,7 @@ export function describeEvent(e:BattleEvent){
 export function useBattlePlayback(s:BattleView,speed=1){
   const [queue,setQueue]=useState<Cue[]>([]);
   const cursor=useRef({side:s.side,revision:s.version});
-  useEffect(()=>{
+  React.useLayoutEffect(()=>{
     const old=cursor.current;cursor.current={side:s.side,revision:s.version};
     if(old.side!==s.side||old.revision>s.version){setQueue([]);return}
     if(old.revision===s.version)return;
