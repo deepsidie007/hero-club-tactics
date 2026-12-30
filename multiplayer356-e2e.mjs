@@ -38,7 +38,7 @@ try{
  for(const side of [0,1])await req(side,recruit,request({action:'joinTrial',confirm:true}));
  async function recruitAct(side,b){const r=await req(side,recruit);return req(side,recruit,request({...b,version:r.state.version}));}
  for(let i=0;i<12;i++){const {state:r}=await req(0,recruit),side=r.nominee,hero=r.pool[0];await recruitAct(side,{action:'nominate',hero});await recruitAct(side,{action:'bid',hero,amount:30});await recruitAct(1-side,{action:'pass',hero});}
- async function act(side,b){const s=await req(side,season);return req(side,season,request({...b,version:s.version}));}
+ async function act(side,b){const s=await req(side,season);return req(side,season,request({...(b.action==="openSeason"?{confirm:true}:{}),...b,version:s.version}));}
  await act(0,{action:"openSeason"});await act(1,{action:"openSeason"});
  async function prepare(){
   let d=await req(0,season);const f=d.fixtures.find(x=>x.result===undefined),n=f.format;

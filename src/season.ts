@@ -7,7 +7,7 @@ import {fresh,play,view,type Lineup} from "./hex.js";
 import {seasonMaps,mapDef,type MapId} from "./mapFeatures.js";
 export type Format=1|3|5;
 export type Outcome=0|1|2; // 0 draw, 1 blue, 2 red; only server settlement may supply this.
-export const version="3.0.74-candidate";
+export const version="3.0.75-candidate";
 export const points:Record<Format,[number,number,number]>={1:[3,1,0],3:[5,2,0],5:[7,3,0]};
 export const prize:Record<Format,[number,number,number]>={1:[30,25,20],3:[50,43,35],5:[70,60,50]};
 type Pair<T>=[T,T];
@@ -70,6 +70,9 @@ export function applySeason(original:Season,side:Side,b:any,now:number,random:(n
    if(s.champion!==null){s.number++;s.recruit!.draft[0]+=400;s.recruit!.draft[1]+=400;}
    s.honorBonus=formalXP?[benefits[0].honors,benefits[1].honors]:undefined;s.fixtures=schedule(random);s.points=[0,0];s.wins=[0,0];s.subsidy=[0,0];s.champion=null;s.openReady=[false,false];
   }
+ }else if(a==="cancelOpenSeason"){
+  if(!formalXP||s.current||s.fixtures.length&&s.champion===null||!s.openReady[side])fail("当前没有可撤回的开赛确认");
+  s.openReady[side]=false;
  }else if(a==="prepare"){
   const f=active(s);if(!f||s.current||!eligibleRoster(s.recruit))fail("无可准备赛事");
   s.lastBattle=null;s.current={fixture:f!.id,phase:"ban",bans:[null,null],mapId:null,lineups:[null,null],deploy:[null,null],battle:null,played:[[],[]],...(formalXP?{hallBonus:[benefits[0].hall,benefits[1].hall] as Pair<number>}:{})};

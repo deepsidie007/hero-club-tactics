@@ -28,7 +28,7 @@ try{
  await start();const suffix=randomUUID().slice(0,8),password='disposable-test-only-360';const names=[0,1,2].map(i=>'hct360_'+suffix+'_'+i);for(let i=0;i<3;i++)await req(i,'auth/register',{username:names[i],password});const w=await req(0,'worlds',{name:'HCT360 isolated season '+suffix,club:'Blue'});await req(1,'worlds/join',{invite:w.invite,club:'Red'});const root='worlds/'+w.id,season=root+'/formal-season',recruit=season+'/recruit',battle=season+'/battle',econ=root+'/economy';await req(2,season,undefined,422);await req(0,recruit,request({action:'joinTrial',confirm:true}));await req(1,recruit,request({action:'joinTrial',confirm:true}));
  async function recruitAct(side,b,status=200){const r=await req(side,recruit);return req(side,recruit,request({...b,version:r.state.version}),status);}
  for(let i=0;i<12;i++){const {state:r}=await req(0,recruit),side=r.nominee,hero=r.pool[0];await recruitAct(side,{action:'nominate',hero});await recruitAct(side,{action:'bid',hero,amount:30});await recruitAct(1-side,{action:'pass',hero});}
- async function act(side,b){const s=await req(side,season);return req(side,season,request({...b,version:s.version}));}
+ async function act(side,b){const s=await req(side,season);return req(side,season,request({...(b.action==="openSeason"?{confirm:true}:{}),...b,version:s.version}));}
  const startCash=[];
  for(let side=0;side<2;side++){
    for(const facility of (side===0?['hall','training','forge','honors']:['hall','honors'])){
@@ -80,14 +80,21 @@ try{
  const broken=(await db.query('SELECT hero FROM formal_heroes_315 WHERE world_id=$1 ORDER BY hero LIMIT 1',[w.id])).rows[0].hero;
  await db.query('UPDATE formal_heroes_315 SET played=played+1 WHERE world_id=$1 AND hero=$2',[w.id,broken]);
  const failed=await req(0,auditPath);assert.ok(failed.blocked&&!failed.canOpen);assert.equal(failed.checks.find(c=>c.id==='heroes').status,'blocked');
- const invalid=request({action:'openSeason',version:beforeAudit.version});const rejected=await req(0,season,invalid,422);assert.match(rejected.error,/一致性/);
+ const invalid=request({action:'openSeason',confirm:true,version:beforeAudit.version});const rejected=await req(0,season,invalid,422);assert.match(rejected.error,/一致性/);
  assert.deepEqual((await db.query('SELECT state FROM formal_seasons_315 WHERE world_id=$1',[w.id])).rows[0].state,beforeAudit);
  assert.equal((await db.query('SELECT count(*)::int AS n FROM formal_requests_315 WHERE request_id=$1',[invalid.requestId])).rows[0].n,0);
  await db.query('UPDATE formal_heroes_315 SET played=played-1 WHERE world_id=$1 AND hero=$2',[w.id,broken]);
  assert.equal((await req(0,auditPath)).canOpen,true);
  console.log('PASS 374 preflight read-only, outsider, corrupted mirror rejects opening and rolls back');
+ const missing=await req(0,season,request({action:'openSeason',version:beforeAudit.version}),422);assert.match(missing.error,/明确确认/);
+ assert.deepEqual((await req(0,season)).openReady,[false,false]);
+ await act(0,{action:'openSeason'});assert.deepEqual((await req(1,season)).openReady,[true,false]);
+ const pending=await req(1,season);await req(1,season,request({action:'cancelOpenSeason',version:pending.version}),422);
+ await act(0,{action:'cancelOpenSeason'});assert.deepEqual((await req(1,season)).openReady,[false,false]);
+ assert.equal((await req(0,season)).fixtures.length,0);
+ console.log('PASS 375 missing confirmation, bilateral status, own-only withdrawal and no fixture mutation');
  const xp=new Map();
- await act(0,{action:'openSeason'});await act(1,{action:'openSeason'});let d=await req(0,season);assert.deepEqual(d.fixtures.map(f=>f.format).sort(),[1,1,3,3,3,3,5,5,5,5]);const expectedCash=[...startCash],expectedPoints=[0,0];let restarted=false;
+ await act(0,{action:'openSeason'});await act(1,{action:'openSeason'});let d=await req(0,season);assert.deepEqual(d.fixtures.map(f=>f.format).sort(),[1,1,3,3,3,3,5,5,5,5]);await req(0,season,request({action:'cancelOpenSeason',version:d.version}),422);const expectedCash=[...startCash],expectedPoints=[0,0];let restarted=false;
  for(let i=0;i<11;i++){
   d=await req(0,season);const f=d.fixtures.find(x=>x.result===undefined);if(!f)break;const n=f.format;await act(0,{action:'prepare'});await act(0,{action:'ban',mapId:seasonMaps[n][0]});assert.equal((await req(1,season)).current.ban,null);await act(1,{action:'ban',mapId:seasonMaps[n][0]});
   const chosen=[];

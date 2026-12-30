@@ -92,7 +92,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
        let command:any=b;
        if(kind==="recruit"){if(b.action==="joinTrial"){if(b.confirm!==true)throw new Reject("需双方明确确认");command={action:"joinTrial"};}else command={action:"recruit",recruitVersion:b.version,command:{...b,...(b.action==="offer"?{offerId:randomUUID()}:b.action==="counter"?{newOfferId:randomUUID()}:{})}};}
        else if(kind==="battle"){try{requireBattleScope(b,s.number,s.current?.fixture)}catch(e){throw new Reject((e as Error).message)};command={action:"battle",battleVersion:b.version,command:b.action,target:b.target??0,movePath:b.movePath};}
-       else if(!["openSeason","prepare","ban","lineup","deploy"].includes(b.action)||b.version!==s.version)throw new Reject("操作无效或状态已刷新");
+       else if(!["openSeason","cancelOpenSeason","prepare","ban","lineup","deploy"].includes(b.action)||b.version!==s.version)throw new Reject("操作无效或状态已刷新");
        try{
         if(formal&&kind==="recruit"&&["equip","train"].includes(b.action)&&bundleLocks.includes(b.hero))throw Error("英雄已被组合报价锁定");
         if(formal&&kind==="recruit"&&b.action==="equip"){
@@ -100,6 +100,7 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
          await equipOwned(c,world,clubs,s,side,b.hero,b.slots);
         }else{
          if(formal&&kind==="season"&&b.action==="openSeason"){
+          if(b.confirm!==true)throw Error("请明确确认使用永久资产开启正式赛季");
           const audit=await readReleaseAudit374(c,world);
           if(!audit||releaseAudit374(audit,formalEnabled()).blocked)throw Error("永久存档一致性检查未通过，请在俱乐部总部检查存档；本次开赛未提交");
          }

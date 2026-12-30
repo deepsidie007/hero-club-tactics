@@ -28,7 +28,7 @@ try{
  await start();const suffix=randomUUID().slice(0,8),password='disposable-test-only-355';const names=[0,1,2].map(i=>'hct355_'+suffix+'_'+i);for(let i=0;i<3;i++)await req(i,'auth/register',{username:names[i],password});const w=await req(0,'worlds',{name:'HCT355 isolated season '+suffix,club:'Blue'});await req(1,'worlds/join',{invite:w.invite,club:'Red'});const root='worlds/'+w.id,season=root+'/formal-season',recruit=season+'/recruit',battle=season+'/battle',econ=root+'/economy';await req(2,season,undefined,422);await req(0,recruit,request({action:'joinTrial',confirm:true}));await req(1,recruit,request({action:'joinTrial',confirm:true}));
  async function recruitAct(side,b){const r=await req(side,recruit);return req(side,recruit,request({...b,version:r.state.version}));}
  for(let i=0;i<12;i++){const {state:r}=await req(0,recruit),side=r.nominee,hero=r.pool[0];await recruitAct(side,{action:'nominate',hero});await recruitAct(side,{action:'bid',hero,amount:30});await recruitAct(1-side,{action:'pass',hero});}
- async function act(side,b){const s=await req(side,season);return req(side,season,request({...b,version:s.version}));}
+ async function act(side,b){const s=await req(side,season);return req(side,season,request({...(b.action==="openSeason"?{confirm:true}:{}),...b,version:s.version}));}
  const startCash=[];
  for(let side=0;side<2;side++){
    for(const facility of (side===0?['hall','training','forge','honors']:['hall','honors'])){

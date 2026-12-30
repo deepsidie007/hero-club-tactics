@@ -15,7 +15,7 @@ await api(2,path,undefined,422);await api(0,rpath,request({action:'joinTrial',co
 const recruit=async(side,b)=>{const d=await api(side,rpath);return api(side,rpath,request({...b,version:d.state.version}));};
 for(let i=0;i<12;i++){const {state:s}=await api(0,rpath);const side=s.nominee,hero=s.pool[0];await recruit(side,{action:'nominate',hero});await recruit(side,{action:'bid',hero,amount:30});data=await recruit(1-side,{action:'pass',hero});}
 assert.equal(data.state.phase,'management');assert.deepEqual(data.state.draft,[420,420]);const economy0=await api(0,'worlds/'+w.id+'/economy');assert.equal(economy0.draft,420);assert.equal(economy0.balance,50000);assert.equal((await api(0,'worlds/'+w.id+'/season/recruit')).state,null);
-const action=async(side,b)=>{const d=await api(side,path);return api(side,path,request({...b,version:d.version}));};
+const action=async(side,b)=>{const d=await api(side,path);return api(side,path,request({...(b.action==="openSeason"?{confirm:true}:{}),...b,version:d.version}));};
 await action(0,{action:'openSeason'});await action(1,{action:'openSeason'});let d=await action(0,{action:'prepare'});const f=d.fixtures[0],format=f.format;await action(0,{action:'ban',mapId:seasonMaps[format][0]});assert.equal((await api(1,path)).current.ban,null);await action(1,{action:'ban',mapId:seasonMaps[format][0]});
 for(let i=0;i<2;i++){d=await api(i,path);await action(i,{action:'lineup',starters:d.owned.slice(0,format).map(h=>h.id),bench:[]});}
 for(let i=0;i<2;i++){d=await api(i,path);const positions=mapDef(d.current.mapId).tiles.flatMap((t,k)=>t.spawn===(i===0?'blue':'red')&&t.ap?[k]:[]).slice(0,format);await action(i,{action:'deploy',positions});}
