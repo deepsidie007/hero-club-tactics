@@ -15,6 +15,7 @@ import "./lobby336.css";
 import "./module337.css";
 import "./hall338.css";
 import "./lobby347.css";
+const Director=React.lazy(()=>import("./Director383"));
 const CareerCenter372=React.lazy(()=>import("./CareerCenter372"));
 const SeasonDesk370=React.lazy(()=>import("./SeasonDesk370"));
 const IdentityHall368=React.lazy(()=>import("./IdentityHall368"));
@@ -155,7 +156,7 @@ function App() {
   return (
     <main className="club-lobby lobby336 lobby347">
       <header className="club-topbar">
-        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>HERO CLUB TACTICS · V3.0.82</small></div></div>
+        <div className="club-brand"><Crest/><div><h1>双俱乐部英雄战棋</h1><small>V3.0.83　<a style={{color:"#eed291"}} href="?director=1">导演模式</a></small></div></div>
         {me&&<div className="club-manager"><span title={me}>经理：{me}</span><button disabled={busy} onClick={()=>run(async()=>{await api("auth/logout",{});setMe("");W([]);setArchives(null);selectRestore(null);S("");I("");selectWorld("");setSetup(null);Notice("")})}>退出登录</button></div>}
       </header>
       <div className="lobby-board336">
@@ -234,4 +235,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<React.Suspense fallback={<main className="lobby-shell336" role="status">正在加载…</main>}><App /></React.Suspense>);
+createRoot(document.getElementById("root")!).render(<React.Suspense fallback={<main className="lobby-shell336" role="status">正在加载…</main>}>{new URLSearchParams(location.search).get("director")==="1"?<Director/>:<App />}</React.Suspense>);

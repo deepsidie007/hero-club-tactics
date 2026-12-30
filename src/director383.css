@@ -1,0 +1,9 @@
+.dir383{position:fixed;inset:0;background:#17251f;color:#ffe7ac;font:14px system-ui;user-select:none}
+.dir383>svg{touch-action:none;display:block}
+.dir383 .dtop,.dir383 .dbottom{position:absolute;left:50%;transform:translateX(-50%);max-width:98%;width:max-content;background:#10211ef2;border:1px solid #917842;border-radius:10px;padding:8px;box-shadow:0 5px 25px #0005}
+.dir383 .dtop,.dir383 .dbottom>div{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dir383 .dtop{top:8px}.dir383 .dbottom{bottom:8px;text-align:center}
+.dir383 :is(button,select,a){font:inherit;color:#ffedc1;background:#2d4138;padding:6px 9px;border:1px solid #88764f;border-radius:5px;cursor:pointer;margin:1px;text-decoration:none}
+.dir383 button:is(:hover,[aria-pressed=true]){color:#182420;background:#f1ce7e}
+.dir383 input{accent-color:#ecca83;min-width:55px;width:95px;padding:0}
+.dir383 small{display:block;color:#bbcec0;margin-top:5px}
