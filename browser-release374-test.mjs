@@ -11,12 +11,12 @@ async function api(p,b){const r=await fetch(new URL("/api/"+p,base),{method:b?"P
 try{
  await api("auth/register",{username:name,password});
  const w=await api("worlds",{name:"Release QA",club:"QA"}),endpoint="worlds/"+w.id+"/release-audit";
- const before=await api(endpoint);assert.equal(before.blocked,false);assert.equal(before.canOpen,false);
+ const before=await api(endpoint);assert.equal(before.backupVerification,"unverified");assert.equal(before.blocked,false);assert.equal(before.canOpen,false);
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const ctx=await browser.newContext({viewport});const p=await ctx.newPage();const errors=[];p.on("pageerror",e=>errors.push(e.message));
   await p.goto(base.href);await p.getByLabel("账号").fill(name);await p.getByLabel("密码").fill(password);await p.getByRole("button",{name:"登录",exact:true}).click();await p.getByRole("button",{name:"进入俱乐部总部"}).click();
   await p.getByRole("button",{name:"检查存档与开赛条件"}).click();
-  const panel=p.locator(".release374");await panel.getByText("存档检查通过，开赛条件待完成").waitFor();assert.equal(await panel.locator("li").count(),9);
+  const panel=p.locator(".release374");await panel.getByText("独立备份：未核验").waitFor();await panel.getByText("存档检查通过，开赛条件待完成").waitFor();assert.equal(await panel.locator("li").count(),9);
   assert.equal(await panel.locator('span[data-status="waiting"]').count(),3);assert.equal(await p.getByRole("button",{name:"进入正式赛事",exact:true}).isEnabled(),false);
   await panel.getByRole("button",{name:"重新检查"}).click();await panel.getByText("存档检查通过，开赛条件待完成").waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));assert.deepEqual(errors,[]);

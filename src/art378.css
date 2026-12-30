@@ -34,3 +34,5 @@
 .gallery-detail-content .gallery-skill-detail{display:block;margin:0}
 @media(max-width:900px){.art-stage378 .gallery-stage{height:260px}}
 @media(max-width:520px){.art-stage378 .gallery-stage{height:190px}.art-stage378 .gallery-control{gap:5px}.art-stage378 .gallery-control button{min-height:32px}}
+
+.recovery-status379{display:grid;gap:.4rem;padding:.65rem .8rem;margin:.6rem 0;border:1px solid #9a7948;background:#9a794817;border-radius:3px;color:inherit}.recovery-status379 b{color:#dfbd79}.recovery-status379 small{line-height:1.55;color:inherit;opacity:.86}

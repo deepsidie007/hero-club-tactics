@@ -11,7 +11,7 @@ function fixture():AuditRow{
 }
 test("preflight does not activate lock, report includes no raw assets and does not mutate",()=>{
  const row=fixture(),before=structuredClone(row),open=releaseAudit374(row,true,100),closed=releaseAudit374(row,false,100);
- assert.equal(open.canOpen,true);assert.equal(closed.canOpen,false);assert.equal(closed.blocked,false);assert.deepEqual(row,before);
+ assert.equal(open.backupVerification,"unverified");assert.equal(open.canOpen,true);assert.equal(closed.canOpen,false);assert.equal(closed.blocked,false);assert.deepEqual(row,before);
  assert.ok(!JSON.stringify(open).includes("club1"));assert.ok(!JSON.stringify(open).includes("signed"));
 });
 test("new empty world waits and doesn't invent missing assets",()=>{

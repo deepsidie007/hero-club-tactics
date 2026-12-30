@@ -45,7 +45,7 @@ export function releaseAudit374(row:AuditRow,enabled:boolean,asOf=Date.now()){
  add("xp","正式经验记录",xpOK?"pass":"blocked",xpOK?"已获正式经验与比赛发放记录一致；旧等级补偿经验独立保留。":"正式经验与发放记录不一致；请先核对。");
  add("facilities","永久设施",row.facilitiesBroken?"blocked":"pass",row.facilitiesBroken?"设施等级与逐级升级记录不一致。":"永久建筑等级与升级记录相符。");
  const blocked=checks.some(c=>c.status==="blocked");
- return {asOf,checks,blocked,canOpen:!blocked&&enabled&&members.length===2&&rosterReady};
+ return {asOf,checks,blocked,backupVerification:"unverified" as const,canOpen:!blocked&&enabled&&members.length===2&&rosterReady};
 }
 
 // A single MVCC snapshot; caller may additionally hold the world lock (openSeason).
