@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 // Historical evidence retains its original source hash. Only these exact, tested
-// V3.0.67 telemetry additions are reversible; any other engine change fails hash checks.
+// V3.0.67 telemetry additions and V3.0.82 HP rule are reversible; any other engine change fails hash checks.
 export function auditedSource367(name:string){
- let s=readFileSync("src/"+name+".ts","utf8");if(name!=="hex")return s;
+ let s=readFileSync("src/"+name+".ts","utf8"); 
+ // Reports 358–365 predate full-strength attacks. Verify their original rules only.
+ if(name==="rules"){
+  reverse("// Living attackers retain full power regardless of remaining HP.\n  const a = hp > 0 ? attack : 0;","const a = (attack * hp) / maxHP;");
+  return s;
+ }
+ if(name!=="hex")return s;
  function reverse(a:string,b:string,count=1){assert.equal(s.split(a).length-1,count,"unexpected instrumentation: "+a);s=s.replaceAll(a,b);}
  reverse("metricAltar,finishedReport,newTacticalMetrics,tacticalSpend,tacticalAction,tacticalUnused,tacticalScore,type ActionKind","metricAltar,finishedReport");
  reverse('\n// Record actual debits at the point of payment, not net AP differences (refunds and turn reset may intervene).\nfunction spend(s:State,u:Unit,kind:ActionKind,cost:number){u.ap-=cost;tacticalSpend(s.metrics.tactical!,u,kind,cost);}',"");

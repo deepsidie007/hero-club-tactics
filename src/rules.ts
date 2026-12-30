@@ -85,7 +85,8 @@ export function damage(
     multiplier < 0
   )
     throw new Error("invalid stats");
-  const a = (attack * hp) / maxHP;
+  // Living attackers retain full power regardless of remaining HP.
+  const a = hp > 0 ? attack : 0;
   if (a === 0 || multiplier === 0) return 0;
   const d = Math.max(0, def * (1 - percent) - flat) + terrain;
   return Math.max(

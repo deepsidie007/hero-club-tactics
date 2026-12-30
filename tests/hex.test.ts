@@ -75,3 +75,16 @@ test("death frees slot and time advances to full revival", () => {
   assert.ok(s.units[1].pos >= 0 && s.units[8].pos >= 0);
 });
 
+
+test("same opening strike deals full damage at one HP before the counter",(t)=>{
+ t.mock.method(Math,"random",()=>0.5);
+ const hit=(hp:number)=>{
+  const s=fresh();
+  s.units[2].hp=hp;
+  s.units[2].pos=pos(0,0);
+  s.units[5].pos=pos(1,0);
+  return s.units[5].hp-play(s,1,"attack",s.units[5].pos).units[5].hp;
+ };
+ assert.ok(hit(75)>1);
+ assert.equal(hit(1),hit(75));
+});
