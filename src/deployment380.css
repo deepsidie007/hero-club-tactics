@@ -1,0 +1,14 @@
+.dm380{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:20px;align-items:center;margin:16px 0;color:#efdbac;container-type:inline-size}
+.dm380>div{min-width:0}
+.dmBoard{position:relative;background:#182823;border:1px solid #687456;margin:10px auto;max-width:680px;container-type:inline-size}
+.dm380 .dmBoard button.dmCell{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;height:auto;padding:0;margin:0;border:2px solid #f6d985;border-radius:35%;color:#ffebad;background:#172c29;font:bold 3.5cqw/1 sans-serif;box-shadow:0 0 8px #ffe59277;opacity:1}
+.dm380 .dmBoard button.dmCell:is(:hover,:focus-visible,[aria-pressed=true]){background:#896b32;outline:2px solid #fff5cd;z-index:1}
+.dm380 img{image-rendering:pixelated}
+.dm380 .dmCell img{width:100%;height:auto;max-width:none}
+.dm380 .dmRow{display:flex;align-items:center;gap:6px;margin:6px 0;padding:4px;border:1px solid transparent}
+.dm380 .dmRow[data-active=true]{border-color:#d8bb78;background:#ccb67120}
+.dm380 .dmRow button{display:flex;align-items:center;gap:5px;flex:1;padding:3px;margin:0;font-size:14px;text-align:left}
+.dm380 .dmRow img{width:36px;height:36px}
+.dm380 .dmRow select{width:112px;min-height:36px;margin:0;font-size:14px}
+.dm380 p,.dm380 small{font-size:14px;line-height:1.6;color:#cad6bd}
+@media(max-width:900px){.dm380{grid-template-columns:minmax(0,1fr);gap:12px}}
