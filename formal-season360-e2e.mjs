@@ -71,6 +71,21 @@ try{
  for(let i=0;i<2;i++)startCash[i]=(await getE(i)).balance/100;
  equipmentOps.discountedRefund=1856;equipmentOps.recycledSameInstance=true;equipmentOps.duplicateBuyAndSale=true;equipmentOps.malformedRequestsRejected=true;
  console.log('PASS 360 discounted refund, uniqueness, recycled instance, frozen offer, malformed input');
+ const auditPath=root+'/release-audit';
+ const beforeAudit=(await db.query('SELECT state FROM formal_seasons_315 WHERE world_id=$1',[w.id])).rows[0].state;
+ const audit=await req(0,auditPath);assert.equal(audit.canOpen,true,JSON.stringify(audit));assert.equal(audit.blocked,false);
+ assert.deepEqual((await req(1,auditPath)).checks,audit.checks);await req(2,auditPath,undefined,404);
+ assert.deepEqual((await db.query('SELECT state FROM formal_seasons_315 WHERE world_id=$1',[w.id])).rows[0].state,beforeAudit);
+ // Simulate a broken mirror in disposable data; check rejects opening without writing confirmations/requests.
+ const broken=(await db.query('SELECT hero FROM formal_heroes_315 WHERE world_id=$1 ORDER BY hero LIMIT 1',[w.id])).rows[0].hero;
+ await db.query('UPDATE formal_heroes_315 SET played=played+1 WHERE world_id=$1 AND hero=$2',[w.id,broken]);
+ const failed=await req(0,auditPath);assert.ok(failed.blocked&&!failed.canOpen);assert.equal(failed.checks.find(c=>c.id==='heroes').status,'blocked');
+ const invalid=request({action:'openSeason',version:beforeAudit.version});const rejected=await req(0,season,invalid,422);assert.match(rejected.error,/一致性/);
+ assert.deepEqual((await db.query('SELECT state FROM formal_seasons_315 WHERE world_id=$1',[w.id])).rows[0].state,beforeAudit);
+ assert.equal((await db.query('SELECT count(*)::int AS n FROM formal_requests_315 WHERE request_id=$1',[invalid.requestId])).rows[0].n,0);
+ await db.query('UPDATE formal_heroes_315 SET played=played-1 WHERE world_id=$1 AND hero=$2',[w.id,broken]);
+ assert.equal((await req(0,auditPath)).canOpen,true);
+ console.log('PASS 374 preflight read-only, outsider, corrupted mirror rejects opening and rolls back');
  const xp=new Map();
  await act(0,{action:'openSeason'});await act(1,{action:'openSeason'});let d=await req(0,season);assert.deepEqual(d.fixtures.map(f=>f.format).sort(),[1,1,3,3,3,3,5,5,5,5]);const expectedCash=[...startCash],expectedPoints=[0,0];let restarted=false;
  for(let i=0;i<11;i++){
@@ -135,5 +150,6 @@ try{
  equipmentOps.actualHeroBundleTrade=true;equipmentOps.gearOwnersConsistent=true;equipmentOps.tradeGoldCents=1025;
  console.log('PASS 360 real appearances, bundle transfer, bound gear, XP, currency, protection and duplicate acceptance');
  const careerBefore=await req(0,root+'/career-center?mode=permanent');assert.equal(careerBefore.matches.filter(m=>!m.extra).length,10);assert.ok(careerBefore.matches.every(m=>m.rosterKnown));assert.ok(careerBefore.matches.flatMap(m=>m.appearances).some(a=>a.metric));assert.equal((await req(0,root+'/career-center?mode=trial')).matches.length,0);assert.ok((await req(0,root+'/club-overview')).todos.some(t=>t.id==='permanent-result'));
+ const finalAudit=await req(0,auditPath);assert.equal(finalAudit.canOpen,true,JSON.stringify(finalAudit));console.log('PASS 374 preflight after full season, XP, transfer and gear');
  const old=await req(0,recruit);await act(0,{action:'openSeason'});await act(1,{action:'openSeason'});d=await req(0,season);const next=await req(0,recruit);assert.equal(d.number,2);assert.equal(d.archive.length,1);assert.deepEqual(next.state.signed,old.state.signed);assert.deepEqual(next.state.draft,[820,820]);assert.deepEqual(d.points,[0,0]);const careerAfter=await req(0,root+'/career-center?mode=permanent');assert.deepEqual(careerAfter.matches,careerBefore.matches);assert.equal(careerAfter.seasons.filter(x=>x.archived).length,1);assert.equal(careerAfter.number,2);console.log('PASS 373 real career and todos across full season / archive');console.log('PASS season archive, rewards, stock rotations, career, next-season asset carryover, restart/relogin');console.log('RESULT '+JSON.stringify({fixtures,champion:d.archive[0].champion,rewards,equipmentOps}));
 }catch(e){console.error(e);throw e;}finally{await stop();await db.end();}

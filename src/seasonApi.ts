@@ -1,3 +1,4 @@
+import {readReleaseAudit374,releaseAudit374} from "./releaseAudit374.js";
 import {identityLook} from "./identity368.js";
 import {requireBattleScope} from "./battleSync356.js";
 import {loadFacilityBenefits} from "./facilityBenefitsDb354.js";
@@ -98,6 +99,10 @@ export function seasonApi(db:pg.Pool,user:(q:Request)=>Promise<any>,kind:"season
          if(b.version!==s.recruit?.version)throw Error("选秀状态已更新");
          await equipOwned(c,world,clubs,s,side,b.hero,b.slots);
         }else{
+         if(formal&&kind==="season"&&b.action==="openSeason"){
+          const audit=await readReleaseAudit374(c,world);
+          if(!audit||releaseAudit374(audit,formalEnabled()).blocked)throw Error("永久存档一致性检查未通过，请在俱乐部总部检查存档；本次开赛未提交");
+         }
          if(formal&&(b.action==="prepare"||kind==="recruit"&&b.action==="accept"))await verifyGear(c,world,clubs,s);
          s=applySeason(s,side,command,now,randomInt,formal,benefits);
          if(formal&&kind==="recruit"&&["offer","counter","accept"].includes(b.action)){
